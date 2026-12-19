@@ -259,6 +259,15 @@ namespace CamelRoots.Studio
             return result;
         }
 
+        public Dictionary<long, string> Labels(IReadOnlyList<long> ids, bool byType)
+        {
+            var map = new Dictionary<long, string>();
+            foreach (var id in ids)
+                if (_elements.TryGetValue(id, out var e))
+                    map[id] = byType ? e.Family + ": " + e.Type : e.Category.Name == "Rooms" ? (100 + (int)(id % 40)).ToString(CultureInfo.InvariantCulture) + " - " + e.Type : e.Type + " " + id.ToString(CultureInfo.InvariantCulture);
+            return map;
+        }
+
         public List<ParamInfo> Parameters(CategoryInfo category, int sample = 400) =>
             _specs.TryGetValue(category.Id, out var specs)
                 ? specs.Select(s => new ParamInfo(s.Key, s.Name, s.Kind, s.ValueKind, s.Group, s.Key.StartsWith("t:", StringComparison.Ordinal)))

@@ -172,6 +172,8 @@ namespace CamelRoots.Model
         // ── Elements and parameters ──
         List<CategoryInfo> Categories(Scope scope, bool includeAnnotation);
         List<ParamInfo> Parameters(CategoryInfo category, int sample = 400);
+        /// <summary>A short label per element: "Family: Type" when <paramref name="byType"/>, otherwise its name (a room's number and name).</summary>
+        Dictionary<long, string> Labels(IReadOnlyList<long> ids, bool byType);
         ParamTable Read(string tableName, IReadOnlyList<long> ids, IReadOnlyList<ParamColumn> columns, Action<double>? progress = null);
 
         /// <summary>The model's current values for exactly the rows and columns of an edited sheet.</summary>

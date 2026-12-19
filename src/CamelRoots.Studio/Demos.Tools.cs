@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CamelRoots.Core.Data;
+using CamelRoots.Core.Params;
 using CamelRoots.Model;
 using CamelRoots.UI;
 
@@ -13,18 +14,32 @@ namespace CamelRoots.Tools
     {
         internal void DemoTab(int i) => ShowTab(i);
 
-        internal void DemoAdd(string[] defs, string[] cats)
+        /// <summary>Stage a few changes: two new parameters, one re-bound and one to delete.</summary>
+        internal void DemoStage()
         {
-            ShowTab(1);
-            foreach (var d in _defs) d.On = defs.Contains(d.Name);
-            foreach (var c in _cats) c.On = cats.Contains(c.Name);
+            foreach (var (name, type, cats) in new[] { ("BC_Fire_Door", "Yes/No", new[] { "Doors" }), ("BC_Handover_Zone", "Text", new string[0]) })
+                Track(new StageRow(StagedParam.New(name, type, "Identity Data", true, null, cats)) { On = true });
+            var first = _all.FirstOrDefault(r => r.Param.Exists);
+            if (first != null) { first.Param.Categories.Add("Windows"); first.On = true; }
+            var last = _all.LastOrDefault(r => r.Param.Exists && r != first);
+            if (last != null) last.Param.MarkedForDelete = true;
+            foreach (var r in _all) r.Changed();
+            Refilter();
+            if (_catGrid != null) RefilterCats();
         }
 
-        internal void DemoTickProject(string[] names) { foreach (var p in _allProject) p.On = names.Contains(p.Name); }
+        internal void DemoShared(string path)
+        {
+            ShowTab(2);
+            if (_sharedField != null) _sharedField.Text = path;
+            LoadShared(force: true);
+        }
     }
 
     internal sealed partial class BulkEditWindow
     {
+        internal void DemoPreview() => Preview();
+
         internal void Demo(string[] categories, string parameter)
         {
             foreach (var c in _categories) c.On = categories.Contains(c.Name);
@@ -198,8 +213,38 @@ namespace CamelRoots.Tools
 
         internal void DemoSchedules(string[] names)
         {
-            ShowTab(2);
+            ShowTab(3);
             foreach (var s in _schedules) s.On = names.Contains(s.Name);
+        }
+
+        internal void DemoElements(string[] categories, int types, string[] parameters)
+        {
+            ShowTab(2);
+            foreach (var c in _elCategories) c.On = categories.Contains(c.Name);
+            LoadTypes();
+            foreach (var t in _elTypes.Take(types)) t.On = true;
+            RefreshAvailable();
+            PickParams(parameters);
+        }
+
+        internal void DemoSpatial(int rooms, string[] parameters)
+        {
+            ShowTab(4);
+            foreach (var r in _spaces.Take(rooms)) r.On = true;
+            RefreshAvailable();
+            PickParams(parameters);
+        }
+
+        private void PickParams(string[] parameters)
+        {
+            _selected.Clear();
+            RefreshAvailable();
+            foreach (var name in parameters)
+            {
+                var p = _available.FirstOrDefault(a => a.Name == name);
+                if (p != null) p.On = true;
+            }
+            AddPicked();
         }
     }
 }

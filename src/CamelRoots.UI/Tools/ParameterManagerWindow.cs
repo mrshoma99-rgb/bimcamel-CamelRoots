@@ -5,261 +5,496 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using CamelRoots.Core.Frame;
 using CamelRoots.Core.Params;
 using CamelRoots.Core.Text;
 using CamelRoots.Model;
 using CamelRoots.UI;
 using Microsoft.Win32;
 
-using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
 
 namespace CamelRoots.Tools
 {
+    /// <summary>A parameter on the staging grids.</summary>
+    internal sealed class StageRow : Notify
+    {
+        private bool _on;
+        public StageRow(StagedParam p) { Param = p; }
+        public StagedParam Param { get; }
+        public bool On { get => _on; set => Set(ref _on, value); }
+        public StageState State => Param.State;
+        public bool IsNew => !Param.Exists;
+        public string Name { get => Param.Name; set { if (IsNew) { Param.Name = value.Trim(); Changed(); } } }
+        public string DataType { get => Param.DataType; set { if (IsNew) { Param.DataType = value; Changed(); } } }
+        public string Group { get => Param.Group; set { Param.Group = value; Changed(); } }
+        public string Kind { get => Tr.T(Param.Instance ? "Instance" : "Type"); set { Param.Instance = value == Tr.T("Instance"); Changed(); } }
+        public string Source => Tr.T(Param.Shared ? "Shared" : "Project");
+        public string CategoriesText => Param.Categories.Count == 0 ? Tr.T("None yet") : Param.Categories.Count <= 3 ? string.Join(", ", Param.Categories.OrderBy(c => c)) : Tr.F("{0} categories", Param.Categories.Count);
+        public void Changed()
+        {
+            foreach (var n in new[] { nameof(State), nameof(Name), nameof(DataType), nameof(Group), nameof(Kind), nameof(CategoriesText) }) Raise(n);
+        }
+    }
+
     /// <summary>
-    /// Parameter Manager: see every project parameter, add shared parameters to many categories
-    /// at once, create new shared parameters from a pasted list, and remove parameters in bulk.
+    /// Parameter Manager: stage new and changed project parameters on a grid, give them
+    /// categories, then Apply writes everything at once. A third tab edits shared parameter files.
     /// </summary>
     internal sealed partial class ParameterManagerWindow : ToolWindow
     {
-        private sealed class ParamLine : Notify
-        {
-            private bool _on;
-            public ParamLine(ProjectParam p) { Param = p; }
-            public ProjectParam Param { get; }
-            public bool On { get => _on; set => Set(ref _on, value); }
-            public string Name => Param.Name;
-            public string Kind => Tr.T(Param.Instance ? "Instance" : "Type");
-            public string Shared => Param.Shared ? "Shared" : "Project";
-            public string DataType => Param.DataType;
-            public string Group => Param.Group;
-            public string Categories => Param.Categories.Count <= 3 ? string.Join(", ", Param.Categories) : Tr.F("{0} categories", Param.Categories.Count);
-        }
-
-        private sealed class NewLine
-        {
-            public string Name { get; set; } = "";
-            public string Type { get; set; } = "";
-            public string Group { get; set; } = "";
-            public string Problem { get; set; } = "";
-        }
-
         private readonly IModel _model;
-        private readonly ObservableCollection<ParamLine> _project = new ObservableCollection<ParamLine>();
-        private readonly ObservableCollection<PickRow<SharedDef>> _defs = new ObservableCollection<PickRow<SharedDef>>();
-        private readonly ObservableCollection<PickRow<long>> _cats = new ObservableCollection<PickRow<long>>();
-        private readonly ObservableCollection<NewLine> _newLines = new ObservableCollection<NewLine>();
-        private readonly TextBlock _projectCount = Ui.Text("", Ui.Small, "Faint");
-        private readonly TextBlock _newCount = Ui.Text("", Ui.Small, "Faint");
-        private List<ParamLine> _allProject = new List<ParamLine>();
-        private SearchQuery _search = SearchQuery.Empty;
+        private readonly List<StageRow> _all = new List<StageRow>();
+        private readonly ObservableCollection<StageRow> _rows = new ObservableCollection<StageRow>();
+        private readonly ObservableCollection<StageRow> _catRows = new ObservableCollection<StageRow>();
+        private readonly List<string> _groups;
+        private readonly List<KeyValuePair<string, long>> _bindable;
+        private readonly List<string> _types = Enum.GetValues(typeof(SpecKind)).Cast<SpecKind>().Select(ParamDefinitions.Label).ToList();
         private string _file;
-        private TextBox? _fileField;
-        private bool _instance = true;
-        private string _group = "";
-        private string _pasted = "";
-        private string _newGroup = "BIMCamel";
-        private List<NewParameter> _parsed = new List<NewParameter>();
+        private string _fileGroup = "CamelRoots";
+        private bool _showExisting = true;
+        private SearchQuery _search = SearchQuery.Empty;
+        private SearchQuery _catSearch = SearchQuery.Empty;
+        private DataGrid _grid = null!, _catGrid = null!;
+        private readonly TextBlock _catList = Ui.Text("", Ui.Small, "Text", wrap: true);
 
         public ParameterManagerWindow(IModel model, IntPtr owner)
             : base("Parameter Manager", "Project and shared parameters in bulk", "Fam.Data", Glyphs.Parameters, owner)
         {
             _model = model;
             _file = model.SharedParameterFile ?? "";
+            _groups = model.ParameterGroups();
+            _bindable = model.BindableCategories();
+            Load();
 
-            AddTab("Project parameters", ProjectTab);
-            AddTab("Add from shared file", AddTab_);
-            AddTab("Create shared parameters", CreateTab);
-
-            AddAction(Ui.Button("Remove ticked", RemoveTicked, Weight.Danger, Glyphs.Bin, "Delete the ticked parameters and their values from the project"), 0);
-            AddAction(Ui.Button("Add to project", AddToProject, Weight.Primary, Glyphs.Add), 1);
-            AddAction(Ui.Button("Create in shared file", CreateInFile, Weight.Primary, Glyphs.Add), 2);
-            LoadProject();
+            AddTab("Parameters", ParametersTab);
+            AddTab("Categories", CategoriesTab);
+            AddTab("Shared Editor", SharedTab);
+            UseSteps();
+            AddAction(Ui.Button("Apply", Apply, Weight.Primary, Glyphs.Tick, "Write every staged change to the model"), 0, 1);
+            AddAction(Ui.Button("Save file", SaveShared, Weight.Primary, Glyphs.Save, "Save the shared parameter file"), 2);
+            Counts();
         }
 
         protected override void OnTabShown(int index)
         {
-            if (index == 1 && _defs.Count == 0) LoadFile();
-            if (index == 2) PreviewNew();
+            if (index == 1) RefilterCats();
+            if (index == 2) LoadShared();
+            Counts();
         }
 
-        // ── Project parameters ──
-
-        private UIElement ProjectTab()
+        private void Load()
         {
-            var grid = Ui.Grid(readOnly: false);
-            grid.Columns.Add(Ui.CheckColumn("On"));
-            foreach (var (h, b, w) in new[] { ("Name", "Name", 0.0), ("Kind", "Kind", 90.0), ("", "Shared", 80.0), ("Data type", "DataType", 120.0), ("Group under", "Group", 150.0), ("Categories", "Categories", 0.0) })
+            _all.Clear();
+            foreach (var p in _model.ProjectParameters().OrderBy(p => p.Name, NaturalComparer.Instance))
+                Track(new StageRow(StagedParam.Existing(p.Name, p.DataType, p.Group, p.Instance, p.Shared, p.Guid, p.Categories)));
+        }
+
+        private StageRow Track(StageRow r)
+        {
+            r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(StageRow.State) || e.PropertyName == nameof(StageRow.On)) Counts(); };
+            _all.Add(r);
+            return r;
+        }
+
+        private IEnumerable<StageRow> Ticked => _all.Where(r => r.On);
+
+        private void Counts()
+        {
+            var visible = new HashSet<StageRow>(_rows);
+            var c = ParamStage.Counts(_all.Select(r => (r.Param, r.On)));
+            var (_, problems) = ParamStage.Plan(_all.Select(r => r.Param));
+            Status(StageText(c) + (problems.Count > 0 ? " · " + Tr.F("{0} need attention", problems.Count) : ""), problems.Count > 0 ? Tone.Warn : Tone.Neutral);
+        }
+
+        // ── Parameters ───────────────────────────────────────────────────────
+
+        private UIElement ParametersTab()
+        {
+            var file = FileRow();
+            var add = Ui.Button("New", NewParam, Weight.Secondary, Glyphs.Add, "Add a new parameter to the grid");
+            var batch = Widgets.MenuButton("Batch Actions", null,
+                ("Duplicate ticked", (Action)DuplicateTicked),
+                ("Delete ticked", DeleteTicked),
+                ("Set ticked to Instance", () => SetKind(true)),
+                ("Set ticked to Type", () => SetKind(false)),
+                ("Undo changes on ticked", UndoTicked));
+            var io = Widgets.MenuButton("Import/Export", null,
+                ("Import from a shared parameter file…", (Action)ImportShared),
+                ("Export ticked to a shared parameter file…", ExportShared),
+                ("Import from Excel…", ImportExcel),
+                ("Export ticked to Excel…", ExportExcel));
+            var modify = Ui.Button("Modify", ModifyNames, Weight.Secondary, Glyphs.Pencil, "Prefix, suffix or replace text in the names of ticked new parameters");
+            var existing = Ui.Check("Show existing parameters", _showExisting, v => { _showExisting = v; Refilter(); });
+            existing.VerticalAlignment = VerticalAlignment.Center;
+            var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search parameters");
+            var bar = Widgets.Toolbar(search, add, batch, io, modify, existing);
+
+            _grid = Ui.Grid(readOnly: false);
+            _grid.ItemsSource = _rows;
+            _grid.SelectionMode = DataGridSelectionMode.Extended;
+            _grid.Columns.Add(Ui.CheckColumn("On"));
+            _grid.Columns.Add(Widgets.StateColumn());
+            var name = Ui.Column("Parameter Name", nameof(StageRow.Name), 1, star: true);
+            name.MinWidth = 200;
+            _grid.Columns.Add(name);
+            _grid.Columns.Add(ComboColumn("Data Type", nameof(StageRow.DataType), _types, 120));
+            _grid.Columns.Add(ComboColumn("Group Under", nameof(StageRow.Group), _groups, 170));
+            _grid.Columns.Add(ComboColumn("Instance/Type", nameof(StageRow.Kind), new[] { Tr.T("Instance"), Tr.T("Type") }, 110));
+            var src = Ui.Column("Shared/Project", nameof(StageRow.Source), 110);
+            src.IsReadOnly = true;
+            _grid.Columns.Add(src);
+            var cats = Ui.Column("Categories", nameof(StageRow.CategoriesText), 1, star: true);
+            cats.IsReadOnly = true;
+            _grid.Columns.Add(cats);
+            // Only new parameters can be renamed or change their data type.
+            _grid.BeginningEdit += (s, e) =>
             {
-                var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
-                c.IsReadOnly = true;
-                grid.Columns.Add(c);
-            }
-            grid.ItemsSource = _project;
-            var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search parameters", 260);
-            var head = ToolWindow.ListHeader("Parameters in the project", _projectCount, search);
-            return Widgets.Fill(grid, head);
+                if (e.Row.Item is StageRow r && !r.IsNew && (e.Column == name || (string)e.Column.Header == Tr.T("Data Type"))) e.Cancel = true;
+            };
+            Refilter();
+            return Widgets.Fill(_grid, file, bar);
         }
 
-        private void LoadProject()
+        private static DataGridComboBoxColumn ComboColumn(string header, string binding, IEnumerable<string> items, double width) => new DataGridComboBoxColumn
         {
-            _allProject = _model.ProjectParameters().OrderBy(p => p.Name, NaturalComparer.Instance).Select(p => new ParamLine(p)).ToList();
-            Refilter();
+            Header = Tr.T(header),
+            ItemsSource = items.ToList(),
+            SelectedItemBinding = new Binding(binding) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged },
+            Width = width,
+        };
+
+        private UIElement FileRow()
+        {
+            var field = Ui.Field(_file, "Shared parameter file (.txt)");
+            System.Windows.Automation.AutomationProperties.SetName(field, "Shared parameter file");
+            field.TextChanged += (s, e) => _file = field.Text.Trim();
+            var browse = Ui.Button("", () => { var f = PickFile(false); if (f != null) field.Text = f; }, glyph: Glyphs.Folder, tip: "Choose the shared parameter file");
+            browse.Margin = new Thickness(6, 0, 0, 0);
+            var group = Ui.Field(_fileGroup, width: 160);
+            System.Windows.Automation.AutomationProperties.SetName(group, "Group in file");
+            group.TextChanged += (s, e) => _fileGroup = group.Text.Trim().Length == 0 ? "CamelRoots" : group.Text.Trim();
+            var groupBox = Ui.Labelled("Group in file", group, 96);
+            groupBox.Margin = new Thickness(16, 0, 0, 0);
+            DockPanel.SetDock(groupBox, Dock.Right);
+            DockPanel.SetDock(browse, Dock.Right);
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+            row.Children.Add(groupBox);
+            row.Children.Add(browse);
+            var label = Ui.Label("New parameters go into");
+            label.VerticalAlignment = VerticalAlignment.Center;
+            label.Margin = new Thickness(0, 0, 8, 0);
+            DockPanel.SetDock(label, Dock.Left);
+            row.Children.Add(label);
+            row.Children.Add(field);
+            return row;
         }
 
         private void Refilter()
         {
-            _project.Clear();
-            foreach (var p in _allProject) if (_search.Matches(p.Name + " " + p.Group + " " + p.Categories)) _project.Add(p);
-            _projectCount.Text = Tr.F("{0} of {1}", _project.Count, _allProject.Count);
-            Status(Tr.F("{0} shared and {1} project parameters.", _allProject.Count(p => p.Param.Shared), _allProject.Count(p => !p.Param.Shared)));
+            _rows.Clear();
+            foreach (var r in _all)
+            {
+                if (!_showExisting && r.Param.Exists && r.State == StageState.Unchanged) continue;
+                if (!_search.Matches(r.Name + " " + r.Group + " " + r.DataType + " " + string.Join(" ", r.Param.Categories))) continue;
+                _rows.Add(r);
+            }
+            Counts();
         }
 
-        private void RemoveTicked()
+        private void NewParam()
         {
-            var names = _allProject.Where(p => p.On).Select(p => p.Name).ToList();
-            if (names.Count == 0) { Status("Tick the parameters to remove.", Tone.Warn); return; }
-            if (MessageBox.Show(this, Tr.F("Remove {0} and every value they hold?", Params(names.Count)) + "\n\n" + string.Join("\n", names.Take(20)) + (names.Count > 20 ? "\n…" : ""),
-                    Tr.T("Parameter Manager"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
-            var r = _model.RemoveParameters(names);
-            Report(r, "Removed");
-            LoadProject();
+            var taken = new HashSet<string>(_all.Select(r => r.Name), StringComparer.OrdinalIgnoreCase);
+            var r = Track(new StageRow(StagedParam.New(NamePattern.Unique("New Parameter", taken), ParamDefinitions.Label(SpecKind.Text), _groups.FirstOrDefault(g => g == "Identity Data") ?? _groups.FirstOrDefault() ?? "", true)));
+            r.On = true;
+            Refilter();
+            _grid.SelectedItem = r;
+            _grid.ScrollIntoView(r);
+            Status("New parameter added. Name it here, then give it categories on the next tab.");
         }
 
-        // ── Add from shared file ──
-
-        private UIElement AddTab_()
+        private List<StageRow> TickedOrWarn(string what)
         {
-            _fileField = Ui.Field(_file, "Shared parameter file (.txt)");
-            _fileField.IsReadOnly = true;
-            var browse = Ui.Button("Browse…", Browse, glyph: Glyphs.Folder);
-            browse.Margin = new Thickness(8, 0, 0, 0);
-            DockPanel.SetDock(browse, Dock.Right);
-            var fileRow = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-            fileRow.Children.Add(browse);
-            fileRow.Children.Add(_fileField);
-
-            var defs = Widgets.TickList("Shared parameters", _defs, null, out _, "", showDetail: true, detailHeader: "Type · group");
-            var cats = Widgets.TickList("Categories", _cats, null, out _, "");
-
-            var o = new StackPanel();
-            o.Children.Add(Ui.Eyebrow("Bind as"));
-            o.Children.Add(Ui.Segments(new[] { "Instance", "Type" }, 0, i => _instance = i == 0));
-            o.Children.Add(Ui.Divider());
-            o.Children.Add(Ui.Eyebrow("Group parameter under"));
-            var groups = _model.ParameterGroups();
-            _group = groups.FirstOrDefault(g => g == "Identity Data") ?? groups.FirstOrDefault() ?? "";
-            o.Children.Add(Ui.Combo(groups, _group, v => _group = v));
-            o.Children.Add(Ui.Divider());
-            o.Children.Add(Ui.Muted("Parameters already in the project are skipped. Categories that cannot take parameters are not listed."));
-
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, defs, cats);
-            return Widgets.Fill(ToolWindow.DataWithOptions(lists, o), fileRow);
+            var t = Ticked.ToList();
+            if (t.Count == 0) Status(Tr.F("Tick the parameters to {0}.", Tr.T(what)), Tone.Warn);
+            return t;
         }
 
-        private void Browse()
+        private void DuplicateTicked()
         {
-            var dlg = new OpenFileDialog { Filter = "Shared parameter file (*.txt)|*.txt|All files|*.*" };
+            var taken = new HashSet<string>(_all.Select(r => r.Name), StringComparer.OrdinalIgnoreCase);
+            foreach (var r in TickedOrWarn("duplicate")) { r.On = false; Track(new StageRow(r.Param.Duplicate(taken)) { On = true }); }
+            Refilter();
+        }
+
+        private void DeleteTicked()
+        {
+            foreach (var r in TickedOrWarn("delete")) { r.Param.MarkedForDelete = true; r.Changed(); }
+            _all.RemoveAll(r => r.IsNew && r.Param.MarkedForDelete);
+            Refilter();
+        }
+
+        private void SetKind(bool instance)
+        {
+            foreach (var r in TickedOrWarn("change")) { r.Param.Instance = instance; r.Changed(); }
+        }
+
+        private void UndoTicked()
+        {
+            foreach (var r in TickedOrWarn("put back")) { r.Param.Revert(); r.Changed(); }
+            Counts();
+        }
+
+        private void ModifyNames()
+        {
+            var targets = Ticked.Where(r => r.IsNew).ToList();
+            if (targets.Count == 0) { Status("Tick new parameters to rename. Parameters already in the project keep their names.", Tone.Warn); return; }
+            var prefix = Ui.Field("", width: double.NaN);
+            var suffix = Ui.Field("");
+            var find = Ui.Field("");
+            var with = Ui.Field("");
+            var w = SmallWindow(460);
+            var ok = Ui.Button("Modify", () => w.DialogResult = true, Weight.Primary);
+            ok.IsDefault = true;
+            var body = Widgets.Stack(Ui.Labelled("Prefix", prefix, 90), Ui.Labelled("Suffix", suffix, 90), Ui.Labelled("Find", find, 90), Ui.Labelled("Replace with", with, 90));
+            foreach (FrameworkElement c in body.Children) c.Margin = new Thickness(0, 8, 0, 0);
+            w.Content = SmallBody(w, Ui.Text(Tr.F("Rename {0} new parameters", targets.Count), Ui.Body, "Text", FontWeights.SemiBold), body, ok);
+            if (w.ShowDialog() != true) return;
+            int n = ParamStage.Modify(targets.Select(r => r.Param), prefix.Text, suffix.Text, find.Text, with.Text);
+            foreach (var r in targets) r.Changed();
+            Status(Tr.F("{0} names changed.", n), Tone.Good);
+        }
+
+        // ── Import and export ────────────────────────────────────────────────
+
+        private string? PickFile(bool save, string filter = "Shared parameter file (*.txt)|*.txt|All files|*.*", string name = "")
+        {
+            FileDialog dlg = save ? new SaveFileDialog { Filter = filter, FileName = name } : (FileDialog)new OpenFileDialog { Filter = filter };
             if (_file.Length > 0 && File.Exists(_file)) dlg.InitialDirectory = Path.GetDirectoryName(_file);
-            if (dlg.ShowDialog(this) != true) return;
-            _file = dlg.FileName;
-            if (_fileField != null) _fileField.Text = _file;
-            LoadFile();
+            return dlg.ShowDialog(this) == true ? dlg.FileName : null;
         }
 
-        private void LoadFile()
+        private void ImportShared()
         {
-            _defs.Clear();
-            if (_cats.Count == 0)
-                foreach (var c in _model.BindableCategories()) _cats.Add(new PickRow<long>(c.Value, c.Key));
-            if (_file.Length == 0) { Status("Choose a shared parameter file.", Tone.Warn); return; }
+            var path = PickFile(false);
+            if (path == null) return;
             List<SharedDef> defs;
-            try { defs = _model.ReadSharedFile(_file); }
+            try { defs = _model.ReadSharedFile(path); }
             catch (Exception ex) { Status(Tr.F("Could not read the file: {0}", ex.Message), Tone.Bad); return; }
-            var existing = new HashSet<Guid>(_model.ProjectParameters().Where(p => p.Guid.HasValue).Select(p => p.Guid!.Value));
-            foreach (var d in defs.OrderBy(d => d.Group).ThenBy(d => d.Name, NaturalComparer.Instance))
-                if (!existing.Contains(d.Guid)) _defs.Add(new PickRow<SharedDef>(d, d.Name, d.DataType + " · " + d.Group));
-            Status(Tr.F("{0} parameters in {1}; {2} already in the project.", defs.Count, Path.GetFileName(_file), defs.Count - _defs.Count));
+            var have = new HashSet<string>(_all.Select(r => r.Name), StringComparer.OrdinalIgnoreCase);
+            var rows = new ObservableCollection<PickRow<SharedDef>>(defs.Where(d => !have.Contains(d.Name)).OrderBy(d => d.Group).ThenBy(d => d.Name, NaturalComparer.Instance)
+                .Select(d => new PickRow<SharedDef>(d, d.Name, d.Group + " · " + d.DataType)));
+            if (rows.Count == 0) { Status("Every parameter in that file is already on the grid.", Tone.Warn); return; }
+            var list = Widgets.TickList("Shared parameters", rows, null, out _, "", showDetail: true, detailHeader: "Group · type");
+            ((FrameworkElement)list).Height = 380;
+            var w = SmallWindow(560);
+            var ok = Ui.Button("Import", () => w.DialogResult = true, Weight.Primary);
+            ok.IsDefault = true;
+            w.Content = SmallBody(w, Ui.Text(Path.GetFileName(path), Ui.Body, "Text", FontWeights.SemiBold), list, ok);
+            if (w.ShowDialog() != true) return;
+            _file = path;
+            int n = 0;
+            foreach (var d in rows.Where(r => r.On).Select(r => r.Item))
+            {
+                var type = ParamDefinitions.TryParseKind(d.DataType, out var k) ? ParamDefinitions.Label(k) : d.DataType;
+                Track(new StageRow(StagedParam.New(d.Name, type, _groups.FirstOrDefault(g => g == "Identity Data") ?? _groups.FirstOrDefault() ?? "", true, d.Guid)) { On = true });
+                n++;
+            }
+            Refilter();
+            Status(Tr.F("{0} parameters imported. Give them categories on the Categories tab.", n), Tone.Good);
         }
 
-        private void AddToProject()
+        private void ExportShared()
         {
-            var guids = _defs.Where(d => d.On).Select(d => d.Item.Guid).ToList();
-            var cats = _cats.Where(c => c.On).Select(c => c.Item).ToList();
-            if (guids.Count == 0) { Status("Tick the shared parameters to add.", Tone.Warn); return; }
-            if (cats.Count == 0) { Status("Tick the categories to add them to.", Tone.Warn); return; }
-            var r = _model.Bind(_file, guids, cats, _instance, _group);
-            Report(r, "Added");
-            LoadProject();
-            LoadFile();
+            var t = TickedOrWarn("export");
+            if (t.Count == 0) return;
+            var path = PickFile(true, name: "CamelRoots parameters.txt");
+            if (path == null) return;
+            try
+            {
+                var file = File.Exists(path) ? SharedParameterFile.Load(path) : new SharedParameterFile();
+                var group = file.GroupNamed(_fileGroup);
+                var taken = new HashSet<string>(file.Parameters.Select(p => p.Name), StringComparer.OrdinalIgnoreCase);
+                int n = 0;
+                foreach (var r in t)
+                {
+                    if (!taken.Add(r.Name)) continue;
+                    var kind = ParamDefinitions.TryParseKind(r.DataType, out var k) ? k : SpecKind.Text;
+                    file.Parameters.Add(new SharedParameter { Guid = r.Param.Guid ?? Guid.NewGuid(), Name = r.Name, DataType = ParamDefinitions.FileToken(kind), GroupId = group.Id });
+                    n++;
+                }
+                file.Save(path);
+                Status(Tr.F("Wrote {0} parameters to {1}.", n, Path.GetFileName(path)), Tone.Good);
+            }
+            catch (Exception ex) { Status(Tr.F("Could not write the file: {0}", ex.Message), Tone.Bad); }
         }
 
-        // ── Create ──
-
-        private UIElement CreateTab()
+        private void ExportExcel()
         {
-            var grid = Ui.Grid();
-            grid.Columns.Add(Ui.Column("Name", "Name", 1, star: true));
-            grid.Columns.Add(Ui.Column("Type", "Type", 110));
-            grid.Columns.Add(Ui.Column("Group in file", "Group", 140));
-            grid.Columns.Add(Ui.Column("", "Problem", 1, star: true));
-            grid.ItemsSource = _newLines;
-            var data = Widgets.Fill(grid, ToolWindow.ListHeader("Parameters to create", _newCount));
-
-            var o = new StackPanel();
-            o.Children.Add(Ui.Eyebrow("Paste or type"));
-            o.Children.Add(Ui.Muted("One per line: name, type, group. Paste three columns from Excel, or separate with ; or ,. Type defaults to Text."));
-            var paste = Ui.Field(_pasted);
-            paste.AcceptsReturn = true;
-            paste.AcceptsTab = true;
-            paste.Height = 200;
-            paste.Margin = new Thickness(0, 8, 0, 8);
-            paste.VerticalContentAlignment = VerticalAlignment.Top;
-            paste.FontFamily = new System.Windows.Media.FontFamily("Consolas");
-            paste.TextChanged += (s, e) => { _pasted = paste.Text; PreviewNew(); };
-            System.Windows.Automation.AutomationProperties.SetName(paste, "Definitions");
-            o.Children.Add(paste);
-            var group = Ui.Field(_newGroup);
-            group.TextChanged += (s, e) => { _newGroup = group.Text.Trim().Length == 0 ? "General" : group.Text.Trim(); PreviewNew(); };
-            o.Children.Add(Ui.Labelled("Default group", group, 100));
-            o.Children.Add(Ui.Muted("Written to the shared parameter file chosen on the previous tab. Add them to categories there afterwards."));
-            return ToolWindow.DataWithOptions(data, o);
+            var t = TickedOrWarn("export");
+            if (t.Count == 0) return;
+            var path = PickFile(true, "Excel workbook (*.xlsx)|*.xlsx", _model.Title + " - parameters.xlsx");
+            if (path == null) return;
+            try { ParamStage.WriteExcel(path, t.Select(r => r.Param)); Status(Tr.F("Wrote {0} parameters to {1}.", t.Count, Path.GetFileName(path)), Tone.Good); }
+            catch (Exception ex) { Status(Tr.F("Could not write the file: {0}", ex.Message), Tone.Bad); }
         }
 
-        private void PreviewNew()
+        private void ImportExcel()
         {
-            List<string> existing;
-            try { existing = _file.Length > 0 && File.Exists(_file) ? _model.ReadSharedFile(_file).Select(d => d.Name).ToList() : new List<string>(); }
-            catch (Exception) { existing = new List<string>(); }
-            _parsed = ParamDefinitions.Parse(_pasted, _newGroup, new HashSet<string>(existing, StringComparer.OrdinalIgnoreCase));
-            _newLines.Clear();
-            foreach (var p in _parsed) _newLines.Add(new NewLine { Name = p.Name, Type = ParamDefinitions.Label(p.Kind), Group = p.Group, Problem = p.Problem ?? "" });
-            int ok = _parsed.Count(p => p.Problem == null);
-            _newCount.Text = Tr.F("{0} of {1} can be created", ok, _parsed.Count);
-            if (_file.Length == 0) Status("Choose a shared parameter file on the previous tab first.", Tone.Warn);
-            else Status(_parsed.Count == 0 ? "Paste a list of parameters." : ok == _parsed.Count ? Tr.F("{0} ready.", Params(ok)) : Tr.F("{0} lines have a problem and will be skipped.", _parsed.Count - ok), ok == _parsed.Count ? Tone.Neutral : Tone.Warn);
+            var path = PickFile(false, "Excel workbook (*.xlsx)|*.xlsx");
+            if (path == null) return;
+            var problems = new List<string>();
+            List<StagedParam> read;
+            try { read = ParamStage.ReadExcel(path, problems); }
+            catch (Exception ex) { Status(Tr.F("Could not read the file: {0}", ex.Message), Tone.Bad); return; }
+            var have = _all.ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
+            int added = 0, updated = 0;
+            foreach (var p in read)
+            {
+                if (have.TryGetValue(p.Name, out var row))
+                {
+                    // A row already on the grid takes the workbook's kind, group and categories.
+                    row.Param.Instance = p.Instance;
+                    if (p.Group.Length > 0) row.Param.Group = p.Group;
+                    row.Param.Categories.Clear();
+                    row.Param.Categories.UnionWith(p.Categories);
+                    row.Changed();
+                    updated++;
+                }
+                else { Track(new StageRow(p) { On = true }); added++; }
+            }
+            Refilter();
+            Status(Tr.F("{0} new and {1} changed parameters staged from Excel.", added, updated) + (problems.Count > 0 ? " " + problems[0] : ""), problems.Count > 0 ? Tone.Warn : Tone.Good);
         }
 
-        private void CreateInFile()
+        // ── Categories ───────────────────────────────────────────────────────
+
+        private UIElement CategoriesTab()
         {
-            var good = _parsed.Where(p => p.Problem == null).ToList();
-            if (_file.Length == 0) { Status("Choose a shared parameter file first.", Tone.Warn); return; }
-            if (good.Count == 0) { Status("Nothing to create.", Tone.Warn); return; }
-            var r = _model.CreateShared(_file, good);
-            Report(r, "Created");
-            _defs.Clear();
-            PreviewNew();
+            var assign = Ui.Button("Assign Categories", AssignCategories, Weight.Primary, Glyphs.Add, "Choose the categories of the ticked parameters");
+            var copy = Ui.Button("Copy to ticked", CopyCategories, Weight.Secondary, Glyphs.Copy, "Give the ticked parameters the categories of the highlighted one");
+            var existing = Ui.Check("Show existing parameters", _showExisting, v => { _showExisting = v; RefilterCats(); Refilter(); });
+            existing.VerticalAlignment = VerticalAlignment.Center;
+            var search = Ui.Search(q => { _catSearch = SearchQuery.Parse(q); RefilterCats(); }, "Search parameters or categories");
+            var bar = Widgets.Toolbar(search, assign, copy, existing);
+
+            _catGrid = Ui.Grid(readOnly: false);
+            _catGrid.ItemsSource = _catRows;
+            _catGrid.Columns.Add(Ui.CheckColumn("On"));
+            _catGrid.Columns.Add(Widgets.StateColumn());
+            foreach (var (h, b, w) in new[] { ("Parameter Name", nameof(StageRow.Name), 0.0), ("Instance/Type", nameof(StageRow.Kind), 110.0), ("Categories", nameof(StageRow.CategoriesText), 0.0) })
+            {
+                var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
+                c.IsReadOnly = true;
+                _catGrid.Columns.Add(c);
+            }
+            _catGrid.SelectionChanged += (s, e) => ShowCats();
+
+            var side = new StackPanel();
+            side.Children.Add(Ui.Eyebrow("Categories of the highlighted parameter"));
+            side.Children.Add(_catList);
+            RefilterCats();
+            return Widgets.Fill(ToolWindow.DataWithOptions(_catGrid, new ScrollViewer { Content = side, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }), bar);
         }
 
-        private static string Params(int n) => n == 1 ? Tr.T("1 parameter") : Tr.F("{0} parameters", n);
-
-        private void Report(WriteResult r, string verb)
+        private void RefilterCats()
         {
-            if (r.Failures.Count == 0) Status(Tr.T(verb) + " " + Params(r.Written) + ".", Tone.Good);
+            if (_catGrid == null) return;
+            _catRows.Clear();
+            foreach (var r in _all)
+            {
+                if (r.Param.MarkedForDelete) continue;
+                if (!_showExisting && r.Param.Exists && r.State == StageState.Unchanged) continue;
+                if (!_catSearch.Matches(r.Name + " " + string.Join(" ", r.Param.Categories))) continue;
+                _catRows.Add(r);
+            }
+            ShowCats();
+        }
+
+        private void ShowCats()
+        {
+            var r = _catGrid?.SelectedItem as StageRow;
+            _catList.Text = r == null ? Tr.T("Highlight a parameter to see its categories.") : r.Param.Categories.Count == 0 ? Tr.T("None yet") : string.Join("\n", r.Param.Categories.OrderBy(c => c, StringComparer.CurrentCultureIgnoreCase));
+        }
+
+        private void AssignCategories()
+        {
+            var targets = Ticked.Where(r => !r.Param.MarkedForDelete).ToList();
+            if (targets.Count == 0) { Status("Tick the parameters to give categories.", Tone.Warn); return; }
+            // Start from the categories every ticked parameter already shares.
+            var shared = new HashSet<string>(targets[0].Param.Categories, StringComparer.OrdinalIgnoreCase);
+            foreach (var t in targets.Skip(1)) shared.IntersectWith(t.Param.Categories);
+            var rows = new ObservableCollection<PickRow<CategoryInfo>>(_bindable.Select(c =>
+            {
+                var info = new CategoryInfo(c.Value, c.Key, false) { Discipline = DisciplineOf(c.Key) };
+                return new PickRow<CategoryInfo>(info, c.Key, Tr.T(info.Discipline)) { On = shared.Contains(c.Key) };
+            }));
+            var list = Widgets.TickList("Categories", rows, null, out _, "", showDetail: true, detailHeader: "Discipline", discipline: c => c.Discipline, hideUnchecked: true);
+            ((FrameworkElement)list).Height = 440;
+            var w = SmallWindow(560);
+            var ok = Ui.Button("OK", () => w.DialogResult = true, Weight.Primary);
+            ok.IsDefault = true;
+            w.Content = SmallBody(w, Ui.Text(Tr.F("Categories for {0} parameters", targets.Count), Ui.Body, "Text", FontWeights.SemiBold), list, ok);
+            if (w.ShowDialog() != true) return;
+            var picked = rows.Where(r => r.On).Select(r => r.Name).ToList();
+            foreach (var t in targets)
+            {
+                t.Param.Categories.Clear();
+                t.Param.Categories.UnionWith(picked);
+                t.Changed();
+            }
+            ShowCats();
+            Status(Tr.F("{0} categories set on {1} parameters.", picked.Count, targets.Count), Tone.Good);
+        }
+
+        private static string DisciplineOf(string categoryName)
+        {
+            // Bindable categories come by name; their built-in names follow the usual pattern.
+            var builtIn = "OST_" + categoryName.Replace(" ", "");
+            return Disciplines.Of(builtIn);
+        }
+
+        private void CopyCategories()
+        {
+            if (!(_catGrid.SelectedItem is StageRow source)) { Status("Highlight the parameter to copy categories from.", Tone.Warn); return; }
+            var targets = Ticked.Where(r => r != source && !r.Param.MarkedForDelete).ToList();
+            if (targets.Count == 0) { Status("Tick the parameters to copy the categories to.", Tone.Warn); return; }
+            foreach (var t in targets)
+            {
+                t.Param.Categories.Clear();
+                t.Param.Categories.UnionWith(source.Param.Categories);
+                t.Changed();
+            }
+            Status(Tr.F("Copied {0} categories from {1} to {2} parameters.", source.Param.Categories.Count, source.Name, targets.Count), Tone.Good);
+        }
+
+        // ── Apply ────────────────────────────────────────────────────────────
+
+        private void Apply()
+        {
+            var (changes, problems) = ParamStage.Plan(_all.Select(r => r.Param));
+            if (changes.Count == 0)
+            {
+                Status(problems.Count > 0 ? problems[0] : "Nothing to apply: no parameter is new, changed or marked for deleting.", Tone.Warn);
+                return;
+            }
+            int deletes = changes.Count(c => c.Kind == ParamChangeKind.Delete);
+            if (deletes > 0 && !Confirm(Tr.F("Apply deletes {0} parameters and every value they hold. Go on?", deletes), "Apply")) return;
+            var r = _model.ApplyParameters(_file, _fileGroup, changes);
+            r.Failures.InsertRange(0, problems);
+            // New rows that could not go yet stay on the grid, to fix and apply again.
+            var applied = new HashSet<StagedParam>(changes.Select(c => c.Param));
+            var keep = _all.Where(x => x.IsNew && !applied.Contains(x.Param)).ToList();
+            Load();
+            foreach (var k in keep) _all.Add(k);
+            Refilter();
+            RefilterCats();
+            if (r.Failures.Count == 0) Status(Tr.F("Applied {0} changes.", r.Written), Tone.Good);
             else
             {
-                Status(Tr.F("{0} {1}; {2} failed.", Tr.T(verb), r.Written, r.Failures.Count), Tone.Warn);
-                _model.Report("CamelRoots Parameter Manager", string.Join("\n", r.Failures.Take(30)));
+                Status(Tr.F("Applied {0} changes; {1} need attention.", r.Written, r.Failures.Count), Tone.Warn);
+                _model.Report("CamelRoots Parameter Manager", string.Join("\n", r.Failures.Take(40)));
             }
         }
     }

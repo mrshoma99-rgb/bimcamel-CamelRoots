@@ -101,6 +101,32 @@ namespace CamelRoots.Host
             return ModelData.Categories(elements);
         }
 
+        public Dictionary<long, string> Labels(IReadOnlyList<long> ids, bool byType)
+        {
+            var map = new Dictionary<long, string>(ids.Count);
+            var typeNames = new Dictionary<long, string>();
+            foreach (var e in Get(ids))
+            {
+                string label;
+                if (byType)
+                {
+                    var tid = e.GetTypeId();
+                    long key = tid.Value();
+                    if (!typeNames.TryGetValue(key, out label!))
+                    {
+                        var t = _doc.GetElement(tid) as ElementType;
+                        label = t == null ? e.Name : (string.IsNullOrEmpty(t.FamilyName) ? t.Name : t.FamilyName + ": " + t.Name);
+                        typeNames[key] = label;
+                    }
+                }
+                else if (e is SpatialElement sp)
+                    label = (sp.Number ?? "") + " - " + (sp.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString() ?? sp.Name);
+                else label = e.Name;
+                map[e.Id.Value()] = label;
+            }
+            return map;
+        }
+
         public List<ParamInfo> Parameters(CategoryInfo category, int sample = 400) =>
             ModelData.Parameters(_doc, Get(category.Elements), sample);
 

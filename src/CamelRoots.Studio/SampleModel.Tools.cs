@@ -110,6 +110,8 @@ namespace CamelRoots.Studio
             return r;
         }
 
+        public WriteResult ApplyParameters(string sharedFile, string sharedGroup, IReadOnlyList<ParamChange> changes) => new WriteResult { Written = changes.Count };
+
         // ── Views ──
 
         public List<ViewItem> Views()

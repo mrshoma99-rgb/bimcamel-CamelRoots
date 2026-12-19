@@ -165,5 +165,71 @@ namespace CamelRoots.Host
             }
             return result;
         }
+
+        public WriteResult ApplyParameters(string sharedFile, string sharedGroup, IReadOnlyList<ParamChange> changes)
+        {
+            var result = new WriteResult();
+            var deletes = changes.Where(c => c.Kind == ParamChangeKind.Delete).Select(c => c.Param.Name).ToList();
+            if (deletes.Count > 0) Add(result, RemoveParameters(deletes));
+
+            var ids = BindableCategories().GroupBy(c => c.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.OrdinalIgnoreCase);
+            List<long> Cats(StagedParam p) => p.Categories.Where(ids.ContainsKey).Select(c => ids[c]).ToList();
+
+            // Re-bind: same definition, new categories, kind or group.
+            var rebinds = changes.Where(c => c.Kind == ParamChangeKind.Rebind).ToList();
+            if (rebinds.Count > 0)
+            {
+                _groups ??= Compat.ParameterGroups();
+                var defs = Bindings().ToDictionary(b => b.Def.Name, b => b.Def, StringComparer.Ordinal);
+                var app = _doc.Application;
+                using var t = new Transaction(_doc, "CamelRoots change parameters");
+                t.Start();
+                foreach (var c in rebinds)
+                {
+                    if (!defs.TryGetValue(c.Param.Name, out var def)) { result.Failures.Add(c.Param.Name + ": no longer in the project."); continue; }
+                    var set = app.Create.NewCategorySet();
+                    foreach (var id in Cats(c.Param)) { var cat = Category.GetCategory(_doc, Compat.Id(id)); if (cat != null) set.Insert(cat); }
+                    if (set.IsEmpty) { result.Failures.Add(c.Param.Name + ": none of its categories can take parameters."); continue; }
+                    var group = _groups.FirstOrDefault(g => g.Key == c.Param.Group);
+                    if (group.Key == null) group = _groups.First();
+                    Binding binding = c.Param.Instance ? (Binding)app.Create.NewInstanceBinding(set) : app.Create.NewTypeBinding(set);
+                    try
+                    {
+                        if (Compat.Bind(_doc, def, binding, group.Value)) result.Written++;
+                        else result.Failures.Add(c.Param.Name + ": Revit refused the change.");
+                    }
+                    catch (Exception ex) { result.Failures.Add(c.Param.Name + ": " + ex.Message); }
+                }
+                if (result.Written > 0) t.Commit(); else t.RollBack();
+            }
+
+            // Create: new definitions go into the shared file first, so they bind as shared parameters.
+            var creates = changes.Where(c => c.Kind == ParamChangeKind.Create).Select(c => c.Param).ToList();
+            if (creates.Count > 0)
+            {
+                if (string.IsNullOrWhiteSpace(sharedFile)) { result.Failures.Add("Choose a shared parameter file for the new parameters."); return result; }
+                var fresh = creates.Where(p => p.Guid == null).ToList();
+                if (fresh.Count > 0)
+                {
+                    var items = fresh.Select((p, i) => new NewParameter(p.Name, ParamDefinitions.TryParseKind(p.DataType, out var k) ? k : SpecKind.Text, sharedGroup, i + 1)).ToList();
+                    var made = CreateShared(sharedFile, items);
+                    result.Failures.AddRange(made.Failures);
+                    var file = Core.Params.SharedParameterFile.Load(sharedFile);
+                    foreach (var p in fresh) p.Guid = file.Parameters.FirstOrDefault(x => string.Equals(x.Name, p.Name, StringComparison.OrdinalIgnoreCase))?.Guid;
+                }
+                foreach (var g in creates.Where(p => p.Guid != null).GroupBy(p => (p.Instance, p.Group, string.Join("|", Cats(p).OrderBy(x => x)))))
+                {
+                    var first = g.First();
+                    Add(result, Bind(sharedFile, g.Select(p => p.Guid!.Value).ToList(), Cats(first), first.Instance, first.Group));
+                }
+            }
+            return result;
+        }
+
+        private static void Add(WriteResult into, WriteResult from)
+        {
+            into.Written += from.Written;
+            into.Failures.AddRange(from.Failures);
+        }
     }
 }

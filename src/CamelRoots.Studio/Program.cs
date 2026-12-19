@@ -34,12 +34,14 @@ namespace CamelRoots.Studio
             ("sheet-maker", "Sheet Maker", SheetMaker),
             ("sheet-maker-revisions", "Sheet Maker: revisions on sheets", SheetMakerRevisions),
             ("data-link-schedules", "Data Link: schedules", DataLinkSchedules),
+            ("data-link-elements", "Data Link: elements by family type", DataLinkElements),
+            ("data-link-spatial", "Data Link: rooms", DataLinkSpatial),
             ("bulk-edit", "Bulk Edit", BulkEdit),
             ("bulk-edit-where", "Bulk Edit: only where conditions match", BulkEditWhere),
             ("data-link-linked", "Data Link: reading a linked model", DataLinkLinked),
-            ("parameter-manager", "Parameter Manager: project parameters", ParamsProject),
-            ("parameter-manager-add", "Parameter Manager: add from a shared file", ParamsAdd),
-            ("parameter-manager-create", "Parameter Manager: create shared parameters", ParamsCreate),
+            ("parameter-manager", "Parameter Manager: staged parameters", ParamsProject),
+            ("parameter-manager-add", "Parameter Manager: categories", ParamsAdd),
+            ("parameter-manager-create", "Parameter Manager: shared editor", ParamsCreate),
             ("view-maker", "View Maker: plans per level", ViewMaker),
             ("view-maker-duplicate", "View Maker: duplicate views", ViewMakerDuplicate),
             ("view-manager", "View Manager", ViewManager),
@@ -228,12 +230,27 @@ namespace CamelRoots.Studio
             return w;
         }
 
+        private static Window DataLinkElements()
+        {
+            var w = new DataLinkWindow(NoSelection(), IntPtr.Zero);
+            w.DemoElements(new[] { "Doors" }, 3, new[] { "Mark", "Comments", "Type Mark", "Fire Rating" });
+            return w;
+        }
+
+        private static Window DataLinkSpatial()
+        {
+            var w = new DataLinkWindow(NoSelection(), IntPtr.Zero);
+            w.DemoSpatial(6, new[] { "Number", "Name", "Area", "Department" });
+            return w;
+        }
+
         private static Window BulkEdit()
         {
             var w = new BulkEditWindow(NoSelection(), IntPtr.Zero);
             w.Demo(new[] { "Doors", "Windows" }, "Mark");
             Set(w, "Operation", "Add prefix and suffix");
             Set(w, "Prefix", "L1-");
+            w.DemoPreview();
             return w;
         }
 
@@ -246,6 +263,7 @@ namespace CamelRoots.Studio
             w.DemoWhere(true,
                 new Core.Filtering.Condition("Level", Core.Filtering.Op.Equals, "Level 1"),
                 new Core.Filtering.Condition("Fire Rating", Core.Filtering.Op.HasNoValue));
+            w.DemoPreview();
             return w;
         }
 
@@ -260,22 +278,26 @@ namespace CamelRoots.Studio
         private static Window ParamsProject()
         {
             var w = new ParameterManagerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoTickProject(new[] { "Install Date", "Supplier Ref" });
+            w.DemoStage();
             return w;
         }
 
         private static Window ParamsAdd()
         {
             var w = new ParameterManagerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoAdd(new[] { "BC_Reviewer", "BC_Review_Date", "BC_Package" }, new[] { "Doors", "Windows", "Walls", "Rooms" });
+            w.DemoStage();
+            w.DemoTab(1);
             return w;
         }
 
         private static Window ParamsCreate()
         {
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CamelRoots sample shared parameters.txt");
+            var file = new CamelRoots.Core.Params.SharedParameterFile();
+            CamelRoots.Core.Params.ParamDefinitions.AddTo(file, CamelRoots.Core.Params.ParamDefinitions.Parse("BC_Status\tText\tBIMCamel\nBC_Reviewer\tText\tBIMCamel\nBC_Review_Date\tText\tBIMCamel\nBC_Fire_Door\tYes/No\tDoors\nBC_Door_Leaf_Width\tLength\tDoors\nBC_Acoustic_Rating\tInteger\tDoors\nBC_Room_Finish\tText\tRooms", "BIMCamel"));
+            file.Save(path);
             var w = new ParameterManagerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoTab(2);
-            Set(w, "Definitions", "BC_Handover_Zone\tText\tBIMCamel\nBC_Door_Leaf_Height\tLength\tDoors\nBC_Fire_Door\tYes/No\tDoors\nBC_Occupancy\tInteger\nBC Weight:kg\tNumber");
+            w.DemoShared(path);
             return w;
         }
 

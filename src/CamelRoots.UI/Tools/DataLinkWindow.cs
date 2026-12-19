@@ -53,22 +53,32 @@ namespace CamelRoots.Tools
             _model = model;
             _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
 
-            AddTab("Model categories", Main);
-            AddTab("Annotation categories", Main);
+            AddTab("Model Categories", Main);
+            AddTab("Annotation Categories", Main);
+            AddTab("Elements", ElementsTab);
             AddTab("Schedules", SchedulesTab);
+            AddTab("Spatial", SpatialTab);
 
-            _editHere = Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit");
+            AddAction(Ui.Button("Reset Values", ResetValues, Weight.Quiet, Glyphs.Undo, "Untick everything and empty the selected parameters"), 0, 1, 2, 4);
+            _editHere = Ui.Button("Preview/Edit", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit");
             _import = Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook, review the changes, then write them");
-            AddAction(_editHere, 0, 1);
-            AddAction(_import, 0, 1);
-            AddAction(Ui.Button("Export to Excel", Export, Weight.Primary, Glyphs.Onward), 0, 1);
-            AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook (exported as editable), review the changes, then write them"), 2);
-            AddAction(Ui.Button("Export schedules", ExportSchedules, Weight.Primary, Glyphs.Onward), 2);
+            AddAction(_editHere, 0, 1, 2, 4);
+            AddAction(_import, 0, 1, 2, 4);
+            AddAction(Ui.Button("Export", Export, Weight.Primary, Glyphs.Onward, "Export the selected parameters to Excel"), 0, 1, 2, 4);
+            AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook (exported as editable), review the changes, then write them"), 3);
+            AddAction(Ui.Button("Export schedules", ExportSchedules, Weight.Primary, Glyphs.Onward), 3);
         }
+
+        private int _tab;
 
         protected override void OnTabShown(int index)
         {
-            if (index == 2) { ScheduleStatus(); return; }
+            _tab = index;
+            if (index == 3) { ScheduleStatus(); return; }
+            // The parameter lists are one panel, moved into whichever tab is open.
+            HostParams(index);
+            if (index == 2) { if (_elCategories.Count == 0) LoadElementCategories(); RefreshAvailable(); return; }
+            if (index == 4) { if (_spaces.Count == 0) LoadSpaces(); RefreshAvailable(); return; }
             // The list holds whichever kind was loaded last; reload when the tab asks for the other.
             bool wantAnnotation = index == 1;
             if (_loadedAnnotation != wantAnnotation)
@@ -125,8 +135,10 @@ namespace CamelRoots.Tools
             var paramsGrid = Widgets.ColumnsSized(0, new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, new GridLength(1, GridUnitType.Star) }, avail, moves, sel);
             var right = Widgets.Fill(paramsGrid, Widgets.KindLegend());
             DockPanel.SetDock((UIElement)((DockPanel)right).Children[0], Dock.Bottom);
+            _paramPane = right;
+            _hosts[0] = new ContentControl { Content = right };
 
-            var body = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, right);
+            var body = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, _hosts[0]);
             // Built here, not as a field, so it is translated once the window has loaded the language.
             _linkBanner = Ui.Banner("Reading a linked model. Its values can be exported to Excel, but nothing can be written back to it: open the linked file itself to change it.", Tone.Info);
             _linkBanner.Visibility = Visibility.Collapsed;
@@ -181,7 +193,7 @@ namespace CamelRoots.Tools
 
         private void RefreshAvailable()
         {
-            var picked = _categories.Where(c => c.On).Select(c => c.Item).ToList();
+            var picked = Picked();
             var chosenKeys = new HashSet<string>(_selected.Select(s => s.Item.Key));
             var union = new Dictionary<string, ParamInfo>();
             foreach (var c in picked)
@@ -289,8 +301,8 @@ namespace CamelRoots.Tools
         /// <summary>One table per ticked category, with the selected parameters that category carries.</summary>
         private List<ParamTable>? BuildTables()
         {
-            var cats = _categories.Where(c => c.On).Select(c => c.Item).ToList();
-            if (cats.Count == 0) { Status("Tick at least one category.", Tone.Warn); return null; }
+            var cats = Picked().Where(c => c.Count > 0).ToList();
+            if (cats.Count == 0) { Status(_tab == 2 ? "Tick the types to export." : _tab == 4 ? "Tick the rooms or spaces to export." : "Tick at least one category.", Tone.Warn); return null; }
             if (_selected.Count == 0) { Status("Add at least one parameter to the selected list.", Tone.Warn); return null; }
 
             var tables = new List<ParamTable>();

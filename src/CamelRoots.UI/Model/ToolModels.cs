@@ -50,6 +50,11 @@ namespace CamelRoots.Model
         /// <summary>Create shared parameters in the file through Revit (so the data types are right), optionally binding them.</summary>
         WriteResult CreateShared(string sharedFile, IReadOnlyList<NewParameter> items);
         WriteResult RemoveParameters(IReadOnlyList<string> names);
+        /// <summary>
+        /// Write the staged changes in one go: deletes, re-binds, and new parameters. New ones without
+        /// a GUID are first written to <paramref name="sharedFile"/> under <paramref name="sharedGroup"/>.
+        /// </summary>
+        WriteResult ApplyParameters(string sharedFile, string sharedGroup, IReadOnlyList<ParamChange> changes);
     }
 
     // ── Views (View Maker, View Manager, Hide in Views, Batch Export) ──

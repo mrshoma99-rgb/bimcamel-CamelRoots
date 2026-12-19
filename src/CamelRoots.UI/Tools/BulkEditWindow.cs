@@ -49,7 +49,69 @@ namespace CamelRoots.Tools
             _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
             SetBody(Build());
             LoadCategories();
-            AddAction(Ui.Button("Review and apply", Run, Weight.Primary, Glyphs.Tick));
+            AddAction(Ui.Button("Preview", Preview, Weight.Secondary, Glyphs.Find, "Show every new value in the grid; nothing is written yet"));
+            AddAction(Ui.Button("Apply", Run, Weight.Primary, Glyphs.Tick, "Write the ticked new values"));
+        }
+
+        /// <summary>One element (or type) in the preview: its value now and after the edit.</summary>
+        private sealed class PreviewRow : Notify
+        {
+            private bool _on = true;
+            public PreviewRow(CellChange c) { Change = c; }
+            public CellChange Change { get; }
+            public bool On { get => _on; set => Set(ref _on, value); }
+            public string Id => Change.TargetId.ToString(CultureInfo.InvariantCulture);
+            public string Category => Change.Table;
+            public string Kind => Change.IsType ? Tr.F("Type ({0} elements)", Change.RowsAffected) : Tr.T("Instance");
+            public string Current => Change.OldValue ?? "";
+            public string New => Change.NewValue;
+        }
+
+        private readonly ObservableCollection<PreviewRow> _preview = new ObservableCollection<PreviewRow>();
+        private readonly TextBlock _previewCount = Ui.Text("", Ui.Small, "Faint");
+        private ChangeSet? _staged;
+
+        private UIElement PreviewPane()
+        {
+            var g = Ui.Grid(readOnly: false);
+            g.ItemsSource = _preview;
+            g.Columns.Add(Ui.CheckColumn("On"));
+            foreach (var (h, b, w) in new[] { ("Element Id", nameof(PreviewRow.Id), 100.0), ("Category", nameof(PreviewRow.Category), 130.0), ("Instance/Type", nameof(PreviewRow.Kind), 130.0), ("Current Value", nameof(PreviewRow.Current), 0.0), ("New Value", nameof(PreviewRow.New), 0.0) })
+            {
+                var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
+                c.IsReadOnly = true;
+                if (w == 0) c.MinWidth = 140;
+                g.Columns.Add(c);
+            }
+            var all = Ui.Button("All", () => { foreach (var r in _preview) r.On = true; }, Weight.Quiet);
+            var none = Ui.Button("None", () => { foreach (var r in _preview) r.On = false; }, Weight.Quiet);
+            var head = ToolWindow.ListHeader("Preview", _previewCount, all, none);
+            var empty = Ui.Muted("Pick the categories, the parameter and the change, then Preview. New values show here before anything is written.");
+            empty.Margin = new Thickness(0, 0, 0, 6);
+            DockPanel.SetDock(empty, Dock.Bottom);
+            _previewCount.Text = "";
+            return Widgets.Fill(g, head);
+        }
+
+        /// <summary>Any change to the inputs drops the preview, so Apply never writes old values.</summary>
+        private void Stale()
+        {
+            if (_preview.Count == 0) return;
+            _preview.Clear();
+            _staged = null;
+            _previewCount.Text = "";
+            Status("The inputs changed. Preview again to see the new values.");
+        }
+
+        private void Preview()
+        {
+            _preview.Clear();
+            _staged = Compute();
+            if (_staged == null) { _previewCount.Text = ""; return; }
+            foreach (var c in _staged.Changes) _preview.Add(new PreviewRow(c));
+            _previewCount.Text = Tr.F("{0} values change", _preview.Count.ToString("N0", CultureInfo.CurrentCulture));
+            if (_staged.Changes.Count == 0) Status(Tr.T("No value would change.") + (_staged.Notes.Count > 0 ? " " + _staged.Notes[0].Message : ""), Tone.Warn);
+            else Status(Tr.F("{0} new values shown. Untick any to leave alone, then Apply.", _staged.Changes.Count.ToString("N0", CultureInfo.CurrentCulture)) + (_staged.Notes.Count > 0 ? " " + Tr.F("{0} notes.", _staged.Notes.Count) : ""));
         }
 
         private UIElement Build()
@@ -75,7 +137,16 @@ namespace CamelRoots.Tools
             var paramWithLegend = Widgets.Fill(paramPane, legend);
             DockPanel.SetDock(legend, Dock.Bottom);
 
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, paramWithLegend);
+            // Categories over the parameter, as one picker column; the preview beside them.
+            var picker = new Grid();
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(12) });
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.2, GridUnitType.Star) });
+            Grid.SetRow(cats, 0);
+            Grid.SetRow(paramWithLegend, 2);
+            picker.Children.Add(cats);
+            picker.Children.Add(paramWithLegend);
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(320), new GridLength(1, GridUnitType.Star) }, picker, PreviewPane());
             return Widgets.Fill(ToolWindow.DataWithOptions(lists, Options()), scopeRow);
         }
 
@@ -99,7 +170,7 @@ namespace CamelRoots.Tools
             _source = Ui.Combo(Array.Empty<string>());
             System.Windows.Automation.AutomationProperties.SetName(_source, "Source");
             _formula = new TokenBuilder("{Level} - {value}", new List<(string, string)> { ("value", "Current value"), ("n", "Position") }, "Formula");
-            _formula.Changed += t => _edit.Text = t;
+            _formula.Changed += t => { _edit.Text = t; Stale(); };
             _pending.Add(() => _edit.Text = _formula.Pattern);
             Fields(EditOp.Formula, _formula, Ui.Muted("Pick any parameter of the category from the list. The new value is built from each element's own values."));
             Fields(EditOp.CopyFrom, Ui.Labelled("From", _source, 90), Field("Prefix", "", t => _edit.Prefix = t), Field("Suffix", "", t => _edit.Suffix = t));
@@ -121,10 +192,10 @@ namespace CamelRoots.Tools
             whereFoot.Children.Add(load);
             whereFoot.Children.Add(_where.AddButton);
             o.Children.Add(whereFoot);
-            _where.Changed += WhereChanged;
+            _where.Changed += () => { Stale(); WhereChanged(); };
             o.Children.Add(Ui.Divider());
-            o.Children.Add(Ui.Check("Only change empty values", false, v => _onlyEmpty = v, "Leave elements that already have a value alone"));
-            o.Children.Add(Ui.Muted("Nothing is written until you have seen every change. The whole edit is one undo step."));
+            o.Children.Add(Ui.Check("Only change empty values", false, v => { _onlyEmpty = v; Stale(); }, "Leave elements that already have a value alone"));
+            o.Children.Add(Ui.Muted("Preview shows every new value in the grid. Apply writes the ticked ones as one undo step."));
             Show(EditOp.Set);
             return o;
         }
@@ -172,7 +243,7 @@ namespace CamelRoots.Tools
         private FrameworkElement Field(string label, string value, Action<string> changed)
         {
             var f = Ui.Field(value);
-            f.TextChanged += (s, e) => changed(f.Text);
+            f.TextChanged += (s, e) => { changed(f.Text); Stale(); };
             _pending.Add(() => changed(f.Text));
             return Ui.Labelled(label, f, 90);
         }
@@ -194,6 +265,7 @@ namespace CamelRoots.Tools
 
         private void Show(EditOp op)
         {
+            Stale();
             _edit.Op = op;
             _edit.Regex = false;
             if (_reapply.TryGetValue(op, out var again)) foreach (var a in again) a();
@@ -213,6 +285,7 @@ namespace CamelRoots.Tools
 
         private void RefreshParams()
         {
+            Stale();
             var picked = _categories.Where(c => c.On).Select(c => c.Item).ToList();
             var keep = (_paramGrid?.SelectedItem as PickRow<ParamInfo>)?.Item.Key;
             // Only parameters every ticked category has, so one edit means the same thing everywhere.
@@ -246,6 +319,7 @@ namespace CamelRoots.Tools
 
         private void Picked()
         {
+            Stale();
             if (_paramGrid?.SelectedItem is PickRow<ParamInfo> p && !p.Item.Kind.Equals(ColumnKind.Instance) && !p.Item.Kind.Equals(ColumnKind.Type))
                 Status(Tr.F("{0} is read-only, so it cannot be changed. Pick another parameter.", p.Name), Tone.Warn);
         }
@@ -297,16 +371,15 @@ namespace CamelRoots.Tools
 
         private void Run()
         {
-            var set = Compute();
-            if (set == null) return;
-            if (set.Changes.Count == 0)
-            {
-                Status(Tr.T("No value would change.") + (set.Notes.Count > 0 ? " " + set.Notes[0].Message : ""), Tone.Warn);
-                return;
-            }
-            if (!ChangeReview.Confirm(set, this)) { Status("Nothing was written."); return; }
-            var result = _model.Apply(set.Changes, "CamelRoots Bulk Edit", f => Progress(f));
+            // The values written are the ones on screen: preview first if the grid is empty.
+            if (_staged == null || _preview.Count == 0) { Preview(); return; }
+            var changes = _preview.Where(r => r.On).Select(r => r.Change).ToList();
+            if (changes.Count == 0) { Status("Tick the values to write.", Tone.Warn); return; }
+            var result = _model.Apply(changes, "CamelRoots Bulk Edit", f => Progress(f));
             Progress(-1);
+            _preview.Clear();
+            _staged = null;
+            _previewCount.Text = "";
             if (result.Failures.Count == 0) Status(Tr.F("Wrote {0} values.", result.Written), Tone.Good);
             else
             {
