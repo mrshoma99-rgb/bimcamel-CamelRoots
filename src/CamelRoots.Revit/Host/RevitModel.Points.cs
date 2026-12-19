@@ -116,18 +116,23 @@ namespace CamelRoots.Host
             return list;
         }
 
-        public WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible)
+        public WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible, IReadOnlyList<long>? views = null)
         {
             var r = new WriteResult();
-            var view = _doc.ActiveView;
-            var ids = clouds.Select(Compat.Id).Where(i => _doc.GetElement(i) is Element e && (visible ? e.IsHidden(view) : e.CanBeHidden(view) && !e.IsHidden(view))).ToList();
+            var targets = views == null ? new List<View> { _doc.ActiveView } : views.Select(v => _doc.GetElement(Compat.Id(v)) as View).Where(v => v != null).Cast<View>().ToList();
+            var elements = clouds.Select(Compat.Id).Select(i => _doc.GetElement(i)).Where(e => e != null).ToList();
+            // One transaction for every view: one undo step.
             var t = Quiet(visible ? "CamelRoots show point clouds" : "CamelRoots hide point clouds");
-            try
+            foreach (var view in targets)
             {
-                if (ids.Count > 0) { if (visible) view.UnhideElements(ids); else view.HideElements(ids); }
-                r.Written = clouds.Count;
+                try
+                {
+                    var ids = elements.Where(e => visible ? e.IsHidden(view) : e.CanBeHidden(view) && !e.IsHidden(view)).Select(e => e.Id).ToList();
+                    if (ids.Count > 0) { if (visible) view.UnhideElements(ids); else view.HideElements(ids); }
+                    r.Written++;
+                }
+                catch (Exception ex) { r.Failures.Add(view.Name + ": " + ex.Message); }
             }
-            catch (Exception ex) { r.Failures.Add(ex.Message); }
             Finish(t, r);
             _uidoc.RefreshActiveView();
             return r;

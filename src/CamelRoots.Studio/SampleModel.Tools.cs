@@ -282,6 +282,15 @@ namespace CamelRoots.Studio
 
         public string CreateTable(string viewName, TableLayout layout, long textType, int scale) => viewName;
 
+        public List<KeyScheduleInfo> KeySchedules() => new List<KeyScheduleInfo>
+        {
+            new KeyScheduleInfo { Id = 990001, Name = "Room Finishes Key", Category = "Rooms", Fields = { "Key Name", "Floor Finish", "Base Finish", "Wall Finish", "Ceiling Finish" }, Keys = { "Office", "Corridor", "Toilet" } },
+            new KeyScheduleInfo { Id = 990002, Name = "Door Hardware Key", Category = "Doors", Fields = { "Key Name", "Hardware Set", "Closer", "Lock Function" }, Keys = { "HW-01", "HW-02" } },
+        };
+
+        public WriteResult FillKeySchedule(long schedule, IReadOnlyList<CamelRoots.Core.Tables.KeyRow> rows, Action<double>? progress = null) =>
+            new WriteResult { Written = rows.Where(r => r.Problem == null).Sum(r => r.Values.Count) };
+
         // ── Points ──
 
         public List<PlacedPoint> Points(CategoryInfo category)
@@ -310,11 +319,11 @@ namespace CamelRoots.Studio
 
         public List<CloudItem> PointClouds() => _clouds;
 
-        public WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible)
+        public WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible, IReadOnlyList<long>? views = null)
         {
             int n = 0;
-            foreach (var c in _clouds) if (clouds.Contains(c.Id)) { c.Visible = visible; n++; }
-            return new WriteResult { Written = n };
+            if (views == null) foreach (var c in _clouds) if (clouds.Contains(c.Id)) { c.Visible = visible; n++; }
+            return new WriteResult { Written = views?.Count ?? n };
         }
 
         public WriteResult LinkClouds(IReadOnlyList<string> paths, CamelRoots.Core.Points.CloudPlacement placement)

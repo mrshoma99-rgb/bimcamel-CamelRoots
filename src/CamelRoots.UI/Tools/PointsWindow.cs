@@ -230,9 +230,15 @@ namespace CamelRoots.Tools
         private TextBlock _cloudCount = Ui.Text("", Ui.Small, "Faint");
         private readonly StackPanel _linkNotes = new StackPanel();
 
+        private readonly ObservableCollection<PickRow<ViewItem>> _cloudViews = new ObservableCollection<PickRow<ViewItem>>();
+        private bool _inTickedViews;
+
         private UIElement CloudTab()
         {
             LoadClouds();
+            foreach (var v in _model.Views().Where(v => !v.IsSheet && !v.IsTemplate && v.CanHide)
+                         .OrderBy(v => v.Kind, Core.Text.NaturalComparer.Instance).ThenBy(v => v.Name, Core.Text.NaturalComparer.Instance))
+                _cloudViews.Add(new PickRow<ViewItem>(v, v.Name, Tr.T(v.Kind)));
             var g = Ui.Grid(readOnly: false);
             g.Columns.Add(Ui.CheckColumn("On"));
             foreach (var (h, b, w) in new[] { ("Point cloud", "Name", 0.0), ("In the active view", "Shown", 130.0), ("File", "Status", 90.0), ("Path", "Path", 0.0) })
@@ -257,6 +263,15 @@ namespace CamelRoots.Tools
             link.HorizontalAlignment = HorizontalAlignment.Left;
             o.Children.Add(link);
             o.Children.Add(_linkNotes);
+
+            o.Children.Add(Ui.Divider());
+            o.Children.Add(Ui.Eyebrow("Show and hide in"));
+            var views = Widgets.TickList("Views", _cloudViews, null, out _, "", showDetail: true, detailHeader: "Kind");
+            views.Height = 260;
+            views.Margin = new Thickness(0, 8, 0, 0);
+            views.IsEnabled = false;
+            o.Children.Add(Ui.Segments(new[] { "Active view", "Ticked views" }, 0, i => { _inTickedViews = i == 1; views.IsEnabled = _inTickedViews; }));
+            o.Children.Add(views);
             return ToolWindow.DataWithOptions(list, o);
         }
 
@@ -317,6 +332,16 @@ namespace CamelRoots.Tools
         {
             var ids = _clouds.Where(c => c.On).Select(c => c.Cloud.Id).ToList();
             if (ids.Count == 0) { Status("Tick the point clouds first.", Tone.Warn); return; }
+            if (_inTickedViews)
+            {
+                var views = _cloudViews.Where(v => v.On).Select(v => v.Item.Id).ToList();
+                if (views.Count == 0) { Status("Tick the views to show or hide the point clouds in.", Tone.Warn); return; }
+                var rv = _model.SetCloudVisibility(ids, show, views);
+                Status(Tr.F(show ? "Shown {0} point clouds in {1} views." : "Hidden {0} point clouds in {1} views.", ids.Count, rv.Written) +
+                       (rv.Failures.Count > 0 ? " " + Tr.F("{0} views refused.", rv.Failures.Count) : ""), rv.Failures.Count == 0 ? Tone.Good : Tone.Warn);
+                if (rv.Failures.Count > 0) _model.Report("CamelRoots Points", string.Join("\n", rv.Failures.Take(40)));
+                return;
+            }
             var r = _model.SetCloudVisibility(ids, show);
             foreach (var c in _clouds) c.Refresh();
             Status(Tr.F(show ? "Shown {0} point clouds in the active view." : "Hidden {0} point clouds in the active view.", r.Written), r.Failures.Count == 0 ? Tone.Good : Tone.Warn);

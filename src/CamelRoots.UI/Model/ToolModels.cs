@@ -220,6 +220,21 @@ namespace CamelRoots.Model
         double TextSize(long textType);
         /// <summary>Make a drafting view holding the table; returns its name.</summary>
         string CreateTable(string viewName, TableLayout layout, long textType, int scale);
+        /// <summary>The project's key schedules, with their fields and current keys.</summary>
+        List<KeyScheduleInfo> KeySchedules();
+        /// <summary>Add and update key schedule rows in one transaction.</summary>
+        WriteResult FillKeySchedule(long schedule, IReadOnlyList<KeyRow> rows, Action<double>? progress = null);
+    }
+
+    internal sealed class KeyScheduleInfo
+    {
+        public long Id;
+        public string Name = "";
+        public string Category = "";
+        /// <summary>The key field's name as the schedule shows it ("Key Name").</summary>
+        public string KeyField = "Key Name";
+        public List<string> Fields = new List<string>();
+        public List<string> Keys = new List<string>();
     }
 
     // ── Points and point clouds ──
@@ -250,7 +265,8 @@ namespace CamelRoots.Model
         List<KeyValuePair<string, long>> MarkerTypes();
         WriteResult PlacePoints(IReadOnlyList<SurveyPoint> points, LengthUnit unit, long markerType, string nameParameter);
         List<CloudItem> PointClouds();
-        WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible);
+        /// <summary>Show or hide the clouds in the given views, or in the active view when none are given.</summary>
+        WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible, IReadOnlyList<long>? views = null);
         /// <summary>Link ReCap files (.rcp/.rcs) as point clouds, placed origin to origin or by shared coordinates.</summary>
         WriteResult LinkClouds(IReadOnlyList<string> paths, Core.Points.CloudPlacement placement);
         /// <summary>Point a cloud whose file moved at its new location.</summary>

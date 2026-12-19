@@ -52,6 +52,7 @@ namespace CamelRoots.Studio
             ("points-place", "Points: place points", PointsPlace),
             ("point-clouds", "Points: point clouds", PointClouds),
             ("family-editor", "Family Editor", FamilyEditor),
+            ("table-import-key", "Table Import: into a key schedule", TableImportKey),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
             ("ids-checker", "IDS Checker: results", IdsChecker),
@@ -325,6 +326,24 @@ namespace CamelRoots.Studio
                 new string?[] { "D06 WC cubicle", "700", "1900", "", "Cubicle set", "Laminate" },
             };
             w.LoadRows("Door Types", rows);
+            return w;
+        }
+
+        private static Window TableImportKey()
+        {
+            var w = new TableImportWindow(NoSelection(), IntPtr.Zero);
+            w.LoadRows("Room finishes", new List<string?[]>
+            {
+                new string?[] { "Key Name", "Floor Finish", "Base Finish", "Wall Finish", "Ceiling Finish", "Notes" },
+                new string?[] { "Office", "Carpet tile", "Timber skirting", "Paint, white", "Mineral fibre tile", "" },
+                new string?[] { "Corridor", "Vinyl sheet", "Vinyl coved", "Paint, grey", "Plasterboard", "Durable paint" },
+                new string?[] { "Toilet", "Ceramic tile", "Ceramic coved", "Ceramic tile", "Moisture-resistant board", "" },
+                new string?[] { "Meeting", "Carpet tile", "Timber skirting", "Acoustic panel", "Mineral fibre tile", "" },
+                new string?[] { "Plant", "Sealed concrete", "None", "Fair-faced block", "Exposed soffit", "" },
+                new string?[] { "", "Vinyl sheet", "", "", "", "" },
+            });
+            var into = Find<RadioButton>(w, r => (r.Content as string) == "A key schedule");
+            if (into != null) into.IsChecked = true;
             return w;
         }
 
