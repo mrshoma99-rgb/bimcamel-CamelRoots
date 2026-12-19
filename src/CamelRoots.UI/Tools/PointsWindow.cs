@@ -94,11 +94,13 @@ namespace CamelRoots.Tools
         private static DataGrid PointGrid(ObservableCollection<PointLine> rows, bool category)
         {
             var g = Ui.Grid();
-            g.Columns.Add(Ui.Column("Name", "Name", 1, star: true));
-            if (category) g.Columns.Add(Ui.Column("Category", "Category", 150));
-            g.Columns.Add(Ui.Column("East (X)", "X", 130));
-            g.Columns.Add(Ui.Column("North (Y)", "Y", 130));
-            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 110));
+            var name = Ui.Column("Name", "Name", 1, star: true);
+            name.MinWidth = 110;
+            g.Columns.Add(name);
+            if (category) g.Columns.Add(Ui.Column("Category", "Category", 130));
+            g.Columns.Add(Ui.Column("East (X)", "X", 105));
+            g.Columns.Add(Ui.Column("North (Y)", "Y", 105));
+            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 95));
             if (!category) g.Columns.Add(Ui.Column("", "Problem", 1, star: true));
             g.ItemsSource = rows;
             return g;

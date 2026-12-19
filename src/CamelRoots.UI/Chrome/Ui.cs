@@ -59,6 +59,7 @@ namespace CamelRoots.UI
             text = Tr.T(text);
             var t = Text(text.ToUpperInvariant(), Caption, "Muted", FontWeights.SemiBold);
             t.Margin = new Thickness(0, 0, 0, 6);
+            t.Tag = EyebrowTag;
             return t;
         }
 
@@ -536,10 +537,30 @@ namespace CamelRoots.UI
             return b;
         }
 
+        internal static readonly object EyebrowTag = new object();
+
+        /// <summary>
+        /// Even spacing between sections of an options column: a section title gets room above
+        /// it unless it opens the column or follows a divider, which already gives that room.
+        /// </summary>
+        public static void SpaceSections(Panel panel)
+        {
+            for (int i = 0; i < panel.Children.Count; i++)
+            {
+                if (!(panel.Children[i] is FrameworkElement fe) || !ReferenceEquals(fe.Tag, EyebrowTag)) continue;
+                bool afterDivider = i > 0 && panel.Children[i - 1] is Border b && ReferenceEquals(b.Tag, DividerTag);
+                double top = i == 0 || afterDivider ? 0 : 12;
+                fe.Margin = new Thickness(fe.Margin.Left, top, fe.Margin.Right, fe.Margin.Bottom);
+            }
+        }
+
+        internal static readonly object DividerTag = new object();
+
         public static Border Divider(bool vertical = false)
         {
             var b = vertical ? new Border { Width = 1, Margin = new Thickness(8, 0, 8, 0) } : new Border { Height = 1, Margin = new Thickness(0, 8, 0, 8) };
             b.SetResourceReference(Border.BackgroundProperty, "Bd");
+            b.Tag = DividerTag;
             return b;
         }
 

@@ -323,6 +323,7 @@ namespace CamelRoots.UI
             System.Windows.Controls.Grid.SetColumn(data, 0);
             var split = Widgets.Splitter();
             System.Windows.Controls.Grid.SetColumn(split, 1);
+            if (options is Panel sections) Ui.SpaceSections(sections);
             var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options };
             // When the options overflow, the scrollbar takes its own lane instead of covering
             // the right edge of the fields.

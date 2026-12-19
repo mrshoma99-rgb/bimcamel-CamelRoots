@@ -74,6 +74,7 @@ namespace CamelRoots.Tools
             o.Children.Add(lang);
             o.Children.Add(Ui.Muted("Text with no translation yet shows in English. To add or improve a language, see Languages in the project's read-me."));
             Status("Changes apply to tools opened after saving.");
+            Ui.SpaceSections(o);
             return o;
         }
 
