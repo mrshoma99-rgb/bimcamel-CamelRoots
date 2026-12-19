@@ -100,6 +100,10 @@ namespace CamelRoots.Model
         List<KeyValuePair<string, long>> ScopeBoxes();
         /// <summary>A dependent of each view, cropped to a scope box and named.</summary>
         WriteResult DependentsByScopeBox(IReadOnlyList<(long View, long ScopeBox, string Name)> items);
+        /// <summary>Placed rooms: number, name, level.</summary>
+        List<Core.Views.RoomRef> Rooms();
+        /// <summary>Interior elevations, plan callouts and 3D views around rooms, offset from the room's extents.</summary>
+        WriteResult ViewsPerRoom(IReadOnlyList<Core.Views.RoomViewName> views, double offsetMm, long templateId);
     }
 
     // ── Align Views ──

@@ -98,6 +98,13 @@ real project.
 - [ ] A whole model of 20,000 elements checks in under 15 seconds; note the time.
 - [ ] Compare one result with the same IDS in another checker on the exported IFC; note differences.
 
+**Phase 7 additions**
+- [ ] Sheet Maker: paste `A-501; Details; Level 1` (third column a view name): the view lands in the middle of the new sheet. A view already on a sheet, or named twice, is flagged before anything is made. A schedule can go on several new sheets.
+- [ ] Points: tick two clouds, Ticked views, tick three plans, Hide: hidden in all three, one undo step. A view whose template controls visibility is reported.
+- [ ] Table Import into a key schedule: a sheet headed Key Name, Floor Finish adds new keys as rows and updates known ones; a column not in the schedule is reported and left out; Yes/No and number fields take their values.
+- [ ] Family Editor, Rename parameters: rename a family parameter in three families; formulas using it still work; a shared parameter is reported, not renamed.
+- [ ] View Maker, Views per room: four interior elevations per room, cropped to the room's walls with the offset; a plan callout; a 3D view with the section box around the room. Note which elevation letter faces which side.
+
 **Section Box**
 - [ ] With a selection, fits the box in the active 3D view; from a plan, uses the CamelRoots 3D view.
 

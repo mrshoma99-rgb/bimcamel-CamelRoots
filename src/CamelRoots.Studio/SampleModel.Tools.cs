@@ -188,6 +188,22 @@ namespace CamelRoots.Studio
             new KeyValuePair<string, long>("Zone C - South", 660003),
         };
 
+        public List<CamelRoots.Core.Views.RoomRef> Rooms()
+        {
+            var names = new[] { "Office", "Office", "Meeting", "Corridor", "Toilet", "Store", "Kitchen", "Plant" };
+            var list = new List<CamelRoots.Core.Views.RoomRef>();
+            int i = 0;
+            foreach (var e in _elements.Values.Where(x => x.Category.Name == "Rooms").OrderBy(x => x.Level).ThenBy(x => x.Id))
+            {
+                int floor = e.Level.Length > 0 && char.IsDigit(e.Level[e.Level.Length - 1]) ? e.Level[e.Level.Length - 1] - '0' : 0;
+                list.Add(new CamelRoots.Core.Views.RoomRef(e.Id, (floor * 100 + 1 + (i % 12)).ToString(System.Globalization.CultureInfo.InvariantCulture), names[i % names.Length], e.Level));
+                i++;
+            }
+            return list;
+        }
+
+        public WriteResult ViewsPerRoom(IReadOnlyList<CamelRoots.Core.Views.RoomViewName> views, double offsetMm, long templateId) => new WriteResult { Written = views.Count };
+
         public WriteResult DependentsByScopeBox(IReadOnlyList<(long View, long ScopeBox, string Name)> items)
         {
             var byId = Views().ToDictionary(v => v.Id);

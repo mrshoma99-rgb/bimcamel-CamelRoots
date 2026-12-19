@@ -78,6 +78,13 @@ namespace CamelRoots.Tools
 
     internal sealed partial class ViewMakerWindow
     {
+        internal void DemoRooms(int count)
+        {
+            ShowTab(4);
+            foreach (var r in _rooms.Take(count)) r.On = true;
+            Status(RoomStatus());
+        }
+
         internal void DemoPlans(string[] levels, string[] types)
         {
             foreach (var l in _levels) l.On = levels.Contains(l.Name);

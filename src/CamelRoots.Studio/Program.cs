@@ -63,6 +63,7 @@ namespace CamelRoots.Studio
             ("it-bulk-edit-where", "In Italian: Bulk Edit", () => Italian(BulkEditWhere)),
             ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(SheetMakerRevisions)),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
+            ("view-maker-rooms", "View Maker: views per room", ViewMakerRooms),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
         };
 
@@ -408,6 +409,13 @@ namespace CamelRoots.Studio
         {
             var w = new FamilyEditorWindow(NoSelection(), IntPtr.Zero);
             w.DemoRename(new[] { "Single-Flush", "Single-Flush Vision", "Double-Glass" }, "Width", "Leaf Width");
+            return w;
+        }
+
+        private static Window ViewMakerRooms()
+        {
+            var w = new ViewMakerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoRooms(6);
             return w;
         }
 

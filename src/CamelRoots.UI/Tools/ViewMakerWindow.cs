@@ -60,10 +60,12 @@ namespace CamelRoots.Tools
             AddTab("Duplicate views", DuplicateTab);
             AddTab("Apply a template", TemplateTab);
             AddTab("Dependents by scope box", ScopeTab);
+            AddTab("Views per room", RoomTab);
             AddAction(Ui.Button("Create views", CreatePlans, Weight.Primary, Glyphs.Add), 0);
             AddAction(Ui.Button("Duplicate", Duplicate, Weight.Primary, Glyphs.Copy), 1);
             AddAction(Ui.Button("Apply template", ApplyTemplate, Weight.Primary, Glyphs.Tick), 2);
             AddAction(Ui.Button("Create dependents", CreateDependents, Weight.Primary, Glyphs.Add), 3);
+            AddAction(Ui.Button("Create room views", CreateRoomViews, Weight.Primary, Glyphs.Add), 4);
         }
 
         protected override void OnTabShown(int index)
@@ -293,6 +295,71 @@ namespace CamelRoots.Tools
             _views = _model.Views();
             _scopeList?.Load(_views);
             Done(r, "Made", "dependent views");
+        }
+
+        // ── Views per room ──
+
+        private readonly ObservableCollection<PickRow<Core.Views.RoomRef>> _rooms = new ObservableCollection<PickRow<Core.Views.RoomRef>>();
+        private Core.Views.RoomViewKinds _roomKinds = Core.Views.RoomViewKinds.Elevations;
+        private string _roomPattern = "{number} {name}";
+        private double _roomOffset = 300;
+        private long _roomTemplate = -1;
+
+        private UIElement RoomTab()
+        {
+            foreach (var r in _model.Rooms().OrderBy(r => r.Level, NaturalComparer.Instance).ThenBy(r => r.Number, NaturalComparer.Instance))
+                _rooms.Add(new PickRow<Core.Views.RoomRef>(r, (r.Number + " " + r.Name).Trim(), r.Level));
+            var list = Widgets.TickList("Rooms", _rooms, () => Status(RoomStatus()), out _, "", showDetail: true, detailHeader: "Level");
+
+            var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Make for each room"));
+            foreach (var (caption, kind) in new[] { ("Interior elevations (four)", Core.Views.RoomViewKinds.Elevations), ("A plan callout", Core.Views.RoomViewKinds.Callout), ("A 3D view boxed to the room", Core.Views.RoomViewKinds.ThreeD) })
+            {
+                var k = kind;
+                var c = Ui.Check(caption, (_roomKinds & k) != 0, on => { _roomKinds = on ? _roomKinds | k : _roomKinds & ~k; Status(RoomStatus()); });
+                c.Margin = new Thickness(0, 4, 0, 2);
+                o.Children.Add(c);
+            }
+            o.Children.Add(Ui.Divider());
+            o.Children.Add(Ui.Eyebrow("Name"));
+            var pattern = new TokenBuilder(_roomPattern, new[] { ("number", "Room number"), ("name", "Room name"), ("level", "Level") }, "Room view name");
+            pattern.SampleFrom(new Dictionary<string, string> { ["number"] = "101", ["name"] = "Office", ["level"] = "Level 1" });
+            pattern.Changed += p => { _roomPattern = p; Status(RoomStatus()); };
+            o.Children.Add(pattern);
+            o.Children.Add(Ui.Muted("Each view adds what it is: \u201c - Elevation A\u201d to \u201cD\u201d, \u201c - Plan\u201d, \u201c - 3D\u201d."));
+            o.Children.Add(Ui.Divider());
+            var offset = Ui.Field(_roomOffset.ToString(System.Globalization.CultureInfo.CurrentCulture));
+            offset.TextChanged += (s, e) => _roomOffset = double.TryParse(offset.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var v) && v >= 0 ? v : 300;
+            o.Children.Add(Ui.Labelled("Offset (mm)", offset, 110));
+            var names = TemplateNames(true);
+            o.Children.Add(Ui.Labelled("View template", Ui.Combo(names, names[0], v => _roomTemplate = TemplateId(v)), 110));
+            o.Children.Add(Ui.Muted("Elevations and callouts are drawn from the room's floor plan, cropped to the room plus the offset. The template goes on elevations and callouts that accept it."));
+            return ToolWindow.DataWithOptions(list, o);
+        }
+
+        private List<Core.Views.RoomViewName> RoomPlan()
+        {
+            var rooms = _rooms.Where(r => r.On).Select(r => r.Item).ToList();
+            var taken = _views.GroupBy(v => v.Kind).ToDictionary(g => g.Key, g => new HashSet<string>(g.Select(v => v.Name), StringComparer.OrdinalIgnoreCase));
+            return Core.Views.RoomViews.Plan(rooms, _roomPattern, _roomKinds, taken);
+        }
+
+        private string RoomStatus()
+        {
+            if (_rooms.Count == 0) return "The project has no placed rooms.";
+            int rooms = _rooms.Count(r => r.On);
+            if (rooms == 0) return "Tick the rooms.";
+            if (_roomKinds == Core.Views.RoomViewKinds.None) return "Tick at least one kind of view.";
+            return Tr.F("{0} views for {1} rooms will be made.", RoomPlan().Count, rooms);
+        }
+
+        private void CreateRoomViews()
+        {
+            var plan = RoomPlan();
+            if (plan.Count == 0) { Status(RoomStatus(), Tone.Warn); return; }
+            var r = _model.ViewsPerRoom(plan, _roomOffset, _roomTemplate);
+            _views = _model.Views();
+            Done(r, "Made", "views");
         }
 
         private void Done(WriteResult r, string verb, string what)
