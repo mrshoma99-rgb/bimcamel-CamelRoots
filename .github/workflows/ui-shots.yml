@@ -66,7 +66,9 @@ jobs:
           path: shots/*
           if-no-files-found: error
 
+      # Published even when a screen failed, so the ones that rendered can still be looked at.
       - name: Publish to the ui-shots branch
+        if: always()
         shell: bash
         run: |
           set -euo pipefail

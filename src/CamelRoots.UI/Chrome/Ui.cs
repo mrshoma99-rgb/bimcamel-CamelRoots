@@ -290,9 +290,12 @@ namespace CamelRoots.UI
         public static ComboBox Combo(IEnumerable<string> items, string? selected = null, Action<string>? changed = null, double width = double.NaN)
         {
             var c = new ComboBox { FontSize = Small, Width = width, MinHeight = 28, VerticalContentAlignment = VerticalAlignment.Center, IsEditable = false };
-            foreach (var i in items) c.Items.Add(i);
+            // ItemsSource, not Items.Add: a tool that later swaps the list (Rename's category
+            // filter, Renumber's parameters) sets ItemsSource, which WPF refuses over filled Items.
+            var list = new List<string>(items);
+            c.ItemsSource = list;
             if (selected != null) c.SelectedItem = selected;
-            if (c.SelectedIndex < 0 && c.Items.Count > 0) c.SelectedIndex = 0;
+            if (c.SelectedIndex < 0 && list.Count > 0) c.SelectedIndex = 0;
             if (changed != null) c.SelectionChanged += (s, e) => { if (c.SelectedItem is string v) changed(v); };
             return c;
         }
