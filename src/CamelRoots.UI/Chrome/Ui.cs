@@ -379,6 +379,8 @@ namespace CamelRoots.UI
             var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 8), LastChildFill = true };
             var l = Text(label, Small, "Muted");
             l.Width = labelWidth;
+            // Screen readers announce the field by its label; the Studio finds fields the same way.
+            System.Windows.Automation.AutomationProperties.SetName(control, label);
             DockPanel.SetDock(l, Dock.Left);
             dp.Children.Add(l);
             dp.Children.Add(control);

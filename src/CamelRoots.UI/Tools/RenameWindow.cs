@@ -4,11 +4,9 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
 using CamelRoots.Core.Naming;
 using CamelRoots.Core.Text;
-using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.UI;
 
 using ComboBox = System.Windows.Controls.ComboBox;
@@ -21,7 +19,7 @@ namespace CamelRoots.Tools
     /// suffixes, case and numbering tokens. Every name is checked against Revit's rules and
     /// against the names it would collide with before anything is written.
     /// </summary>
-    internal sealed class RenameWindow : ToolWindow
+    internal sealed partial class RenameWindow : ToolWindow
     {
         private sealed class Item : Notify
         {
@@ -29,12 +27,12 @@ namespace CamelRoots.Tools
             private string _newName = "";
             private string _status = "";
 
-            public Item(Element e, string name, string scope, string category)
+            public Item(NamedItem n)
             {
-                Element = e; Name = name; Scope = scope; Category = category;
+                Id = n.Id; Name = n.Name; Scope = n.Scope; Category = n.Category;
             }
 
-            public Element Element { get; }
+            public long Id { get; }
             public string Name { get; }
             public string Scope { get; }
             public string Category { get; }
@@ -45,7 +43,7 @@ namespace CamelRoots.Tools
 
         private static readonly string[] Kinds = { "Families", "Types", "Views", "Sheets" };
 
-        private readonly Document _doc;
+        private readonly IModel _model;
         private int _kind;
         private readonly ObservableCollection<Item> _items = new ObservableCollection<Item>();
         private readonly TextBlock _count = Ui.Text("", Ui.Small, "Faint");
@@ -60,10 +58,10 @@ namespace CamelRoots.Tools
         private bool _regex, _matchCase, _tidy;
         private int _case, _removeFirst, _removeLast;
 
-        public RenameWindow(UIDocument uidoc, IntPtr owner)
+        public RenameWindow(IModel model, IntPtr owner)
             : base("Rename", "Families, types, views and sheets in bulk", "Fam.Model", Glyphs.Rename, owner)
         {
-            _doc = uidoc.Document;
+            _model = model;
             SetBody(Build());
             Load();
             AddAction(Ui.Button("Rename", Apply, Weight.Primary, Glyphs.Tick));
@@ -122,32 +120,7 @@ namespace CamelRoots.Tools
 
         private void Load()
         {
-            _all = new List<Item>();
-            switch (_kind)
-            {
-                case 0:
-                    foreach (var f in new FilteredElementCollector(_doc).OfClass(typeof(Family)).Cast<Family>())
-                        _all.Add(new Item(f, f.Name, "family", f.FamilyCategory?.Name ?? ""));
-                    break;
-                case 1:
-                    foreach (var t in new FilteredElementCollector(_doc).WhereElementIsElementType().Cast<ElementType>())
-                    {
-                        if (t.Category == null || string.IsNullOrEmpty(t.FamilyName)) continue;
-                        _all.Add(new Item(t, t.Name, "type|" + t.FamilyName, t.Category.Name + " · " + t.FamilyName));
-                    }
-                    break;
-                case 2:
-                    foreach (var v in new FilteredElementCollector(_doc).OfClass(typeof(View)).Cast<View>())
-                    {
-                        if (v is ViewSheet || v.ViewType == ViewType.ProjectBrowser || v.ViewType == ViewType.SystemBrowser || v.ViewType == ViewType.Internal || v.ViewType == ViewType.Undefined) continue;
-                        _all.Add(new Item(v, v.Name, "view|" + v.ViewType + (v.IsTemplate ? "|template" : ""), (v.IsTemplate ? "Template · " : "") + v.ViewType));
-                    }
-                    break;
-                default:
-                    foreach (var s in new FilteredElementCollector(_doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>())
-                        _all.Add(new Item(s, s.Name, "sheet|" + s.Id.Value(), s.SheetNumber));
-                    break;
-            }
+            _all = _model.Nameables((NameKind)_kind).Select(n => new Item(n)).ToList();
             _all.Sort((a, b) => NaturalComparer.Instance.Compare(a.Name, b.Name));
 
             if (_categoryCombo != null)
@@ -206,14 +179,14 @@ namespace CamelRoots.Tools
             var rule = Rule();
             var picked = _items.Where(i => i.On).ToList();
             var pickedSet = new HashSet<Item>(picked);
-            var targets = picked.Select(i => new Nameable(i.Element.Id.Value(), i.Name, i.Scope)).ToList();
-            var others = _all.Where(i => !pickedSet.Contains(i)).Select(i => new Nameable(i.Element.Id.Value(), i.Name, i.Scope));
+            var targets = picked.Select(i => new Nameable(i.Id, i.Name, i.Scope)).ToList();
+            var others = _all.Where(i => !pickedSet.Contains(i)).Select(i => new Nameable(i.Id, i.Name, i.Scope));
             _results = RenamePreview.Build(targets, rule, others);
 
             var byId = _results.ToDictionary(r => r.Item.Id);
             foreach (var i in _items)
             {
-                if (byId.TryGetValue(i.Element.Id.Value(), out var r))
+                if (byId.TryGetValue(i.Id, out var r))
                 {
                     i.NewName = r.NewName;
                     i.Status = r.Status switch { RenameStatus.Unchanged => "Unchanged", RenameStatus.Renamed => "", _ => r.Why ?? r.Status.ToString() };
@@ -236,24 +209,11 @@ namespace CamelRoots.Tools
             var order = RenamePreview.WriteOrder(_results);
             if (order.Count == 0) { Status("Nothing to rename.", Tone.Warn); return; }
 
-            int done = 0;
-            var failures = new List<string>();
-            using (var t = new Transaction(_doc, "CamelRoots rename"))
-            {
-                t.Start();
-                foreach (var kv in order)
-                {
-                    var e = _doc.GetElement(Compat.Id(kv.Key));
-                    if (e == null) continue;
-                    try { e.Name = kv.Value; done++; }
-                    catch (Exception ex) { failures.Add(kv.Value + ": " + ex.Message); }
-                }
-                t.Commit();
-            }
-
+            var result = _model.Rename(order.ToList(), "CamelRoots rename");
+            var failures = result.Failures;
             int renamed = _results.Count(r => r.Status == RenameStatus.Renamed);
             Status(failures.Count == 0 ? "Renamed " + renamed + "." : "Renamed with " + failures.Count + " failures.", failures.Count == 0 ? Tone.Good : Tone.Warn);
-            if (failures.Count > 0) TaskDialog.Show("CamelRoots Rename", string.Join("\n", failures.Take(30)));
+            if (failures.Count > 0) _model.Report("CamelRoots Rename", string.Join("\n", failures.Take(30)));
             Load();
         }
     }

@@ -7,6 +7,7 @@ using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
 using CamelRoots.Core.Numbering;
 using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.Tools;
 
 namespace CamelRoots.Commands
@@ -46,7 +47,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            new DataLinkWindow(uidoc, owner).ShowDialog();
+            new DataLinkWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
@@ -56,9 +57,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            var w = new SmartFilterWindow(uidoc, owner);
-            w.ShowDialog();
-            if (w.SelectOnClose != null) uidoc.Selection.SetElementIds(w.SelectOnClose);
+            new SmartFilterWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
@@ -72,7 +71,7 @@ namespace CamelRoots.Commands
             var selection = uidoc.Selection.GetElementIds();
             while (true)
             {
-                var w = new RenumberWindow(uidoc, owner);
+                var w = new RenumberWindow(new RevitModel(uidoc), owner);
                 w.ShowDialog();
                 if (!w.WantsPath) return Result.Succeeded;
 
@@ -103,7 +102,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            new RenameWindow(uidoc, owner).ShowDialog();
+            new RenameWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
@@ -113,7 +112,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            new SheetMakerWindow(uidoc, owner).ShowDialog();
+            new SheetMakerWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }

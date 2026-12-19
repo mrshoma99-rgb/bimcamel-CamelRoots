@@ -1,0 +1,79 @@
+name: ui-shots
+
+# Pictures of every tool window, rendered by CamelRoots Studio over sample data. No Revit.
+#
+# The windows are Revit-free (they talk to IModel), so the Studio opens each one in the state
+# a user would see it and renders it to PNG at 2x. The images are the run's "ui-shots"
+# artifact and are also force-pushed to the orphan branch ui-shots, so they can be looked at
+# without downloading a zip.
+#
+# Runs when the UI or the Studio changes on a claude/** or render/** branch, or by hand
+# (optionally naming screens, e.g. "rename,sheet-maker"). Not on main: a Windows runner costs
+# twice the minutes, and pictures are wanted while a layout is being worked on.
+
+on:
+  push:
+    branches: ['claude/**', 'render/**']
+    paths:
+      - 'src/CamelRoots.UI/**'
+      - 'src/CamelRoots.Studio/**'
+      - 'src/CamelRoots.Core/**'
+      - '.github/workflows/ui-shots.yml'
+  workflow_dispatch:
+    inputs:
+      screens:
+        description: "Screens to draw, comma-separated ids, or 'all'"
+        required: false
+        default: all
+
+concurrency:
+  group: ui-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    name: Render the windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build the Studio
+        run: dotnet build src/CamelRoots.Studio/CamelRoots.Studio.csproj -c Release --nologo -v q
+
+      # A WinExe writes nothing to the console, so the Studio keeps a log beside the images.
+      - name: Render
+        shell: pwsh
+        run: |
+          $screens = '${{ inputs.screens }}'
+          if (-not $screens) { $screens = 'all' }
+          $exe = 'src/CamelRoots.Studio/bin/Release/net8.0-windows/CamelRootsStudio.exe'
+          $p = Start-Process -FilePath $exe -ArgumentList 'shoot', "${{ github.workspace }}\shots", $screens -Wait -PassThru
+          Get-Content shots/_log.txt
+          if ($p.ExitCode -ne 0) { Write-Host "::error::Some screens failed to render"; exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-shots
+          path: shots/*
+          if-no-files-found: error
+
+      - name: Publish to the ui-shots branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ui-shots
+          git rm -rf --quiet . > /dev/null
+          git add --force shots
+          git commit --quiet -m "Windows as rendered from ${GITHUB_SHA:0:7} on ${GITHUB_REF_NAME}"
+          git push --force origin ui-shots

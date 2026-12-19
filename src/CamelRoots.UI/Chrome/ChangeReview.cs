@@ -12,7 +12,7 @@ namespace CamelRoots.UI
     /// The two-step write: every change and every note, before anything touches the model.
     /// Returns true when the user chose to write.
     /// </summary>
-    internal sealed class ChangeReview : ToolWindow
+    internal sealed partial class ChangeReview : ToolWindow
     {
         private sealed class ChangeLine
         {

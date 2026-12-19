@@ -6,10 +6,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
 using CamelRoots.Core.Filtering;
-using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.UI;
 using Microsoft.Win32;
 using Grid = System.Windows.Controls.Grid;
@@ -17,7 +15,6 @@ using Grid = System.Windows.Controls.Grid;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
 using Condition = CamelRoots.Core.Filtering.Condition;
-using Color = Autodesk.Revit.DB.Color;
 
 namespace CamelRoots.Tools
 {
@@ -25,15 +22,15 @@ namespace CamelRoots.Tools
     /// Smart Filter: find elements by category and parameter rules, then select, isolate or colour
     /// them by value. Rules can be saved as presets and shared as small JSON files.
     /// </summary>
-    internal sealed class SmartFilterWindow : ToolWindow
+    internal sealed partial class SmartFilterWindow : ToolWindow
     {
         private sealed class Hit
         {
-            public Hit(Element e, string id, string category, string family, string type, string value)
+            public Hit(long elementId, string category, string family, string type, string value)
             {
-                Element = e; Id = id; Category = category; Family = family; Type = type; Value = value;
+                ElementId = elementId; Id = elementId.ToString(CultureInfo.InvariantCulture); Category = category; Family = family; Type = type; Value = value;
             }
-            public Element Element { get; }
+            public long ElementId { get; }
             public string Id { get; }
             public string Category { get; }
             public string Family { get; }
@@ -41,8 +38,7 @@ namespace CamelRoots.Tools
             public string Value { get; }
         }
 
-        private readonly UIDocument _uidoc;
-        private readonly Document _doc;
+        private readonly IModel _model;
         private Scope _scope;
         private readonly ObservableCollection<PickRow<CategoryInfo>> _categories = new ObservableCollection<PickRow<CategoryInfo>>();
         private readonly RuleGroup _rules = new RuleGroup();
@@ -53,19 +49,15 @@ namespace CamelRoots.Tools
         private ComboBox? _colourBy;
         private DataGridTextColumn? _valueColumn;
 
-        /// <summary>What to do once the window closes.</summary>
-        public ICollection<ElementId>? SelectOnClose { get; private set; }
-
-        public SmartFilterWindow(UIDocument uidoc, IntPtr owner)
+        public SmartFilterWindow(IModel model, IntPtr owner)
             : base("Smart Filter", "Find elements by category and parameter value", "Fam.Inspect", Glyphs.SmartFilter, owner)
         {
-            _uidoc = uidoc;
-            _doc = uidoc.Document;
-            _scope = uidoc.Selection.GetElementIds().Count > 0 ? Scope.Selection : Scope.ActiveView;
+            _model = model;
+            _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.ActiveView;
 
             SetBody(Build());
             LoadCategories();
-            AddCondition(new Condition(ElementValues.TypeName, Op.Contains, ""));
+            AddCondition(new Condition(Pseudo.Type, Op.Contains, ""));
 
             AddAction(Ui.Button("Colour by value", ColourByValue, glyph: Glyphs.Model, tip: "Give each value of the chosen parameter its own colour in the active view"));
             AddAction(Ui.Button("Reset colours", ResetColours, Weight.Quiet, tip: "Remove the colours this tool set in the active view"));
@@ -120,7 +112,7 @@ namespace CamelRoots.Tools
             {
                 if (grid.SelectedItem is Hit h)
                 {
-                    SelectOnClose = new List<ElementId> { h.Element.Id };
+                    _model.Select(new[] { h.ElementId });
                     Close();
                 }
             };
@@ -141,8 +133,7 @@ namespace CamelRoots.Tools
             var on = new HashSet<string>(_categories.Where(c => c.On).Select(c => c.Name));
             bool first = _categories.Count == 0;
             _categories.Clear();
-            var elements = ModelData.Elements(_uidoc, _scope, includeAnnotation: true);
-            foreach (var c in ModelData.Categories(elements))
+            foreach (var c in _model.Categories(_scope, includeAnnotation: true))
                 _categories.Add(new PickRow<CategoryInfo>(c, c.Name, count: c.Count) { On = first ? _scope != Scope.WholeModel : on.Contains(c.Name) });
             RefreshParamNames();
             Find();
@@ -151,10 +142,10 @@ namespace CamelRoots.Tools
         private void RefreshParamNames()
         {
             _paramNames.Clear();
-            _paramNames.AddRange(ElementValues.Pseudo);
+            _paramNames.AddRange(Pseudo.All);
             var names = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
             foreach (var c in _categories.Where(c => c.On))
-                foreach (var p in ModelData.Parameters(_doc, c.Item.Elements, sample: 150))
+                foreach (var p in _model.Parameters(c.Item, sample: 150))
                     names.Add(p.Name);
             foreach (var n in names) if (!_paramNames.Contains(n)) _paramNames.Add(n);
 
@@ -172,7 +163,7 @@ namespace CamelRoots.Tools
                 var keep = _colourBy.Text;
                 _colourBy.ItemsSource = null;
                 _colourBy.ItemsSource = _paramNames;
-                _colourBy.Text = string.IsNullOrEmpty(keep) ? ElementValues.TypeName : keep;
+                _colourBy.Text = string.IsNullOrEmpty(keep) ? Pseudo.Type : keep;
             }
         }
 
@@ -224,7 +215,7 @@ namespace CamelRoots.Tools
 
             var show = _rules.Conditions.FirstOrDefault(c => !string.IsNullOrEmpty(c.Parameter))?.Parameter;
             _valueColumn.Header = show ?? "Value";
-            var values = new ElementValues(_doc);
+            var values = _model.Reader();
             int total = 0, matched = 0;
             var hits = new List<Hit>();
             foreach (var c in cats)
@@ -237,7 +228,7 @@ namespace CamelRoots.Tools
                     matched++;
                     string shown = "";
                     if (show != null && src.TryGet(show, out var v)) shown = v ?? "";
-                    hits.Add(new Hit(e, e.Id.Value().ToString(CultureInfo.InvariantCulture), c.Name, ModelData.FamilyName(_doc, e), ModelData.TypeName(_doc, e), shown));
+                    hits.Add(new Hit(e, c.Name, values.Family(e), values.Type(e), shown));
                 }
             }
             foreach (var h in hits) _hits.Add(h);
@@ -245,25 +236,20 @@ namespace CamelRoots.Tools
             Status(matched == 0 ? "No element matches." : matched.ToString("N0", CultureInfo.CurrentCulture) + " elements match.", matched == 0 ? Tone.Warn : Tone.Neutral);
         }
 
-        private List<ElementId> HitIds() => _hits.Select(h => h.Element.Id).ToList();
+        private List<long> HitIds() => _hits.Select(h => h.ElementId).ToList();
 
         private void SelectInRevit()
         {
             if (_hits.Count == 0) { Status("Nothing to select.", Tone.Warn); return; }
-            SelectOnClose = HitIds();
+            _model.Select(HitIds());
             Close();
         }
 
         private void Isolate()
         {
             if (_hits.Count == 0) { Status("Nothing to isolate.", Tone.Warn); return; }
-            var view = _doc.ActiveView;
-            using var t = new Transaction(_doc, "CamelRoots isolate");
-            t.Start();
-            view.IsolateElementsTemporary(HitIds());
-            t.Commit();
-            _uidoc.RefreshActiveView();
-            Status("Isolated " + _hits.Count + " elements in " + view.Name + ". Reset temporary isolation in Revit to undo.", Tone.Good);
+            var view = _model.Isolate(HitIds());
+            Status("Isolated " + _hits.Count + " elements in " + view + ". Reset temporary isolation in Revit to undo.", Tone.Good);
         }
 
         private void ColourByValue()
@@ -272,58 +258,27 @@ namespace CamelRoots.Tools
             if (string.IsNullOrWhiteSpace(param)) { Status("Choose a parameter to colour by.", Tone.Warn); return; }
             if (_hits.Count == 0) { Status("Nothing to colour.", Tone.Warn); return; }
 
-            var view = _doc.ActiveView;
-            var values = new ElementValues(_doc);
-            var byValue = new Dictionary<string, List<ElementId>>(StringComparer.Ordinal);
+            var values = _model.Reader();
+            var byValue = new Dictionary<string, List<long>>(StringComparer.Ordinal);
             foreach (var h in _hits)
             {
-                values.For(h.Element).TryGet(param!, out var v);
+                values.For(h.ElementId).TryGet(param!, out var v);
                 var key = (v ?? string.Empty).Trim();
-                if (!byValue.TryGetValue(key, out var list)) byValue[key] = list = new List<ElementId>();
-                list.Add(h.Element.Id);
+                if (!byValue.TryGetValue(key, out var list)) byValue[key] = list = new List<long>();
+                list.Add(h.ElementId);
             }
 
             var colours = ValueColors.Assign(byValue.Keys);
-            var solid = SolidFill(_doc);
-            using (var t = new Transaction(_doc, "CamelRoots colour by value"))
-            {
-                t.Start();
-                foreach (var kv in colours)
-                {
-                    var c = new Color(kv.Value.R, kv.Value.G, kv.Value.B);
-                    var ogs = new OverrideGraphicSettings();
-                    ogs.SetProjectionLineColor(c);
-                    if (solid != null)
-                    {
-                        ogs.SetSurfaceForegroundPatternId(solid.Id);
-                        ogs.SetSurfaceForegroundPatternColor(c);
-                        ogs.SetCutForegroundPatternId(solid.Id);
-                        ogs.SetCutForegroundPatternColor(c);
-                    }
-                    foreach (var id in byValue[kv.Key]) view.SetElementOverrides(id, ogs);
-                }
-                t.Commit();
-            }
-            _uidoc.RefreshActiveView();
+            _model.Colour(colours.Select(kv => new KeyValuePair<Rgb, List<long>>(kv.Value, byValue[kv.Key])).ToList());
             Status("Coloured " + _hits.Count + " elements by " + param + ": " + colours.Count + " values.", Tone.Good);
         }
 
         private void ResetColours()
         {
             if (_hits.Count == 0) return;
-            var view = _doc.ActiveView;
-            using var t = new Transaction(_doc, "CamelRoots reset colours");
-            t.Start();
-            var clean = new OverrideGraphicSettings();
-            foreach (var h in _hits) view.SetElementOverrides(h.Element.Id, clean);
-            t.Commit();
-            _uidoc.RefreshActiveView();
+            _model.ResetColours(HitIds());
             Status("Cleared overrides on " + _hits.Count + " elements.", Tone.Good);
         }
-
-        private static FillPatternElement? SolidFill(Document doc) =>
-            new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement)).Cast<FillPatternElement>()
-                .FirstOrDefault(f => f.GetFillPattern().IsSolidFill && f.GetFillPattern().Target == FillPatternTarget.Drafting);
 
         private static string PresetFolder()
         {

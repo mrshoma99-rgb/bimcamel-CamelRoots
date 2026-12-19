@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CamelRoots Studio: every tool window, opened over sample data, with no Revit anywhere.
+
+      CamelRootsStudio.exe                      a launcher: click a tool to open it
+      CamelRootsStudio.exe shoot <dir> [ids]    render windows to PNG (used by ui-shots.yml)
+
+    It compiles the same CamelRoots.Core and CamelRoots.UI sources the add-in does, against
+    SampleModel instead of Host/RevitModel, so what it shows is the shipped layout.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>CamelRootsStudio</AssemblyName>
+    <RootNamespace>CamelRoots</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CamelRoots.Core\**\*.cs" Exclude="..\CamelRoots.Core\obj\**;..\CamelRoots.Core\bin\**" LinkBase="Core" />
+    <Compile Include="..\CamelRoots.UI\**\*.cs" Exclude="..\CamelRoots.UI\obj\**;..\CamelRoots.UI\bin\**" LinkBase="UI" />
+    <Resource Include="..\CamelRoots.UI\Resources\camel_32.png" Link="Resources\camel_32.png" />
+  </ItemGroup>
+
+</Project>

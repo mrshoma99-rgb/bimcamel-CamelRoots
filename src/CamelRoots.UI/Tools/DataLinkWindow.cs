@@ -8,10 +8,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
 using CamelRoots.Core.Data;
-using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.UI;
 using Microsoft.Win32;
 using Grid = System.Windows.Controls.Grid;
@@ -27,10 +25,9 @@ namespace CamelRoots.Tools
     /// Pick categories, pick parameters, then Export (one sheet per category), Import (with a
     /// review of every change first), or Edit in the built-in grid. Every write is one undo step.
     /// </summary>
-    internal sealed class DataLinkWindow : ToolWindow
+    internal sealed partial class DataLinkWindow : ToolWindow
     {
-        private readonly UIDocument _uidoc;
-        private readonly Document _doc;
+        private readonly IModel _model;
         private Scope _scope;
         private bool _annotation;
 
@@ -41,12 +38,11 @@ namespace CamelRoots.Tools
         private DataGrid? _availableGrid, _selectedGrid;
         private FrameworkElement? _main;
 
-        public DataLinkWindow(UIDocument uidoc, IntPtr owner)
+        public DataLinkWindow(IModel model, IntPtr owner)
             : base("Data Link", "Parameters to Excel and back", "Fam.Data", Glyphs.DataLink, owner)
         {
-            _uidoc = uidoc;
-            _doc = uidoc.Document;
-            _scope = uidoc.Selection.GetElementIds().Count > 0 ? Scope.Selection : Scope.WholeModel;
+            _model = model;
+            _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
 
             AddTab("Model categories", () => { _annotation = false; return Main(); });
             AddTab("Annotation categories", () => { _annotation = true; return Main(); });
@@ -109,15 +105,15 @@ namespace CamelRoots.Tools
             var checkedNames = new HashSet<string>(_categories.Where(c => c.On).Select(c => c.Name));
             _categories.Clear();
             _paramCache.Clear();
-            var elements = ModelData.Elements(_uidoc, _scope, includeAnnotation: _annotation)
-                .Where(e => (e.Category!.CategoryType == CategoryType.Annotation) == _annotation)
+            var categories = _model.Categories(_scope, includeAnnotation: _annotation)
+                .Where(c => c.IsAnnotation == _annotation)
                 .ToList();
-            foreach (var c in ModelData.Categories(elements))
+            foreach (var c in categories)
             {
                 var row = new PickRow<CategoryInfo>(c, c.Name, count: c.Count) { On = checkedNames.Contains(c.Name) };
                 _categories.Add(row);
             }
-            Status(elements.Count.ToString("N0", CultureInfo.CurrentCulture) + " elements in " + _categories.Count + " categories");
+            Status(categories.Sum(c => c.Count).ToString("N0", CultureInfo.CurrentCulture) + " elements in " + _categories.Count + " categories");
             RefreshAvailable();
         }
 
@@ -130,7 +126,7 @@ namespace CamelRoots.Tools
             {
                 if (!_paramCache.TryGetValue(c.Id, out var ps))
                 {
-                    ps = ModelData.Parameters(_doc, c.Elements);
+                    ps = _model.Parameters(c);
                     _paramCache[c.Id] = ps;
                 }
                 foreach (var p in ps) if (!union.ContainsKey(p.Key)) union[p.Key] = p;
@@ -189,7 +185,7 @@ namespace CamelRoots.Tools
                 var carried = new HashSet<string>(_paramCache.TryGetValue(c.Id, out var ps) ? ps.Select(p => p.Key) : Enumerable.Empty<string>());
                 var columns = _selected.Select(s => s.Item).Where(p => carried.Contains(p.Key)).Select(p => p.ToColumn()).ToList();
                 int at = done;
-                tables.Add(ModelData.Read(_doc, c.Name, c.Elements, columns, f => Progress((at + f) / cats.Count)));
+                tables.Add(_model.Read(c.Name, c.Elements, columns, f => Progress((at + f) / cats.Count)));
                 done++;
             }
             Progress(-1);
@@ -201,7 +197,7 @@ namespace CamelRoots.Tools
             var tables = BuildTables();
             if (tables == null) return;
 
-            var title = string.IsNullOrEmpty(_doc.Title) ? "Model" : Path.GetFileNameWithoutExtension(_doc.Title);
+            var title = string.IsNullOrEmpty(_model.Title) ? "Model" : _model.Title;
             var dlg = new SaveFileDialog
             {
                 Filter = "Excel workbook (*.xlsx)|*.xlsx",
@@ -247,49 +243,22 @@ namespace CamelRoots.Tools
                 return;
             }
 
-            var current = edited.Select(CurrentFor).ToList();
+            var current = edited.Select(_model.CurrentFor).ToList();
             var set = TableDiff.Compute(current, edited);
             WriteReviewed(set, readNotes);
-        }
-
-        /// <summary>The model's current values for exactly the rows and columns of an edited sheet.</summary>
-        private ParamTable CurrentFor(ParamTable edited)
-        {
-            var elements = new List<Element>(edited.Rows.Count);
-            foreach (var r in edited.Rows)
-            {
-                var e = _doc.GetElement(Compat.Id(r.ElementId));
-                if (e != null) elements.Add(e);
-            }
-
-            var available = ModelData.Parameters(_doc, elements);
-            var byKey = available.ToDictionary(p => p.Key);
-            var columns = new List<ParamColumn>();
-            foreach (var c in edited.Columns)
-            {
-                if (c.Key.StartsWith("@", StringComparison.Ordinal)) continue;
-                if (byKey.TryGetValue(c.Key, out var p)) columns.Add(p.ToColumn());
-                else
-                {
-                    // A hand-made sheet: match the header to a parameter by name, instance first.
-                    var named = available.Where(a => string.Equals(a.Name, c.Name, StringComparison.CurrentCultureIgnoreCase)).OrderBy(a => a.OnType).FirstOrDefault();
-                    if (named != null) columns.Add(new ParamColumn(named.Key, c.Name, named.Kind, named.ValueKind));
-                }
-            }
-            return ModelData.Read(_doc, edited.Name, elements, columns);
         }
 
         private void WriteReviewed(ChangeSet set, IReadOnlyList<string> readNotes)
         {
             if (!ChangeReview.Confirm(set, this, readNotes)) { Status("Nothing was written."); return; }
 
-            var result = ModelData.Apply(_doc, set.Changes, "CamelRoots Data Link", f => Progress(f));
+            var result = _model.Apply(set.Changes, "CamelRoots Data Link", f => Progress(f));
             Progress(-1);
             if (result.Failures.Count == 0) Status("Wrote " + result.Written + " values.", Tone.Good);
             else
             {
                 Status("Wrote " + result.Written + " values; " + result.Failures.Count + " could not be written.", Tone.Warn);
-                TaskDialog.Show("CamelRoots Data Link", "These values were not written:\n\n" + string.Join("\n", result.Failures.Take(40)) + (result.Failures.Count > 40 ? "\n…and " + (result.Failures.Count - 40) + " more." : ""));
+                _model.Report("CamelRoots Data Link", "These values were not written:\n\n" + string.Join("\n", result.Failures.Take(40)) + (result.Failures.Count > 40 ? "\n…and " + (result.Failures.Count - 40) + " more." : ""));
             }
             _paramCache.Clear();
         }
@@ -310,7 +279,7 @@ namespace CamelRoots.Tools
     }
 
     /// <summary>A spreadsheet-like editor over parameter tables. Non-editable columns are locked.</summary>
-    internal sealed class TableEditor : ToolWindow
+    internal sealed partial class TableEditor : ToolWindow
     {
         private readonly List<(ParamTable Table, DataTable Data)> _sheets = new List<(ParamTable, DataTable)>();
 

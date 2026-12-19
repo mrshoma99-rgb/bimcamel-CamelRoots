@@ -4,10 +4,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
 using CamelRoots.Core.Sheets;
-using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.UI;
 
 using ComboBox = System.Windows.Controls.ComboBox;
@@ -19,7 +17,7 @@ namespace CamelRoots.Tools
     /// Sheet Maker: create many sheets at once, from a list pasted from Excel or as a numbered
     /// series, on a chosen title block. Every number is checked against the project first.
     /// </summary>
-    internal sealed class SheetMakerWindow : ToolWindow
+    internal sealed partial class SheetMakerWindow : ToolWindow
     {
         private sealed class Line
         {
@@ -28,26 +26,25 @@ namespace CamelRoots.Tools
             public string Problem { get; set; } = "";
         }
 
-        private readonly Document _doc;
+        private readonly IModel _model;
         private readonly ObservableCollection<Line> _lines = new ObservableCollection<Line>();
         private readonly TextBlock _count = Ui.Text("", Ui.Small, "Faint");
-        private readonly List<(string Name, ElementId Id)> _titleBlocks;
+        private readonly List<KeyValuePair<string, long>> _titleBlocks;
         private readonly HashSet<string> _existing;
         private List<SheetEntry> _entries = new List<SheetEntry>();
-        private ElementId _titleBlock = ElementId.InvalidElementId;
+        private long _titleBlock = -1;
         private int _mode;
         private string _pasted = "";
         private string _first = "A-101", _pattern = "Sheet {n}";
         private int _seriesCount = 10;
 
-        public SheetMakerWindow(UIDocument uidoc, IntPtr owner)
+        public SheetMakerWindow(IModel model, IntPtr owner)
             : base("Sheet Maker", "Many sheets at once, checked before they are made", "Fam.Views", Glyphs.SheetMaker, owner, 1000, 660)
         {
-            _doc = uidoc.Document;
-            _titleBlocks = new FilteredElementCollector(_doc).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsElementType()
-                .Cast<FamilySymbol>().Select(s => (s.FamilyName + ": " + s.Name, s.Id)).OrderBy(t => t.Item1).ToList();
-            if (_titleBlocks.Count > 0) _titleBlock = _titleBlocks[0].Id;
-            _existing = new HashSet<string>(new FilteredElementCollector(_doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().Select(s => s.SheetNumber), StringComparer.OrdinalIgnoreCase);
+            _model = model;
+            _titleBlocks = model.TitleBlocks().OrderBy(t => t.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (_titleBlocks.Count > 0) _titleBlock = _titleBlocks[0].Value;
+            _existing = new HashSet<string>(model.SheetNumbers(), StringComparer.OrdinalIgnoreCase);
 
             SetBody(Build());
             Preview();
@@ -66,11 +63,11 @@ namespace CamelRoots.Tools
             var o = new StackPanel();
             o.Children.Add(Ui.Eyebrow("Title block"));
             var names = new List<string> { "None" };
-            names.AddRange(_titleBlocks.Select(t => t.Name));
+            names.AddRange(_titleBlocks.Select(t => t.Key));
             o.Children.Add(Ui.Combo(names, names.Count > 1 ? names[1] : names[0], v =>
             {
-                var hit = _titleBlocks.FirstOrDefault(t => t.Name == v);
-                _titleBlock = hit.Name == null ? ElementId.InvalidElementId : hit.Id;
+                var hit = _titleBlocks.FirstOrDefault(t => t.Key == v);
+                _titleBlock = hit.Key == null ? -1 : hit.Value;
             }));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Sheets from"));
@@ -130,21 +127,8 @@ namespace CamelRoots.Tools
             var good = _entries.Where(e => e.Problem == null).ToList();
             if (good.Count == 0) { Status("Nothing to create.", Tone.Warn); return; }
 
-            int made = 0;
-            using (var t = new Transaction(_doc, "CamelRoots create sheets"))
-            {
-                t.Start();
-                foreach (var e in good)
-                {
-                    var sheet = ViewSheet.Create(_doc, _titleBlock);
-                    sheet.SheetNumber = e.Number;
-                    if (e.Name.Length > 0) sheet.Name = e.Name;
-                    _existing.Add(e.Number);
-                    made++;
-                    if ((made & 15) == 0) Progress((double)made / good.Count);
-                }
-                t.Commit();
-            }
+            int made = _model.CreateSheets(good, _titleBlock, f => Progress(f));
+            foreach (var e in good) _existing.Add(e.Number);
             Progress(-1);
             Status("Created " + made + " sheets.", Tone.Good);
             Preview();

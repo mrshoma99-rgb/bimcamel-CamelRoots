@@ -43,10 +43,19 @@ namespace CamelRoots.UI
                 foreach (var r in rows) if (r.On) on++;
                 count.Text = on + " of " + rows.Count;
             }
-            foreach (var r in rows) r.PropertyChanged += (s, e) => { Recount(); changed?.Invoke(); };
+            // All/None tick many rows at once; the tool hears about it once, not once per row, so a
+            // tool that re-queries on every tick (Smart Filter re-runs its search) stays fast.
+            bool bulk = false;
+            void Changed()
+            {
+                if (bulk) return;
+                Recount();
+                changed?.Invoke();
+            }
+            foreach (var r in rows) r.PropertyChanged += (s, e) => Changed();
             rows.CollectionChanged += (s, e) =>
             {
-                if (e.NewItems != null) foreach (PickRow<T> r in e.NewItems) r.PropertyChanged += (s2, e2) => { Recount(); changed?.Invoke(); };
+                if (e.NewItems != null) foreach (PickRow<T> r in e.NewItems) r.PropertyChanged += (s2, e2) => Changed();
                 Recount();
             };
             Recount();
@@ -54,7 +63,10 @@ namespace CamelRoots.UI
             void SetAll(bool on)
             {
                 var view = CollectionViewSource.GetDefaultView(rows);
-                foreach (var o in view) if (o is PickRow<T> r) r.On = on;
+                bulk = true;
+                try { foreach (var o in view) if (o is PickRow<T> r) r.On = on; }
+                finally { bulk = false; }
+                Changed();
             }
 
             var all = Ui.Button("All", () => SetAll(true), Weight.Quiet, tip: "Tick every row shown");

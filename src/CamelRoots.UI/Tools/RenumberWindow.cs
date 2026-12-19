@@ -5,11 +5,9 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Autodesk.Revit.DB;
-using Autodesk.Revit.UI;
 using CamelRoots.Core.Data;
 using CamelRoots.Core.Numbering;
-using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.UI;
 
 using ComboBox = System.Windows.Controls.ComboBox;
@@ -35,7 +33,7 @@ namespace CamelRoots.Tools
     /// Renumber: give a run of elements sequential values in any writable parameter, ordered on
     /// the plan, along a drawn line, or in the order they were picked.
     /// </summary>
-    internal sealed class RenumberWindow : ToolWindow
+    internal sealed partial class RenumberWindow : ToolWindow
     {
         private sealed class Line
         {
@@ -49,8 +47,7 @@ namespace CamelRoots.Tools
 
         private static readonly string[] OrderNames = { "Reading order (rows, top to bottom)", "Left to right", "Bottom to top", "Along a picked line", "Order in the selection" };
 
-        private readonly UIDocument _uidoc;
-        private readonly Document _doc;
+        private readonly IModel _model;
         private readonly RenumberState _s = RenumberState.Current;
         private readonly List<CategoryInfo> _categories;
         private readonly ObservableCollection<Line> _lines = new ObservableCollection<Line>();
@@ -62,13 +59,12 @@ namespace CamelRoots.Tools
         /// <summary>Set when the window closed so the command can let the user pick a path line.</summary>
         public bool WantsPath { get; private set; }
 
-        public RenumberWindow(UIDocument uidoc, IntPtr owner)
+        public RenumberWindow(IModel model, IntPtr owner)
             : base("Renumber", "Sequential values, in the order you choose", "Fam.Data", Glyphs.Renumber, owner, 1080, 700)
         {
-            _uidoc = uidoc;
-            _doc = uidoc.Document;
-            var scope = uidoc.Selection.GetElementIds().Count > 0 ? Scope.Selection : Scope.ActiveView;
-            _categories = ModelData.Categories(ModelData.Elements(uidoc, scope));
+            _model = model;
+            var scope = model.Selection.Count > 0 ? Scope.Selection : Scope.ActiveView;
+            _categories = model.Categories(scope, includeAnnotation: false);
             if (_s.Category == null || _categories.All(c => c.Name != _s.Category))
                 _s.Category = _categories.OrderByDescending(c => c.Count).FirstOrDefault()?.Name;
 
@@ -153,41 +149,18 @@ namespace CamelRoots.Tools
         private void LoadParams()
         {
             var c = Category;
-            _params = c == null ? new List<ParamInfo>() : ModelData.Parameters(_doc, c.Elements)
+            _params = c == null ? new List<ParamInfo>() : _model.Parameters(c)
                 .Where(p => p.Kind == ColumnKind.Instance && (p.ValueKind == ValueKind.Text || p.ValueKind == ValueKind.Integer))
                 .ToList();
             if (_paramCombo == null) return;
             _paramCombo.ItemsSource = _params.Select(p => p.Name).ToList();
 
             var preferred = _params.FirstOrDefault(p => p.Key == _s.ParameterKey)
-                ?? _params.FirstOrDefault(p => p.Key == "i:bip:" + ((int)BuiltInParameter.ROOM_NUMBER).ToString(CultureInfo.InvariantCulture))
-                ?? _params.FirstOrDefault(p => p.Key == "i:bip:" + ((int)BuiltInParameter.ALL_MODEL_MARK).ToString(CultureInfo.InvariantCulture))
+                ?? _model.NumberKeys.Select(k => _params.FirstOrDefault(p => p.Key == k)).FirstOrDefault(p => p != null)
                 ?? _params.FirstOrDefault();
             _s.ParameterKey = preferred?.Key;
             _paramCombo.SelectedItem = preferred?.Name;
             Preview();
-        }
-
-        private static Point2? Where(Element e)
-        {
-            switch (e.Location)
-            {
-                case LocationPoint lp: return new Point2(lp.Point.X, lp.Point.Y);
-                case LocationCurve lc:
-                    var m = lc.Curve.Evaluate(0.5, true);
-                    return new Point2(m.X, m.Y);
-            }
-            var bb = e.get_BoundingBox(null);
-            if (bb == null) return null;
-            return new Point2((bb.Min.X + bb.Max.X) / 2, (bb.Min.Y + bb.Max.Y) / 2);
-        }
-
-        private string LevelOf(Element e, Dictionary<long, string> cache)
-        {
-            var id = e.LevelId;
-            if (id == null || id == ElementId.InvalidElementId) return "";
-            if (!cache.TryGetValue(id.Value(), out var name)) cache[id.Value()] = name = _doc.GetElement(id)?.Name ?? "";
-            return name;
         }
 
         private List<Placed> _placed = new List<Placed>();
@@ -201,28 +174,18 @@ namespace CamelRoots.Tools
         {
             if (_gathered == (c.Name, key)) return;
             _gathered = (c.Name, key);
-            var levels = new Dictionary<long, string>();
             _placed = new List<Placed>();
-            _current = new Dictionary<long, string?>();
             _unplaced = 0;
-            foreach (var e in c.Elements)
+            foreach (var l in _model.Locate(c))
             {
-                var at = Where(e);
-                if (at == null) { _unplaced++; continue; }
-                _placed.Add(new Placed(e.Id.Value(), at.Value, LevelOf(e, levels)));
-                var p = ModelData.Resolve(e, key);
-                _current[e.Id.Value()] = p == null ? null : ModelData.Text(p);
+                if (l.At == null) { _unplaced++; continue; }
+                _placed.Add(new Placed(l.Id, l.At.Value, l.Level));
             }
+            var run = _placed.Select(p => p.Id).ToList();
+            _current = _model.Values(run, key);
 
             // Values held by elements of the category outside this run.
-            var inRun = new HashSet<long>(_placed.Select(p => p.Id));
-            _taken = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var e in new FilteredElementCollector(_doc).OfCategoryId(Compat.Id(c.Id)).WhereElementIsNotElementType())
-            {
-                if (inRun.Contains(e.Id.Value())) continue;
-                var p = ModelData.Resolve(e, key);
-                if (p != null) { var v = ModelData.Text(p); if (v.Length > 0) _taken.Add(v); }
-            }
+            _taken = _model.TakenValues(c, key, new HashSet<long>(run));
         }
 
         private void Preview()
@@ -251,7 +214,7 @@ namespace CamelRoots.Tools
                     ordered = Order.AlongPath(placed, _s.Path, maxOffset: 0, offPath: off);
                     break;
                 case 4:
-                    var sel = _uidoc.Selection.GetElementIds().Select(i => i.Value()).ToList();
+                    var sel = _model.Selection;
                     var byId = placed.ToDictionary(p => p.Id);
                     ordered = sel.Where(byId.ContainsKey).Select(i => byId[i]).ToList();
                     break;
@@ -289,7 +252,7 @@ namespace CamelRoots.Tools
                 .ToList();
             if (changes.Count == 0) { Status("Every value is already as shown.", Tone.Good); return; }
 
-            var result = ModelData.Apply(_doc, changes, "CamelRoots renumber");
+            var result = _model.Apply(changes, "CamelRoots renumber");
             if (result.Failures.Count == 0)
             {
                 Status("Renumbered " + result.Written + " elements.", Tone.Good);
@@ -299,7 +262,7 @@ namespace CamelRoots.Tools
             else
             {
                 Status("Renumbered " + result.Written + "; " + result.Failures.Count + " failed.", Tone.Warn);
-                TaskDialog.Show("CamelRoots Renumber", string.Join("\n", result.Failures.Take(30)));
+                _model.Report("CamelRoots Renumber", string.Join("\n", result.Failures.Take(30)));
             }
         }
     }

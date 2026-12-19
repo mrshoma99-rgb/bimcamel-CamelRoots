@@ -57,7 +57,7 @@ namespace CamelRoots.UI
             // ── Title strip ──
             var strip = new DockPanel { Margin = new Thickness(16, 12, 16, 10), LastChildFill = true };
             var logo = new Image { Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-            try { logo.Source = new BitmapImage(new Uri("pack://application:,,,/CamelRoots;component/Resources/camel_32.png")); }
+            try { logo.Source = new BitmapImage(new Uri(Brand.Resource("camel_32.png"))); }
             catch (Exception) { logo.Visibility = System.Windows.Visibility.Collapsed; }
             DockPanel.SetDock(logo, Dock.Left);
             strip.Children.Add(logo);
@@ -67,7 +67,7 @@ namespace CamelRoots.UI
             DockPanel.SetDock(mark, Dock.Left);
             strip.Children.Add(mark);
 
-            var brand = Ui.Text("BIMCamel · CamelRoots " + App.ShortVersion, Ui.Caption, "Faint");
+            var brand = Ui.Text("BIMCamel · CamelRoots " + Brand.Version, Ui.Caption, "Faint");
             DockPanel.SetDock(brand, Dock.Right);
             strip.Children.Add(brand);
 

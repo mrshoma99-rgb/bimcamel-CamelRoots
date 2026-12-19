@@ -41,6 +41,10 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/CamelRoots.Core.Tests/CamelRoots.Core.Tests.csproj -c Release --nologo -v q
 
+      # The windows compile without Revit; the Studio is the cheapest check that they still do.
+      - name: Build the Studio (all tool windows, no Revit)
+        run: dotnet build src/CamelRoots.Studio/CamelRoots.Studio.csproj -c Release --nologo -v q
+
   windows:
     name: Revit 2020-2027 and installer
     needs: linux
