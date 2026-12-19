@@ -163,7 +163,18 @@ namespace CamelRoots.Tools
             ItemsSource = items.ToList(),
             SelectedItemBinding = new Binding(binding) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged },
             Width = width,
+            ElementStyle = CenteredCombo(),
         };
+
+        /// <summary>The read-only face of a combo cell, centred like the text cells beside it.</summary>
+        private static Style CenteredCombo()
+        {
+            var st = new Style(typeof(ComboBox));
+            st.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
+            st.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
+            st.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(4, 0, 4, 0)));
+            return st;
+        }
 
         private UIElement FileRow()
         {

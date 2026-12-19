@@ -83,11 +83,43 @@ namespace CamelRoots.Tools
 
     internal sealed partial class SheetMakerWindow
     {
-        internal void DemoRevisions(string[] sheetNumbers, string[] revisionNumbers)
+        /// <summary>A grid with staged work on every tab: copies of a sheet, a rename, a delete, views and revisions.</summary>
+        internal void DemoStage(int tab)
         {
-            ShowTab(1);
-            foreach (var s in _sheets) s.On = sheetNumbers.Contains(s.Item.Number);
-            foreach (var r in _revisions) r.On = revisionNumbers.Contains(r.Item.Number);
+            SetColumns(false, new[] { "Drawn By", "Checked By", "Sheet Group" });
+            SetColumns(true, new[] { "Discipline", "Drawn By" });
+            var a101 = _all.First(r => r.Number == "A-101");
+            foreach (var s in Core.Sheets.SheetStage.Duplicate(a101.Sheet, 3, new Core.Sheets.SheetCopyOptions(), _all.Select(a => a.Sheet)))
+            {
+                var row = Add(s, a101.Number);
+                row.Name = row.Number == "A-104" ? "Level 3" : row.Number == "A-105" ? "Level 4" : "Roof";
+                row.On = true;
+            }
+            var a102 = _all.First(r => r.Number == "A-102");
+            a102.Name = a102.Name + " - General Arrangement";
+            a102["Checked By"] = "RD";
+            var last = _all.Where(r => !r.Sheet.IsPlaceholder && r.Sheet.Id > 0).Last();
+            last.Sheet.MarkedForDelete = true;
+            last.Changed();
+            var views = _views.Where(v => v.Kind == "Floor Plan" && v.Sheet.Length == 0 && !v.Name.Contains("Furniture")).ToList();
+            int i = 0;
+            foreach (var r in _all.Where(r => r.Sheet.Id == 0).ToList())
+            {
+                if (i < views.Count) r.Sheet.Views.Add(views[i++].Id);
+                var legend = _views.FirstOrDefault(v => v.Kind == "Legend");
+                if (legend != null) r.Sheet.Views.Add(legend.Id);
+                r.Sheet.Revisions.Add(_revisionList[0].Id);
+                r.Changed();
+            }
+            var a103 = _all.FirstOrDefault(r => r.Number == "A-103");
+            if (a103 != null) { a103.Sheet.Revisions.Add(_revisionList[2].Id); a103.Changed(); }
+            var ph = Add(Core.Sheets.StagedSheet.New("X-003", "Fire Strategy - Level 2", true));
+            ph["Discipline"] = "Fire";
+            ph.On = true;
+            _showExisting = tab == 1 ? false : _showExisting;
+            ShowTab(tab);
+            Refilter();
+            Counts();
         }
     }
 

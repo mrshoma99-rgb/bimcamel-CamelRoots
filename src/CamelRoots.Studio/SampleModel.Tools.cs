@@ -531,6 +531,47 @@ namespace CamelRoots.Studio
             return r;
         }
 
+        // ── Sheet Maker: the staging grid ──
+
+        public List<string> SheetParameters() => new List<string> { "Approved By", "Checked By", "Designed By", "Drawn By", "Sheet Issue Date", "Discipline", "Sheet Group", "Current Revision" };
+
+        public List<SheetRecord> Sheets(IReadOnlyCollection<string> parameters)
+        {
+            var views = Views();
+            var revs = SheetRevisions().ToDictionary(r => r.Id);
+            var result = new List<SheetRecord>();
+            int i = 0;
+            foreach (var sh in _sheets)
+            {
+                var rec = new SheetRecord { Id = sh.Id, Number = sh.Category, Name = sh.Name };
+                rec.Views.AddRange(views.Where(v => !v.IsSheet && v.Sheet == sh.Category).Select(v => v.Id));
+                if (revs.TryGetValue(sh.Id, out var rv)) { rec.Additional = rv.Additional; rec.FromClouds = rv.FromClouds; }
+                foreach (var p in parameters)
+                    rec.Values[p] = p switch
+                    {
+                        "Drawn By" => i % 2 == 0 ? "AN" : "MB",
+                        "Checked By" => "KS",
+                        "Designed By" => "AN",
+                        "Approved By" => i < 4 ? "RD" : "",
+                        "Discipline" => sh.Category.StartsWith("S", StringComparison.Ordinal) ? "Structure" : "Architecture",
+                        "Sheet Group" => i < 5 ? "Plans" : "Elevations & Sections",
+                        "Sheet Issue Date" => "2026-12-18",
+                        _ => "",
+                    };
+                result.Add(rec);
+                i++;
+            }
+            foreach (var (n, name) in new[] { ("X-001", "Fire Strategy - Level 0"), ("X-002", "Fire Strategy - Level 1"), ("X-010", "Consultant Drawing List") })
+            {
+                var rec = new SheetRecord { Id = 790000 + i++, Number = n, Name = name, IsPlaceholder = true };
+                foreach (var p in parameters) rec.Values[p] = p == "Discipline" ? "Fire" : "";
+                result.Add(rec);
+            }
+            return result;
+        }
+
+        public WriteResult ApplySheets(IReadOnlyList<Core.Sheets.SheetChange> changes, long titleBlock, Action<double>? progress = null) => new WriteResult { Written = changes.Count };
+
         // ── Batch Export: print sets ──
 
         public List<KeyValuePair<string, List<long>>> PrintSets()

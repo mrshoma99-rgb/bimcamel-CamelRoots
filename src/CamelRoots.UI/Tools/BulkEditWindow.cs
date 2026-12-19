@@ -62,6 +62,7 @@ namespace CamelRoots.Tools
             public bool On { get => _on; set => Set(ref _on, value); }
             public string Id => Change.TargetId.ToString(CultureInfo.InvariantCulture);
             public string Category => Change.Table;
+            public string Element => Change.Table + "  " + Id + (Change.IsType ? "  (" + Kind + ")" : "");
             public string Kind => Change.IsType ? Tr.F("Type ({0} elements)", Change.RowsAffected) : Tr.T("Instance");
             public string Current => Change.OldValue ?? "";
             public string New => Change.NewValue;
@@ -76,11 +77,11 @@ namespace CamelRoots.Tools
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = _preview;
             g.Columns.Add(Ui.CheckColumn("On"));
-            foreach (var (h, b, w) in new[] { ("Element Id", nameof(PreviewRow.Id), 100.0), ("Category", nameof(PreviewRow.Category), 130.0), ("Instance/Type", nameof(PreviewRow.Kind), 130.0), ("Current Value", nameof(PreviewRow.Current), 0.0), ("New Value", nameof(PreviewRow.New), 0.0) })
+            foreach (var (h, b, w) in new[] { ("Element", nameof(PreviewRow.Element), 0.0), ("Current Value", nameof(PreviewRow.Current), 0.0), ("New Value", nameof(PreviewRow.New), 0.0) })
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
                 c.IsReadOnly = true;
-                if (w == 0) c.MinWidth = 140;
+                if (w == 0) c.MinWidth = 110;
                 g.Columns.Add(c);
             }
             var all = Ui.Button("All", () => { foreach (var r in _preview) r.On = true; }, Weight.Quiet);
@@ -139,9 +140,10 @@ namespace CamelRoots.Tools
 
             // Categories over the parameter, as one picker column; the preview beside them.
             var picker = new Grid();
-            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            // The category list carries a filter, a search and a tick box above its rows, so it gets more room.
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star), MinHeight = 280 });
             picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(12) });
-            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.2, GridUnitType.Star) });
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star), MinHeight = 200 });
             Grid.SetRow(cats, 0);
             Grid.SetRow(paramWithLegend, 2);
             picker.Children.Add(cats);

@@ -31,8 +31,10 @@ namespace CamelRoots.Studio
             ("smart-filter", "Smart Filter", SmartFilter),
             ("renumber", "Renumber", Renumber),
             ("rename", "Rename", Rename),
-            ("sheet-maker", "Sheet Maker", SheetMaker),
-            ("sheet-maker-revisions", "Sheet Maker: revisions on sheets", SheetMakerRevisions),
+            ("sheet-maker", "Sheet Maker: sheet list", () => SheetMakerAt(0)),
+            ("sheet-maker-views", "Sheet Maker: view list", () => SheetMakerAt(1)),
+            ("sheet-maker-revisions", "Sheet Maker: revision list", () => SheetMakerAt(2)),
+            ("sheet-maker-placeholders", "Sheet Maker: placeholder sheets", () => SheetMakerAt(3)),
             ("data-link-schedules", "Data Link: schedules", DataLinkSchedules),
             ("data-link-elements", "Data Link: elements by family type", DataLinkElements),
             ("data-link-spatial", "Data Link: rooms", DataLinkSpatial),
@@ -69,7 +71,7 @@ namespace CamelRoots.Studio
             ("ids-checker-open", "IDS Checker: file loaded", IdsCheckerOpen),
             ("it-data-link", "In Italian: Data Link", () => Italian(DataLink)),
             ("it-bulk-edit-where", "In Italian: Bulk Edit", () => Italian(BulkEditWhere)),
-            ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(SheetMakerRevisions)),
+            ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(() => SheetMakerAt(2))),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
             ("view-maker-rooms", "View Maker: views per room", ViewMakerRooms),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
@@ -200,10 +202,10 @@ namespace CamelRoots.Studio
             return w;
         }
 
-        private static Window SheetMakerRevisions()
+        private static Window SheetMakerAt(int tab)
         {
             var w = new SheetMakerWindow(new SampleModel(), IntPtr.Zero);
-            w.DemoRevisions(new[] { "A-101", "A-102", "A-103" }, new[] { "C01" });
+            w.DemoStage(tab);
             return w;
         }
 
@@ -211,15 +213,6 @@ namespace CamelRoots.Studio
         {
             var w = (BatchExportWindow)BatchExport();
             Set(w, "Print set", "Stage 4 issue");
-            return w;
-        }
-
-        private static Window SheetMaker()
-        {
-            var w = new SheetMakerWindow(new SampleModel(), IntPtr.Zero);
-            var paste = Find<TextBox>(w, t => t.AcceptsReturn);
-            if (paste != null)
-                paste.Text = "A-104\tThird Floor Plan\tFloor Plan: Level 3\nA-105\tRoof Plan\tFloor Plan: Roof\nA-101\tGround Floor Plan\tLevel 0\nA-111\tFurniture - Level 1\tLevel 1 - Furniture\nA-202\tElevations - Courtyard\nA-302\tSections - Core\nA-401\tStair Details\tStair Detail\nA-402\tToilet Details\nA-501\t\nA-602\tWindow Schedule\tWindow Schedule";
             return w;
         }
 

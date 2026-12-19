@@ -302,8 +302,33 @@ namespace CamelRoots.Model
         public List<long> FromClouds = new List<long>();
     }
 
+    /// <summary>A sheet or placeholder as the Sheet Maker grid loads it.</summary>
+    internal sealed class SheetRecord
+    {
+        public long Id;
+        public string Number = "";
+        public string Name = "";
+        public bool IsPlaceholder;
+        /// <summary>The asked-for parameter values, as display text.</summary>
+        public Dictionary<string, string> Values = new Dictionary<string, string>();
+        /// <summary>The views placed on the sheet: viewports, then schedules.</summary>
+        public List<long> Views = new List<long>();
+        public List<long> Additional = new List<long>();
+        public List<long> FromClouds = new List<long>();
+    }
+
     internal interface ISheetModel
     {
+        /// <summary>The names of the parameters sheets carry that can be shown as columns.</summary>
+        List<string> SheetParameters();
+        /// <summary>Every sheet and placeholder, with the given parameters.</summary>
+        List<SheetRecord> Sheets(IReadOnlyCollection<string> parameters);
+        /// <summary>
+        /// Make every staged change in one transaction: deletes, edits, new sheets (copied from
+        /// their template sheet as each row asks), view placement and revisions.
+        /// </summary>
+        WriteResult ApplySheets(IReadOnlyList<Core.Sheets.SheetChange> changes, long titleBlock, Action<double>? progress = null);
+
         /// <summary>Every revision, in sequence order.</summary>
         List<RevisionItem> Revisions();
         List<SheetRevisions> SheetRevisions();
