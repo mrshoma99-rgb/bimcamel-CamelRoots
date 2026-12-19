@@ -101,11 +101,10 @@ namespace CamelRoots.Tools
 
             var o = new StackPanel();
             o.Children.Add(Ui.Eyebrow("Name"));
-            var pattern = Ui.Field(_planPattern);
-            pattern.TextChanged += (s, e) => { _planPattern = pattern.Text; PreviewPlans(); };
-            System.Windows.Automation.AutomationProperties.SetName(pattern, "Name pattern");
+            var pattern = new TokenBuilder(_planPattern, new[] { ("level", "Level"), ("type", "View type"), ("n", "Position") }, "Name pattern");
+            pattern.SampleFrom(new Dictionary<string, string> { ["level"] = "Level 01", ["type"] = "Floor Plan" });
+            pattern.Changed += p => { _planPattern = p; PreviewPlans(); };
             o.Children.Add(pattern);
-            o.Children.Add(Ui.Muted("{level} is the level, {type} the view type, {n} the position."));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("View template"));
             o.Children.Add(Ui.Combo(TemplateNames(true), "None", v => _planTemplate = TemplateId(v)));
@@ -168,11 +167,10 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Muted("With detailing copies dimensions, tags and detail lines. Dependents follow the parent's crop and annotation."));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Name"));
-            var pattern = Ui.Field(_dupPattern);
-            pattern.TextChanged += (s, e) => { _dupPattern = pattern.Text; Status(DupStatus()); };
-            System.Windows.Automation.AutomationProperties.SetName(pattern, "Copy name");
+            var pattern = new TokenBuilder(_dupPattern, new[] { ("name", "Original name"), ("n", "Copy number") }, "Copy name");
+            pattern.SampleFrom(new Dictionary<string, string> { ["name"] = "Level 01 - Floor Plan" });
+            pattern.Changed += p => { _dupPattern = p; Status(DupStatus()); };
             o.Children.Add(pattern);
-            o.Children.Add(Ui.Muted("{name} is the original's name, {n} the copy number."));
             var copies = Ui.Field("1");
             copies.TextChanged += (s, e) => { _copies = int.TryParse(copies.Text, out var c) ? Math.Max(1, Math.Min(20, c)) : 1; Status(DupStatus()); };
             copies.Margin = new Thickness(0, 10, 0, 0);
@@ -254,11 +252,10 @@ namespace CamelRoots.Tools
             var boxes = Widgets.TickList("Scope boxes", _boxes, () => Status(ScopeStatus()), out _, "");
             var o = new StackPanel();
             o.Children.Add(Ui.Eyebrow("Name"));
-            var pattern = Ui.Field(_scopePattern);
-            pattern.TextChanged += (s, e) => { _scopePattern = pattern.Text; Status(ScopeStatus()); };
-            System.Windows.Automation.AutomationProperties.SetName(pattern, "Dependent name");
+            var pattern = new TokenBuilder(_scopePattern, new[] { ("name", "Parent view"), ("box", "Scope box"), ("level", "Level") }, "Dependent name");
+            pattern.SampleFrom(new Dictionary<string, string> { ["name"] = "Level 01 - Floor Plan", ["box"] = "Zone A", ["level"] = "Level 01" });
+            pattern.Changed += p => { _scopePattern = p; Status(ScopeStatus()); };
             o.Children.Add(pattern);
-            o.Children.Add(Ui.Muted("{name} is the parent view, {box} the scope box, {level} the level."));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Muted("Each ticked view gets one dependent per ticked scope box, cropped to the box. Annotation stays with the parent."));
             var lists = Widgets.ColumnsSized(14, new[] { new GridLength(2, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, _scopeList.Build("Parent views", showUnplaced: true, showSheet: false), boxes);

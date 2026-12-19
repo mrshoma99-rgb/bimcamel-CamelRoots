@@ -54,6 +54,18 @@ namespace CamelRoots.Host
             foreach (var si in new FilteredElementCollector(_doc).OfClass(typeof(ScheduleSheetInstance)).Cast<ScheduleSheetInstance>())
                 if (_doc.GetElement(si.OwnerViewId) is ViewSheet sh) onSheet[si.ScheduleId.Value()] = sh.SheetNumber;
 
+            // Paper per sheet from its title block's own width and height, in one pass.
+            var paper = new Dictionary<long, string>();
+            foreach (var tb in new FilteredElementCollector(_doc).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType())
+            {
+                var w = tb.get_Parameter(BuiltInParameter.SHEET_WIDTH);
+                var h = tb.get_Parameter(BuiltInParameter.SHEET_HEIGHT);
+                if (w == null || h == null) continue;
+                long owner = tb.OwnerViewId.Value();
+                if (!paper.ContainsKey(owner))
+                    paper[owner] = Core.Text.PaperSizes.Name(w.AsDouble() * 304.8, h.AsDouble() * 304.8);
+            }
+
             var names = new Dictionary<long, string>();
             foreach (var v in all) if (v.IsTemplate) names[v.Id.Value()] = v.Name;
 
@@ -69,7 +81,11 @@ namespace CamelRoots.Host
                     IsSheet = v is ViewSheet,
                     CanPrint = v.CanBePrinted,
                 };
-                if (v is ViewSheet sheet) item.Sheet = sheet.SheetNumber;
+                if (v is ViewSheet sheet)
+                {
+                    item.Sheet = sheet.SheetNumber;
+                    item.Paper = paper.TryGetValue(item.Id, out var pp) ? pp : "";
+                }
                 else
                 {
                     item.Sheet = onSheet.TryGetValue(item.Id, out var n) ? n : "";

@@ -130,7 +130,7 @@ namespace CamelRoots.Studio
             foreach (var t in new[] { ("Arch Plan 1:100", "Floor Plan"), ("Arch Furniture 1:50", "Floor Plan"), ("Arch RCP 1:100", "Ceiling Plan"), ("Arch Section 1:50", "Section"), ("Coordination 3D", "3D View") })
                 list.Add(new ViewItem { Id = id++, Name = t.Item1, Kind = t.Item2, IsTemplate = true });
             foreach (var s in _sheets)
-                list.Add(new ViewItem { Id = s.Id, Name = s.Name, Kind = "Sheet", Sheet = s.Category, IsSheet = true, CanPrint = true });
+                list.Add(new ViewItem { Id = s.Id, Name = s.Name, Kind = "Sheet", Sheet = s.Category, IsSheet = true, CanPrint = true, Paper = list.Count % 5 == 0 ? "A0" : list.Count % 3 == 0 ? "A3" : "A1" });
             _viewItems = list;
             return list;
         }
@@ -245,7 +245,7 @@ namespace CamelRoots.Studio
 
         // ── Batch Export ──
 
-        public ExportFormat Available => ExportFormat.Pdf | ExportFormat.Dwg | ExportFormat.Ifc | ExportFormat.Image | ExportFormat.Nwc;
+        public ExportFormat Available => ExportFormat.Pdf | ExportFormat.Dwg | ExportFormat.Ifc | ExportFormat.Image | ExportFormat.Nwc | ExportFormat.Dwf | ExportFormat.Dgn;
 
         public List<string> DwgSetups() => new List<string> { "<in-session export setup>", "BIMCamel - AIA Layers", "BIMCamel - ISO 13567", "Consultant - Structure" };
 

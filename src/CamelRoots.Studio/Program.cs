@@ -308,6 +308,7 @@ namespace CamelRoots.Studio
             switch (e)
             {
                 case TextBox tb: tb.Text = text; break;
+                case CamelRoots.UI.TokenBuilder t: t.SetPattern(text, raise: true); break;
                 case ComboBox cb: cb.Text = text; cb.SelectedItem = text; break;
             }
         }

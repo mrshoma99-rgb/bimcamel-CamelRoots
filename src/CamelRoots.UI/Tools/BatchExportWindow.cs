@@ -26,6 +26,8 @@ namespace CamelRoots.Tools
         {
             (ExportFormat.Pdf, "PDF", "Revit 2022 and later"),
             (ExportFormat.Dwg, "DWG", "with an export setup"),
+            (ExportFormat.Dwf, "DWF", ""),
+            (ExportFormat.Dgn, "DGN", ""),
             (ExportFormat.Image, "Images (PNG)", ""),
             (ExportFormat.Ifc, "IFC", "3D views only"),
             (ExportFormat.Nwc, "Navisworks (NWC)", "3D views"),
@@ -54,7 +56,8 @@ namespace CamelRoots.Tools
 
         private List<ExportSetup> _setups = ExportSetups.Load(ExportSetups.DefaultPath);
         private ComboBox? _setupPick;
-        private TextBox? _patternField, _combinedField;
+        private TokenBuilder? _patternField;
+        private TextBox? _combinedField;
         private readonly List<(ExportFormat Format, CheckBox Box)> _formatBoxes = new List<(ExportFormat, CheckBox)>();
         private CheckBox? _combineBox;
         private ComboBox? _dwgPick;
@@ -80,7 +83,7 @@ namespace CamelRoots.Tools
         {
             foreach (var (f, box) in _formatBoxes) box.IsChecked = box.IsEnabled && (s.Formats & (int)f) != 0;
             if (s.Folder.Length > 0 && _folderField != null) _folderField.Text = s.Folder;
-            if (_patternField != null) _patternField.Text = s.Pattern;
+            if (_patternField != null) _patternField.SetPattern(s.Pattern);
             if (_combineBox != null) _combineBox.IsChecked = s.CombinePdf;
             if (_combinedField != null && s.CombinedName.Length > 0) _combinedField.Text = s.CombinedName;
             if (_dwgPick != null && s.DwgSetup.Length > 0) _dwgPick.SelectedItem = s.DwgSetup;
@@ -155,24 +158,16 @@ namespace CamelRoots.Tools
             o.Children.Add(row);
 
             o.Children.Add(Ui.Eyebrow("File names"));
-            var pattern = Ui.Field(_pattern);
-            _patternField = pattern;
-            pattern.TextChanged += (s, e) => { _pattern = pattern.Text; Changed(); };
-            System.Windows.Automation.AutomationProperties.SetName(pattern, "File name");
-            o.Children.Add(pattern);
-            o.Children.Add(Ui.Muted("{number} sheet number, {name} sheet or view name, {kind}, {date}, {project}, or any parameter by name."));
             var first = _list.All.FirstOrDefault(r => r.View.IsSheet)?.View;
-            var paramNames = first == null ? new List<string>() : _model.ParameterValues(first.Id).Keys.OrderBy(k => k, StringComparer.CurrentCultureIgnoreCase).ToList();
-            if (paramNames.Count > 0)
-            {
-                var insert = Ui.Combo(new[] { "Add a sheet parameter…" }.Concat(paramNames), "Add a sheet parameter…", v =>
-                {
-                    if (v.EndsWith("…", StringComparison.Ordinal)) return;
-                    pattern.Text = pattern.Text + " - {" + v + "}";
-                });
-                insert.Margin = new Thickness(0, 4, 0, 0);
-                o.Children.Add(insert);
-            }
+            var firstValues = first == null ? new Dictionary<string, string>() : _model.ParameterValues(first.Id);
+            var tokens = new List<(string, string)> { ("number", "Sheet number"), ("name", "Name"), ("kind", "Kind"), ("date", "Date"), ("project", "Project") };
+            foreach (var k in firstValues.Keys.OrderBy(k => k, StringComparer.CurrentCultureIgnoreCase))
+                if (!tokens.Any(t => string.Equals(t.Item1, k, StringComparison.OrdinalIgnoreCase))) tokens.Add((k, k));
+            var pattern = new TokenBuilder(_pattern, tokens, "File name");
+            _patternField = pattern;
+            pattern.Sample = p => first == null ? p : FileNameFor(first, p);
+            pattern.Changed += p => { _pattern = p; Changed(); };
+            o.Children.Add(pattern);
             o.Children.Add(_example);
             o.Children.Add(Ui.Divider());
 
@@ -185,6 +180,7 @@ namespace CamelRoots.Tools
             _combineBox = Ui.Check("Combine into one file", false, v => { _job.CombinePdf = v; combined.IsEnabled = v; Changed(); });
             o.Children.Add(_combineBox);
             o.Children.Add(Ui.Labelled("Set name", combined, 80));
+            o.Children.Add(Ui.Muted("Each sheet prints on the paper its title block needs, shown in the Paper column."));
 
             o.Children.Add(Ui.Eyebrow("DWG export setup"));
             var setups = _model.DwgSetups();
@@ -196,7 +192,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Segments(new[] { "2000 px", "3000 px", "5000 px" }, 1, i => _job.ImagePixels = new[] { 2000, 3000, 5000 }[i]));
 
             var scroll = new ScrollViewer { Content = o, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-            return ToolWindow.DataWithOptions(_list.Build("Sheets and views", showUnplaced: false, showTemplate: false), scroll, 330);
+            return ToolWindow.DataWithOptions(_list.Build("Sheets and views", showUnplaced: false, showTemplate: false, showPaper: true), scroll, 330);
         }
 
         private void Browse()
@@ -211,7 +207,9 @@ namespace CamelRoots.Tools
 
         private readonly Dictionary<long, Dictionary<string, string>> _values = new Dictionary<long, Dictionary<string, string>>();
 
-        internal string FileFor(ViewItem v)
+        internal string FileFor(ViewItem v) => FileNameFor(v, _pattern);
+
+        private string FileNameFor(ViewItem v, string pattern)
         {
             var tokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -222,12 +220,12 @@ namespace CamelRoots.Tools
                 ["project"] = _model.Title,
             };
             // Parameter tokens ({Current Revision}) are read only when the pattern uses one.
-            if (_pattern.IndexOf('{') >= 0 && Uses(_pattern, tokens))
+            if (pattern.IndexOf('{') >= 0 && Uses(pattern, tokens))
             {
                 if (!_values.TryGetValue(v.Id, out var own)) _values[v.Id] = own = _model.ParameterValues(v.Id);
                 foreach (var kv in own) if (!tokens.ContainsKey(kv.Key)) tokens[kv.Key] = kv.Value;
             }
-            return NamePattern.FileName(NamePattern.Format(_pattern, tokens).Trim(' ', '-'));
+            return NamePattern.FileName(NamePattern.Format(pattern, tokens).Trim(' ', '-'));
         }
 
         private static bool Uses(string pattern, Dictionary<string, string> builtIn)
@@ -254,7 +252,7 @@ namespace CamelRoots.Tools
         private string Extension()
         {
             foreach (var (f, _, _) in Formats)
-                if ((_job.Formats & f) != 0) return f switch { ExportFormat.Pdf => ".pdf", ExportFormat.Dwg => ".dwg", ExportFormat.Image => ".png", ExportFormat.Ifc => ".ifc", _ => ".nwc" };
+                if ((_job.Formats & f) != 0) return f switch { ExportFormat.Pdf => ".pdf", ExportFormat.Dwg => ".dwg", ExportFormat.Dwf => ".dwf", ExportFormat.Dgn => ".dgn", ExportFormat.Image => ".png", ExportFormat.Ifc => ".ifc", _ => ".nwc" };
             return "";
         }
 
@@ -263,6 +261,8 @@ namespace CamelRoots.Tools
             int n = 0;
             if ((_job.Formats & ExportFormat.Pdf) != 0) n += _job.CombinePdf ? (ticked.Count > 0 ? 1 : 0) : ticked.Count;
             if ((_job.Formats & ExportFormat.Dwg) != 0) n += ticked.Count(v => v.Kind != "Schedule");
+            if ((_job.Formats & ExportFormat.Dwf) != 0) n += ticked.Count(v => v.Kind != "Schedule");
+            if ((_job.Formats & ExportFormat.Dgn) != 0) n += ticked.Count(v => v.Kind != "Schedule");
             if ((_job.Formats & ExportFormat.Image) != 0) n += ticked.Count;
             if ((_job.Formats & ExportFormat.Ifc) != 0) n += ticked.Count(v => v.Kind.StartsWith("3D", StringComparison.Ordinal));
             if ((_job.Formats & ExportFormat.Nwc) != 0) n += ticked.Count(v => v.Kind.StartsWith("3D", StringComparison.Ordinal));

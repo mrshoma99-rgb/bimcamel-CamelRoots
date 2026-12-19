@@ -24,6 +24,7 @@ namespace CamelRoots.Tools
         public string Level => View.Level;
         public string Template => View.Template;
         public string Sheet => View.IsSheet ? "" : View.Sheet;
+        public string Paper => View.Paper;
         public void Refresh() { Raise(nameof(Template)); Raise(nameof(Name)); }
     }
 
@@ -49,7 +50,7 @@ namespace CamelRoots.Tools
         public IEnumerable<ViewRow> All => _all;
         public List<ViewItem> Ticked => _all.Where(r => r.On).Select(r => r.View).ToList();
 
-        public FrameworkElement Build(string title, bool showUnplaced = false, bool showTemplate = true, bool showSheet = true)
+        public FrameworkElement Build(string title, bool showUnplaced = false, bool showTemplate = true, bool showSheet = true, bool showPaper = false)
         {
             var g = Ui.Grid(readOnly: false);
             g.Columns.Add(Ui.CheckColumn("On"));
@@ -64,6 +65,7 @@ namespace CamelRoots.Tools
             Col("Level", "Level", 90);
             if (showTemplate) Col("Template", "Template", 150);
             if (showSheet) Col("On sheet", "Sheet", 80);
+            if (showPaper) Col("Paper", "Paper", 90);
             g.ItemsSource = _rows;
             Grid = g;
 

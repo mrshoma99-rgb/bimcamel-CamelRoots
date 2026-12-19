@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -120,30 +121,66 @@ namespace CamelRoots.UI
         }
 
         /// <summary>Lay out children in equal-width columns with a gap.</summary>
-        public static Grid Columns(double gap, params UIElement[] children)
+        public static Grid Columns(double gap, params UIElement[] children) =>
+            ColumnsSized(gap, Array.Empty<GridLength>(), children);
+
+        /// <summary>
+        /// Panels side by side. Each gap between two panels is a drag handle, so the user can
+        /// widen a list; a thin line shows under the pointer.
+        /// </summary>
+        public static Grid ColumnsSized(double gap, IReadOnlyList<GridLength> widths, params UIElement[] children)
         {
             var g = new Grid();
             for (int i = 0; i < children.Length; i++)
             {
-                if (i > 0) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(gap) });
-                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                if (i > 0)
+                {
+                    g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(gap) });
+                    var split = Splitter();
+                    Grid.SetColumn(split, i * 2 - 1);
+                    g.Children.Add(split);
+                }
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = i < widths.Count ? widths[i] : new GridLength(1, GridUnitType.Star), MinWidth = 120 });
                 Grid.SetColumn(children[i], i * 2);
                 g.Children.Add(children[i]);
             }
             return g;
         }
 
-        public static Grid ColumnsSized(double gap, IReadOnlyList<GridLength> widths, params UIElement[] children)
+        /// <summary>A vertical drag handle filling a gap column: invisible until hovered or dragged.</summary>
+        public static GridSplitter Splitter()
         {
-            var g = new Grid();
-            for (int i = 0; i < children.Length; i++)
+            var line = new Border { Width = 2, HorizontalAlignment = HorizontalAlignment.Center, Background = Brushes.Transparent };
+            var split = new GridSplitter
             {
-                if (i > 0) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(gap) });
-                g.ColumnDefinitions.Add(new ColumnDefinition { Width = i < widths.Count ? widths[i] : new GridLength(1, GridUnitType.Star) });
-                Grid.SetColumn(children[i], i * 2);
-                g.Children.Add(children[i]);
-            }
-            return g;
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch,
+                ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+                ResizeDirection = GridResizeDirection.Columns,
+                Background = Brushes.Transparent,
+                Focusable = false,
+                ShowsPreview = false,
+                Cursor = System.Windows.Input.Cursors.SizeWE,
+                ToolTip = "Drag to resize",
+            };
+            var t = new ControlTemplate(typeof(GridSplitter));
+            var root = new FrameworkElementFactory(typeof(Border));
+            root.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            var bar = new FrameworkElementFactory(typeof(Border)) { Name = "Bar" };
+            bar.SetValue(FrameworkElement.WidthProperty, 2.0);
+            bar.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            bar.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            bar.SetValue(Border.CornerRadiusProperty, new CornerRadius(1));
+            root.AppendChild(bar);
+            t.VisualTree = root;
+            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("BdStrong"), "Bar"));
+            t.Triggers.Add(hover);
+            var drag = new Trigger { Property = Thumb.IsDraggingProperty, Value = true };
+            drag.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("Accent"), "Bar"));
+            t.Triggers.Add(drag);
+            split.Template = t;
+            return split;
         }
 
         public static StackPanel Stack(params UIElement[] children)

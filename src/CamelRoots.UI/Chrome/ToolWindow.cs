@@ -256,12 +256,16 @@ namespace CamelRoots.UI
         public static Grid DataWithOptions(UIElement data, UIElement options, double optionsWidth = 300)
         {
             var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(optionsWidth) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 240 });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(optionsWidth), MinWidth = 200 });
             System.Windows.Controls.Grid.SetColumn(data, 0);
-            var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options, Margin = new Thickness(12, 0, 0, 0) };
-            System.Windows.Controls.Grid.SetColumn(scroll, 1);
+            var split = Widgets.Splitter();
+            System.Windows.Controls.Grid.SetColumn(split, 1);
+            var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options };
+            System.Windows.Controls.Grid.SetColumn(scroll, 2);
             g.Children.Add(data);
+            g.Children.Add(split);
             g.Children.Add(scroll);
             return g;
         }

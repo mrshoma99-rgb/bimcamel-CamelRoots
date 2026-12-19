@@ -87,11 +87,14 @@ namespace CamelRoots.Tools
             var seriesPanel = new StackPanel { Visibility = System.Windows.Visibility.Collapsed };
             var first = Ui.Field(_first); first.TextChanged += (s, e) => { _first = first.Text; Preview(); };
             var count = Ui.Field(_seriesCount.ToString()); count.TextChanged += (s, e) => { _seriesCount = int.TryParse(count.Text, out var n) ? Math.Max(0, Math.Min(500, n)) : 0; Preview(); };
-            var pattern = Ui.Field(_pattern); pattern.TextChanged += (s, e) => { _pattern = pattern.Text; Preview(); };
+            var pattern = new TokenBuilder(_pattern, new[] { ("n", "Position"), ("number", "Sheet number") }, "Sheet name");
+            pattern.SampleFrom(new Dictionary<string, string> { ["number"] = "A101" });
+            pattern.Changed += p => { _pattern = p; Preview(); };
             seriesPanel.Children.Add(Ui.Labelled("First number", first, 96));
             seriesPanel.Children.Add(Ui.Labelled("How many", count, 96));
-            seriesPanel.Children.Add(Ui.Labelled("Name", pattern, 96));
-            seriesPanel.Children.Add(Ui.Muted("{n} is the position, {number} the sheet number. Numbers already in the project are skipped."));
+            seriesPanel.Children.Add(Ui.Eyebrow("Name"));
+            seriesPanel.Children.Add(pattern);
+            seriesPanel.Children.Add(Ui.Muted("Numbers already in the project are skipped."));
 
             o.Children.Add(Ui.Segments(new[] { "A list", "A numbered series" }, 0, i =>
             {

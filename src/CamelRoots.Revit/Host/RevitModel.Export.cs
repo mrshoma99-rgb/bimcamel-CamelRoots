@@ -14,7 +14,7 @@ namespace CamelRoots.Host
         {
             get
             {
-                var f = ExportFormat.Dwg | ExportFormat.Image | ExportFormat.Ifc;
+                var f = ExportFormat.Dwg | ExportFormat.Dwf | ExportFormat.Dgn | ExportFormat.Image | ExportFormat.Ifc;
                 if (Compat.HasPdfExport) f |= ExportFormat.Pdf;
                 try { if (OptionalFunctionalityUtils.IsNavisworksExporterAvailable()) f |= ExportFormat.Nwc; } catch (Exception) { }
                 return f;
@@ -66,6 +66,36 @@ namespace CamelRoots.Host
                 }
             }
 
+            if ((job.Formats & ExportFormat.Dwf) != 0)
+            {
+                var o = new DWFExportOptions { MergedViews = true };
+                foreach (var (v, name) in views)
+                {
+                    Step(name + ".dwf");
+                    if (v is ViewSchedule) continue;
+                    Try(r, name + ".dwf", () =>
+                    {
+                        var set = new ViewSet();
+                        set.Insert(v);
+                        if (!_doc.Export(job.Folder, name, set, o)) throw new InvalidOperationException("Revit reported a failure.");
+                    });
+                }
+            }
+
+            if ((job.Formats & ExportFormat.Dgn) != 0)
+            {
+                var o = new DGNExportOptions { MergedViews = true };
+                foreach (var (v, name) in views)
+                {
+                    Step(name + ".dgn");
+                    if (v is ViewSchedule) continue;
+                    Try(r, name + ".dgn", () =>
+                    {
+                        if (!_doc.Export(job.Folder, name + ".dgn", new List<ElementId> { v.Id }, o)) throw new InvalidOperationException("Revit reported a failure.");
+                    });
+                }
+            }
+
             if ((job.Formats & ExportFormat.Image) != 0)
                 foreach (var (v, name) in views)
                 {
@@ -103,7 +133,7 @@ namespace CamelRoots.Host
         private static int Count(ExportFormat f)
         {
             int n = 0;
-            for (int bit = 1; bit <= (int)ExportFormat.Nwc; bit <<= 1) if (((int)f & bit) != 0) n++;
+            for (int bit = 1; bit <= (int)ExportFormat.Dgn; bit <<= 1) if (((int)f & bit) != 0) n++;
             return n;
         }
 
@@ -122,7 +152,7 @@ namespace CamelRoots.Host
                 step(name + ".pdf");
                 Try(r, name + ".pdf", () =>
                 {
-                    var o = new PDFExportOptions { Combine = true, FileName = name };
+                    var o = new PDFExportOptions { Combine = true, FileName = name, PaperFormat = ExportPaperFormat.Default };
                     if (!_doc.Export(job.Folder, views.Select(v => v.View.Id).ToList(), o)) throw new InvalidOperationException("Revit reported a failure.");
                 });
                 return;
@@ -132,7 +162,7 @@ namespace CamelRoots.Host
                 step(name + ".pdf");
                 Try(r, name + ".pdf", () =>
                 {
-                    var o = new PDFExportOptions { Combine = true, FileName = name };
+                    var o = new PDFExportOptions { Combine = true, FileName = name, PaperFormat = ExportPaperFormat.Default };
                     if (!_doc.Export(job.Folder, new List<ElementId> { v.Id }, o)) throw new InvalidOperationException("Revit reported a failure.");
                 });
             }

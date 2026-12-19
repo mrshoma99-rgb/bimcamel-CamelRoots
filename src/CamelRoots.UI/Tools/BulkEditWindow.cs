@@ -76,6 +76,8 @@ namespace CamelRoots.Tools
             return Widgets.Fill(ToolWindow.DataWithOptions(lists, Options(), 320), scopeRow);
         }
 
+        private TokenBuilder? _formula;
+
         private UIElement Options()
         {
             var o = new StackPanel();
@@ -93,8 +95,10 @@ namespace CamelRoots.Tools
             Fields(EditOp.Multiply, Field("Multiply by", "1", t => _edit.Number = Num(t)), Ui.Muted("1.1 adds ten per cent. The result keeps the value's decimals."));
             _source = Ui.Combo(Array.Empty<string>());
             System.Windows.Automation.AutomationProperties.SetName(_source, "Source");
-            Fields(EditOp.Formula, Field("Formula", "{Level} - {value}", t => _edit.Text = t),
-                Ui.Muted("Any parameter by name in braces: {Level} - {Mark}. {value} is the current value, {n} or {nnn} the position."));
+            _formula = new TokenBuilder("{Level} - {value}", new List<(string, string)> { ("value", "Current value"), ("n", "Position") }, "Formula");
+            _formula.Changed += t => _edit.Text = t;
+            _pending.Add(() => _edit.Text = _formula.Pattern);
+            Fields(EditOp.Formula, _formula, Ui.Muted("Pick any parameter of the category from the list. The new value is built from each element's own values."));
             Fields(EditOp.CopyFrom, Ui.Labelled("From", _source, 90), Field("Prefix", "", t => _edit.Prefix = t), Field("Suffix", "", t => _edit.Suffix = t));
             foreach (var kv in _fields) o.Children.Add(kv.Value);
 
@@ -173,6 +177,7 @@ namespace CamelRoots.Tools
             if (_source != null)
             {
                 _source.ItemsSource = all.Select(p => p.Name).ToList();
+                _formula?.AddTokens(all.Select(p => (p.Name, p.Name)));
                 if (_source.SelectedIndex < 0 && all.Count > 0) _source.SelectedIndex = 0;
             }
             var again = _params.FirstOrDefault(p => p.Item.Key == keep);

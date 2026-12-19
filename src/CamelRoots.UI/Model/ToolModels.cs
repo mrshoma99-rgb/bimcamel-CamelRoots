@@ -69,6 +69,8 @@ namespace CamelRoots.Model
         public bool CanHaveDependents;
         public bool CanHide;
         public bool CanPrint;
+        /// <summary>For a sheet, its paper from the title block ("A1", "ANSI D"), empty when unknown.</summary>
+        public string Paper = "";
     }
 
     internal enum DuplicateMode { Plain = 0, WithDetailing = 1, AsDependent = 2 }
@@ -131,7 +133,7 @@ namespace CamelRoots.Model
     // ── Batch Export ──
 
     [Flags]
-    internal enum ExportFormat { None = 0, Pdf = 1, Dwg = 2, Ifc = 4, Image = 8, Nwc = 16 }
+    internal enum ExportFormat { None = 0, Pdf = 1, Dwg = 2, Ifc = 4, Image = 8, Nwc = 16, Dwf = 32, Dgn = 64 }
 
     internal sealed class ExportJob
     {
