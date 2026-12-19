@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,7 +16,8 @@ namespace CamelRoots.UI
     {
         /// <summary>A searchable tick list: header with count and all/none, search box, grid.</summary>
         public static FrameworkElement TickList<T>(string title, System.Collections.ObjectModel.ObservableCollection<PickRow<T>> rows,
-            Action? changed, out DataGrid grid, string countHeader = "Count", bool showDetail = false, string detailHeader = "")
+            Action? changed, out DataGrid grid, string countHeader = "Count", bool showDetail = false, string detailHeader = "",
+            Func<T, string>? discipline = null, bool hideUnchecked = false)
         {
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = rows;
@@ -47,10 +49,25 @@ namespace CamelRoots.UI
             // All/None tick many rows at once; the tool hears about it once, not once per row, so a
             // tool that re-queries on every tick (Smart Filter re-runs its search) stays fast.
             bool bulk = false;
+            // One filter over the list: the search, the discipline and "hide un-checked" together.
+            string query = "", disc = Core.Frame.Disciplines.All;
+            bool hideOff = false;
+            void Refilter()
+            {
+                var q = CamelRoots.Core.Text.SearchQuery.Parse(query);
+                var view = CollectionViewSource.GetDefaultView(rows);
+                bool anyDisc = discipline == null || disc == Core.Frame.Disciplines.All;
+                if (q.IsEmpty && anyDisc && !hideOff) { view.Filter = null; return; }
+                view.Filter = o => o is PickRow<T> r
+                    && (q.IsEmpty || q.Matches(r.Name) || q.Matches(r.Name + " " + r.Detail))
+                    && (anyDisc || Core.Frame.Disciplines.Shows(disc, discipline!(r.Item)))
+                    && (!hideOff || r.On);
+            }
             void Changed()
             {
                 if (bulk) return;
                 Recount();
+                if (hideOff) CollectionViewSource.GetDefaultView(rows).Refresh();
                 changed?.Invoke();
             }
             foreach (var r in rows) r.PropertyChanged += (s, e) => Changed();
@@ -74,14 +91,36 @@ namespace CamelRoots.UI
             var none = Ui.Button("None", () => SetAll(false), Weight.Quiet, tip: "Untick every row shown");
             var header = ToolWindow.ListHeader(title, count, all, none);
 
-            var search = Ui.Search(q => Lists.Filter(rows, q), Tr.F("Search {0}", Tr.T(title).ToLower(System.Globalization.CultureInfo.CurrentCulture)));
+            var search = Ui.Search(q => { query = q; Refilter(); }, Tr.F("Search {0}", Tr.T(title).ToLower(System.Globalization.CultureInfo.CurrentCulture)));
             search.Margin = new Thickness(0, 0, 0, 6);
 
             var dock = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(header, Dock.Top);
-            DockPanel.SetDock(search, Dock.Top);
             dock.Children.Add(header);
+            if (discipline != null)
+            {
+                // The discipline filter sits over the search, as in Revit's own category lists.
+                var pick = Ui.Combo(Core.Frame.Disciplines.Choices.Select(Tr.T), Tr.T(Core.Frame.Disciplines.All), null);
+                pick.SelectionChanged += (s, e) =>
+                {
+                    int i = pick.SelectedIndex;
+                    disc = i >= 0 && i < Core.Frame.Disciplines.Choices.Length ? Core.Frame.Disciplines.Choices[i] : Core.Frame.Disciplines.All;
+                    Refilter();
+                };
+                System.Windows.Automation.AutomationProperties.SetName(pick, "Discipline");
+                pick.Margin = new Thickness(0, 0, 0, 6);
+                DockPanel.SetDock(pick, Dock.Top);
+                dock.Children.Add(pick);
+            }
+            DockPanel.SetDock(search, Dock.Top);
             dock.Children.Add(search);
+            if (hideUnchecked)
+            {
+                var hide = Ui.Check(Tr.F("Hide un-checked {0}", Tr.T(title).ToLower(System.Globalization.CultureInfo.CurrentCulture)), false, v => { hideOff = v; Refilter(); });
+                hide.Margin = new Thickness(0, 6, 0, 0);
+                DockPanel.SetDock(hide, Dock.Bottom);
+                dock.Children.Add(hide);
+            }
             dock.Children.Add(g);
             grid = g;
             return dock;
@@ -212,6 +251,126 @@ namespace CamelRoots.UI
             }
             d.Children.Add(fill);
             return d;
+        }
+
+        /// <summary>
+        /// Whole Model, Active View, Current Selection: the scope choice at the top left of every
+        /// tool that reads elements, worded and placed the same everywhere.
+        /// </summary>
+        public static FrameworkElement ScopeRow(Model.Scope scope, Action<Model.Scope> changed)
+        {
+            var row = Ui.Segments(new[] { "Whole Model", "Active View", "Current Selection" }, (int)scope, i => changed((Model.Scope)i));
+            System.Windows.Automation.AutomationProperties.SetName(row, "Scope");
+            if (row is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 0, 10);
+            return row;
+        }
+
+        /// <summary>
+        /// Top, up, down and bottom, under a list whose order matters (the columns of an export):
+        /// they move the selected rows, keeping them selected.
+        /// </summary>
+        public static FrameworkElement OrderButtons<T>(DataGrid grid, System.Collections.ObjectModel.ObservableCollection<T> rows, Action? moved = null)
+        {
+            void Move(int how)
+            {
+                var picked = grid.SelectedItems.OfType<T>().ToList();
+                if (picked.Count == 0) return;
+                var order = picked.Select(r => rows.IndexOf(r)).Where(i => i >= 0).OrderBy(i => i).ToList();
+                var plan = Core.Frame.Ordering.Move(rows.Count, order, how);
+                var copy = rows.ToList();
+                for (int to = 0; to < plan.Count; to++)
+                {
+                    var item = copy[plan[to]];
+                    int from = rows.IndexOf(item);
+                    if (from != to) rows.Move(from, to);
+                }
+                grid.SelectedItems.Clear();
+                foreach (var r in picked) grid.SelectedItems.Add(r);
+                if (picked.Count > 0) grid.ScrollIntoView(picked[0]);
+                moved?.Invoke();
+            }
+            Button B(string glyph, string tip, int how)
+            {
+                var b = Ui.Button("", () => Move(how), Weight.Secondary, glyph, tip);
+                b.Margin = new Thickness(0, 0, 4, 0);
+                b.Padding = new Thickness(8, 4, 8, 4);
+                return b;
+            }
+            var row = Row(B(Glyphs.ToTop, "Move to the top", Core.Frame.Ordering.Top), B(Glyphs.Up, "Move up", Core.Frame.Ordering.Up),
+                B(Glyphs.Down, "Move down", Core.Frame.Ordering.Down), B(Glyphs.ToBottom, "Move to the bottom", Core.Frame.Ordering.Bottom));
+            row.HorizontalAlignment = HorizontalAlignment.Center;
+            row.Margin = new Thickness(0, 6, 0, 0);
+            return row;
+        }
+
+        /// <summary>
+        /// The state column of a staging grid: a tick for rows as they are in the model, a plus for
+        /// rows Apply will create, a pencil for edited rows, a bin for rows Apply will delete.
+        /// The rows carry a <c>State</c> property of <see cref="Core.Frame.StageState"/>.
+        /// </summary>
+        public static DataGridTemplateColumn StateColumn()
+        {
+            var col = new DataGridTemplateColumn { Header = "", Width = new DataGridLength(30), CanUserResize = false, IsReadOnly = true, SortMemberPath = "State" };
+            var f = new FrameworkElementFactory(typeof(ContentControl));
+            f.SetBinding(ContentControl.ContentProperty, new Binding("State") { Converter = StateGlyph.Instance });
+            f.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            col.CellTemplate = new DataTemplate { VisualTree = f };
+            return col;
+        }
+
+        private sealed class StateGlyph : IValueConverter
+        {
+            public static readonly StateGlyph Instance = new StateGlyph();
+            public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            {
+                var (glyph, brush, tip) = value switch
+                {
+                    Core.Frame.StageState.Modified => (Glyphs.Pencil, "AmberTx", "Edited: Apply writes it"),
+                    Core.Frame.StageState.ToCreate => (Glyphs.Add, "Accent", "New: Apply creates it"),
+                    Core.Frame.StageState.ToDelete => (Glyphs.Bin, "RedTx", "Apply deletes it"),
+                    _ => (Glyphs.Tick, "Ok", "As in the model"),
+                };
+                var g = Ui.Glyph(glyph, 13, brush);
+                g.ToolTip = Tr.T(tip);
+                return g;
+            }
+            public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
+        }
+
+        /// <summary>The row of buttons above a grid: tools on the left, the search at the right.</summary>
+        public static DockPanel Toolbar(FrameworkElement? search, params UIElement[] buttons)
+        {
+            var dp = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8) };
+            if (search != null)
+            {
+                if (double.IsNaN(search.Width)) search.Width = 240;
+                DockPanel.SetDock(search, Dock.Right);
+                dp.Children.Add(search);
+            }
+            foreach (var b in buttons)
+            {
+                if (b is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 6, 0);
+                DockPanel.SetDock(b, Dock.Left);
+                dp.Children.Add(b);
+            }
+            return dp;
+        }
+
+        /// <summary>A button with a menu under it, such as Batch Actions or Import/Export.</summary>
+        public static Button MenuButton(string caption, string? glyph, params (string Caption, Action Run)[] items)
+        {
+            var b = Ui.Button(caption, null, Weight.Secondary, glyph);
+            if (b.Content is StackPanel sp) sp.Children.Add(Chevron());
+            else b.Content = Row(new TextBlock { Text = Tr.T(caption), VerticalAlignment = VerticalAlignment.Center }, Chevron());
+            b.Click += (s, e) => ToolWindow.Menu(b, items.Select(i => (i.Caption, i.Run, true)).ToArray());
+            return b;
+        }
+
+        private static FrameworkElement Chevron()
+        {
+            var c = Ui.Glyph(Glyphs.Menu, 11, "Muted");
+            c.Margin = new Thickness(6, 0, 0, 0);
+            return c;
         }
 
         public static IList AsList(IEnumerable items)

@@ -129,7 +129,7 @@ namespace CamelRoots.Tools
             o.Children.Add(open);
 
             o.Children.Add(Ui.Eyebrow("Check elements in"));
-            o.Children.Add(Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => _scope = (Scope)i));
+            o.Children.Add(Widgets.ScopeRow(_scope, s => _scope = s));
 
             o.Children.Add(Ui.Eyebrow("Result"));
             o.Children.Add(_summary);

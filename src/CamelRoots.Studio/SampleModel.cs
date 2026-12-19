@@ -153,12 +153,24 @@ namespace CamelRoots.Studio
             SelectionIds.AddRange(_elements.Values.Where(e => e.Category.Name == "Doors" && e.Level == "Level 1").Select(e => e.Id).Take(14).Reverse());
         }
 
+        private static string SampleDiscipline(string name)
+        {
+            var key = "OST_" + name.Replace(" ", "");
+            var d = CamelRoots.Core.Frame.Disciplines.Of(key);
+            if (d != CamelRoots.Core.Frame.Disciplines.General) return d;
+            if (name.StartsWith("Duct", StringComparison.Ordinal) || name.StartsWith("Air", StringComparison.Ordinal) || name == "Mechanical Equipment") return CamelRoots.Core.Frame.Disciplines.Mechanical;
+            if (name.StartsWith("Pipe", StringComparison.Ordinal) || name == "Plumbing Fixtures" || name == "Sprinklers") return CamelRoots.Core.Frame.Disciplines.Piping;
+            if (name.StartsWith("Electrical", StringComparison.Ordinal) || name.StartsWith("Lighting", StringComparison.Ordinal) || name.StartsWith("Cable", StringComparison.Ordinal)) return CamelRoots.Core.Frame.Disciplines.Electrical;
+            if (name.StartsWith("Structural", StringComparison.Ordinal)) return CamelRoots.Core.Frame.Disciplines.Structure;
+            return d;
+        }
+
         private static Spec S(string key, string name, ColumnKind kind, ValueKind vk, string group, Func<Elem, int, string?> value) =>
             new Spec(key, name, kind, vk, group, value);
 
         private void Add(string name, int count, bool annotation, (string Family, string Type)[] types, List<Spec> common, Spec[] own)
         {
-            var c = new CategoryInfo(-2000000 - _categories.Count, name, annotation);
+            var c = new CategoryInfo(-2000000 - _categories.Count, name, annotation) { Discipline = SampleDiscipline(name) };
             _categories.Add(c);
             var specs = new List<Spec>();
             foreach (var s in own.Concat(common))

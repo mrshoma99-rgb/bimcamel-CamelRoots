@@ -19,7 +19,7 @@ namespace CamelRoots.UI
     /// Windows are modal over Revit. A tool reads and writes the model from its own handlers
     /// while it is open, which keeps every call on Revit's API thread with no external events.
     /// </summary>
-    internal class ToolWindow : Window
+    internal partial class ToolWindow : Window
     {
         private readonly StackPanel _tabs = new StackPanel { Orientation = Orientation.Horizontal };
         private readonly ContentControl _body = new ContentControl();
@@ -34,6 +34,7 @@ namespace CamelRoots.UI
         public ToolWindow(string title, string purpose, string family, string glyph, IntPtr owner, double width = 1120, double height = 720)
         {
             _family = family;
+            ToolKey = title;
             var settings = Core.Text.UserSettings.Load();
             if (LanguageOverride != null) settings.Language = LanguageOverride;
             Tr.UseSettings(settings);
@@ -87,9 +88,19 @@ namespace CamelRoots.UI
             DockPanel.SetDock(theme, Dock.Right);
             strip.Children.Add(theme);
 
+            var help = StripButton("", "Help for this tool", OpenHelp, "?");
+            DockPanel.SetDock(help, Dock.Right);
+            strip.Children.Add(help);
+
             var brand = Ui.Text("BIMCamel · CamelRoots " + Brand.Version, Ui.Caption, "OnFamFaint");
+            brand.VerticalAlignment = VerticalAlignment.Center;
+            brand.Margin = new Thickness(12, 0, 4, 0);
             DockPanel.SetDock(brand, Dock.Right);
             strip.Children.Add(brand);
+
+            var profiles = ProfileBar();
+            DockPanel.SetDock(profiles, Dock.Right);
+            strip.Children.Add(profiles);
 
             var titles = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             titles.Children.Add(Ui.Text(title, 16, "OnFam", FontWeights.SemiBold));
@@ -104,7 +115,14 @@ namespace CamelRoots.UI
             var head = new StackPanel();
             head.Children.Add(stripBg);
 
-            var tabRow = new Border { Padding = new Thickness(12, 0, 12, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = _tabs };
+            // The tab row also carries the progress box at its right, as in every tool of the suite.
+            var tabBar = new DockPanel { LastChildFill = true };
+            var progressBox = ProgressBox();
+            DockPanel.SetDock(progressBox, Dock.Right);
+            tabBar.Children.Add(progressBox);
+            tabBar.Children.Add(_tabs);
+            _tabs.VerticalAlignment = VerticalAlignment.Bottom;
+            var tabRow = new Border { Padding = new Thickness(12, 0, 12, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = tabBar };
             tabRow.SetResourceReference(Border.BackgroundProperty, "Pane");
             tabRow.SetResourceReference(Border.BorderBrushProperty, "Bd");
             head.Children.Add(tabRow);
@@ -132,6 +150,17 @@ namespace CamelRoots.UI
             _body.Margin = new Thickness(16, 12, 16, 12);
             root.Children.Add(_body);
             Content = root;
+
+            RestorePlace();
+            Loaded += (s, e) => OpenLastProfile();
+            Closing += (s, e) => SavePlace();
+        }
+
+        /// <summary>The help page: the tool's section of the project's guide.</summary>
+        private void OpenHelp()
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Brand.HelpUrl) { UseShellExecute = true }); }
+            catch (Exception) { Status(Tr.F("Open {0} for help.", Brand.HelpUrl)); }
         }
 
         /// <summary>
@@ -227,10 +256,12 @@ namespace CamelRoots.UI
             {
                 content = _tabList[index].Build();
                 _built[index] = content;
+                TabBuilt(index, content);
             }
             _body.Content = content;
             _shown = index;
             foreach (var (b, tabs) in _tabActions) b.Visibility = Array.IndexOf(tabs, index) >= 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            UpdateSteps();
             OnTabShown(index);
         }
 
@@ -240,8 +271,9 @@ namespace CamelRoots.UI
         protected void SetBody(UIElement content)
         {
             _tabs.Visibility = _tabList.Count == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
-            ((Border)_tabs.Parent).Visibility = _tabList.Count == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
             _body.Content = content;
+            // A single-mode tool: its body is "tab 0" for profiles.
+            if (_tabList.Count == 0 && !_defaults.ContainsKey(0)) TabBuilt(0, content);
         }
 
         private readonly List<(Button Button, int[] Tabs)> _tabActions = new List<(Button, int[])>();
@@ -276,8 +308,10 @@ namespace CamelRoots.UI
             if (fraction < 0)
             {
                 _progress.Visibility = System.Windows.Visibility.Collapsed;
+                if (_completedBar.Value > 0) ShowCompleted(1);
                 return;
             }
+            ShowCompleted(fraction);
             _progress.Visibility = System.Windows.Visibility.Visible;
             _progress.Value = Math.Max(0, Math.Min(1, fraction)) * 100;
             DoEvents();

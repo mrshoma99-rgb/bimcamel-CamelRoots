@@ -67,11 +67,11 @@ namespace CamelRoots.Tools
 
         private UIElement Build()
         {
-            var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
+            var scope = Widgets.ScopeRow(_scope, s => { _scope = s; LoadCategories(); });
             var scopeRow = Widgets.Row(Ui.Label("Search in"), scope);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
-            var cats = Widgets.TickList("Categories", _categories, () => { RefreshParamNames(); Find(); }, out _, "Elements");
+            var cats = Widgets.TickList("Categories", _categories, () => { RefreshParamNames(); Find(); }, out _, "Elements", discipline: c => c.Discipline, hideUnchecked: true);
 
             // Rules card.
             _editor.Submitted += Find;

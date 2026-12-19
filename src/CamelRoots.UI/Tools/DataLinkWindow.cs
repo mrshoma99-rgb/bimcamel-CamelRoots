@@ -86,7 +86,7 @@ namespace CamelRoots.Tools
         {
             if (_main != null) return _main;
 
-            var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
+            var scope = Widgets.ScopeRow(_scope, s => { _scope = s; LoadCategories(); });
             _scopeSegments = scope;
             var perLabel = Ui.Label("One row per");
             perLabel.Margin = new Thickness(24, 0, 8, 0);
@@ -108,7 +108,7 @@ namespace CamelRoots.Tools
             else scopeRow = Widgets.Row(Ui.Label("Elements in"), scope, perLabel, per);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
-            var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements");
+            var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements", discipline: c => c.Discipline, hideUnchecked: true);
 
             var avail = Widgets.TickList("Available parameters", _available, null, out _availableGrid, "", showDetail: true, detailHeader: "Kind");
             _availableGrid.MouseDoubleClick += (s, e) => AddPicked();

@@ -36,6 +36,8 @@ namespace CamelRoots.Model
         public long Id { get; }
         public string Name { get; }
         public bool IsAnnotation { get; }
+        /// <summary>Architecture, Structure, Mechanical… as Revit's Filters dialog groups categories.</summary>
+        public string Discipline { get; set; } = Core.Frame.Disciplines.General;
         public List<long> Elements { get; } = new List<long>();
         public int Count => Elements.Count;
     }

@@ -278,6 +278,7 @@ namespace CamelRoots.UI
         {
             placeholder = Tr.T(placeholder);
             var tb = Field(string.Empty, placeholder);
+            tb.Tag = "search";
             tb.Padding = new Thickness(28, 4, 6, 4);
             tb.TextChanged += (s, e) => changed(tb.Text);
             var g = Glyph(Glyphs.Find, 13, "Faint");

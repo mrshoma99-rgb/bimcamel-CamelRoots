@@ -71,7 +71,13 @@ namespace CamelRoots.Host
                 long id = c.Id.Value();
                 if (!map.TryGetValue(id, out var info))
                 {
-                    info = new CategoryInfo(id, c.Name, c.CategoryType == CategoryType.Annotation);
+                    info = new CategoryInfo(id, c.Name, c.CategoryType == CategoryType.Annotation)
+                    {
+                        // Built-in names (OST_Walls) are the same in every language; user categories have none.
+                        Discipline = id < 0 && Enum.IsDefined(typeof(BuiltInCategory), (int)id)
+                            ? Core.Frame.Disciplines.Of(((BuiltInCategory)(int)id).ToString())
+                            : Core.Frame.Disciplines.General,
+                    };
                     map[id] = info;
                 }
                 info.Elements.Add(e.Id.Value());

@@ -87,6 +87,9 @@ namespace CamelRoots.Studio
         public static int Main(string[] args)
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            // The Studio never touches the user's own profiles or window places.
+            CamelRoots.UI.ToolWindow.ProfileFolder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CamelRoots-Studio-profiles");
+            CamelRoots.UI.ToolWindow.RememberPlace = false;
             if (args.Length >= 2 && args[0] == "shoot")
             {
                 var only = args.Length >= 3 && args[2] != "all" ? new HashSet<string>(args[2].Split(',').Select(s => s.Trim())) : null;

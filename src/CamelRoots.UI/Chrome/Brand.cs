@@ -16,6 +16,9 @@ namespace CamelRoots.UI
             }
         }
 
+        /// <summary>The project's home page, with the guide to every tool.</summary>
+        public const string HelpUrl = "https://github.com/mrshoma99-rgb/bimcamel-CamelRoots#readme";
+
         /// <summary>A pack URI for a file under Resources/, in this assembly.</summary>
         public static string Resource(string file) =>
             "pack://application:,,,/" + Self.GetName().Name + ";component/Resources/" + file;
