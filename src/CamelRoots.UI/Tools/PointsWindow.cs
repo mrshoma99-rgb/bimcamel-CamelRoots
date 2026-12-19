@@ -100,7 +100,7 @@ namespace CamelRoots.Tools
             if (category) g.Columns.Add(Ui.Column("Category", "Category", 100));
             g.Columns.Add(Ui.Column("East (X)", "X", 96));
             g.Columns.Add(Ui.Column("North (Y)", "Y", 96));
-            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 84));
+            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 110));
             if (!category) g.Columns.Add(Ui.Column("", "Problem", 1, star: true));
             g.ItemsSource = rows;
             return g;

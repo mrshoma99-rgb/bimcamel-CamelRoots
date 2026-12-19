@@ -57,12 +57,12 @@ namespace CamelRoots.Tools
             void Col(string h, string b, double w)
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
-                if (w == 0) c.MinWidth = 150;
+                if (w == 0) c.MinWidth = 150; else c.MinWidth = Math.Min(w, 80);
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
             Col("Name", "Name", 0);
-            Col("Kind", "Kind", 150);
+            Col("Kind", "Kind", 120);
             Col("Level", "Level", 90);
             if (showTemplate) Col("Template", "Template", 150);
             if (showSheet) Col("On sheet", "Sheet", 80);
