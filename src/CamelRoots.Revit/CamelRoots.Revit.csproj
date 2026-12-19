@@ -82,6 +82,7 @@
   <ItemGroup>
     <Compile Include="..\CamelRoots.UI\**\*.cs" Exclude="..\CamelRoots.UI\obj\**;..\CamelRoots.UI\bin\**" LinkBase="UI" />
     <Resource Include="..\CamelRoots.UI\Resources\camel_32.png" Link="Resources\camel_32.png" />
+    <Resource Include="..\CamelRoots.UI\Resources\camel_white_32.png" Link="Resources\camel_white_32.png" />
   </ItemGroup>
 
   <ItemGroup>

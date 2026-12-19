@@ -218,23 +218,33 @@ namespace CamelRoots.UI
                     var box = new TextBox
                     {
                         Text = p.Text,
-                        MinWidth = 14,
-                        BorderThickness = new Thickness(0, 0, 0, 1),
+                        MinWidth = 12,
+                        BorderThickness = new Thickness(0),
                         Background = Brushes.Transparent,
-                        Padding = new Thickness(1, 0, 1, 0),
+                        Padding = new Thickness(0),
                         VerticalAlignment = VerticalAlignment.Center,
-                        FontSize = Ui.Body,
+                        FontSize = Ui.Small,
                         ToolTip = "Text between tokens. Drag the grip to move it.",
                     };
                     box.SetResourceReference(Control.ForegroundProperty, "Text");
-                    box.SetResourceReference(Control.BorderBrushProperty, "BdStrong");
                     box.TextChanged += (s, e) => { _parts[index] = PatternPart.Literal(box.Text); Raise(); };
                     box.LostFocus += (s, e) => { if (box.Text.Length == 0) { _parts.RemoveAt(index); Commit(); } };
                     var grip = Ui.Text("⋮", Ui.Small, "Faint");
                     grip.Cursor = Cursors.SizeAll;
-                    grip.Margin = new Thickness(1, 0, 1, 0);
+                    grip.Margin = new Thickness(0, 0, 3, 0);
                     var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { grip, box } };
-                    var wrap = new Border { Child = row, Margin = new Thickness(0, 2, 3, 2), Background = Brushes.Transparent };
+                    // Spaces matter in a name, so show them: a soft chip sized to the text.
+                    var wrap = new Border
+                    {
+                        Child = row,
+                        Margin = new Thickness(0, 2, 3, 2),
+                        Padding = new Thickness(4, 2, 6, 2),
+                        CornerRadius = new CornerRadius(4),
+                        BorderThickness = new Thickness(1),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    };
+                    wrap.SetResourceReference(Border.BackgroundProperty, "Nav");
+                    wrap.SetResourceReference(Border.BorderBrushProperty, "Bd");
                     StartDragOn(grip, () => new DragItem(p, index), wrap);
                     el = wrap;
                 }

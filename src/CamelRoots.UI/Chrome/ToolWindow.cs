@@ -56,15 +56,11 @@ namespace CamelRoots.UI
 
             // ── Title strip: filled with the tool's family colour, marks and text in white ──
             var strip = new DockPanel { Margin = new Thickness(16, 11, 16, 11), LastChildFill = true };
-            var logo = new System.Windows.Shapes.Rectangle { Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-            logo.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "OnFam");
-            try
-            {
-                // The camel mark tinted white: its own alpha becomes the mask over a white fill.
-                var src = new BitmapImage(new Uri(Brand.Resource("camel_32.png")));
-                logo.OpacityMask = new ImageBrush(src) { Stretch = Stretch.Uniform };
-            }
+            // The camel mark in white: a white-on-clear copy of the badge, made from its luminance.
+            var logo = new Image { Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            try { logo.Source = new BitmapImage(new Uri(Brand.Resource("camel_white_32.png"))); }
             catch (Exception) { logo.Visibility = System.Windows.Visibility.Collapsed; }
+            RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
             DockPanel.SetDock(logo, Dock.Left);
             strip.Children.Add(logo);
 

@@ -41,7 +41,7 @@ namespace CamelRoots.Tools
         private TextBox? _folderField;
 
         public BatchExportWindow(IModel model, IntPtr owner)
-            : base("Batch Export", "Sheets and views to PDF, DWG, IFC, images and NWC", "Fam.Views", Glyphs.BatchExport, owner, 1160, 720)
+            : base("Batch Export", "Sheets and views to PDF, DWG, DWF, DGN, IFC, images and NWC", "Fam.Views", Glyphs.BatchExport, owner, 1160, 720)
         {
             _model = model;
             _job.Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CamelRoots Export");
