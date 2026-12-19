@@ -160,7 +160,8 @@ namespace CamelRoots.Tools
             var modes = new[] { "Duplicate", "With detailing", "As dependent" };
             foreach (var (m, i) in modes.Select((m, i) => (m, i)))
             {
-                var rb = new RadioButton { Content = m, IsChecked = i == 0, Margin = new Thickness(0, 0, 0, 6), GroupName = "dup" };
+                var rb = new RadioButton { Content = m, IsChecked = i == 0, Margin = new Thickness(0, 0, 0, 6), GroupName = "dup", FontSize = Ui.Small };
+                rb.SetResourceReference(ForegroundProperty, "Text");
                 rb.Checked += (s, e) => { _mode = (DuplicateMode)i; Status(DupStatus()); };
                 o.Children.Add(rb);
             }
@@ -258,7 +259,7 @@ namespace CamelRoots.Tools
             o.Children.Add(pattern);
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Muted("Each ticked view gets one dependent per ticked scope box, cropped to the box. Annotation stays with the parent."));
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(2, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, _scopeList.Build("Parent views", showUnplaced: true, showSheet: false), boxes);
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(230) }, _scopeList.Build("Parent views", showUnplaced: true, showSheet: false), boxes);
             return ToolWindow.DataWithOptions(lists, o);
         }
 

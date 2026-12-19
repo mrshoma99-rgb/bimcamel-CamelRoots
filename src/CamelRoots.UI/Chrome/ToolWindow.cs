@@ -347,16 +347,22 @@ namespace CamelRoots.UI
         public static DockPanel ListHeader(string title, TextBlock count, params UIElement[] verbs)
         {
             title = Tr.T(title);
-            var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 6), LastChildFill = false };
-            var t = Ui.Text(title.ToUpperInvariant(), Ui.Caption, "Muted", FontWeights.SemiBold);
-            dp.Children.Add(t);
-            count.Margin = new Thickness(8, 0, 0, 0);
-            dp.Children.Add(count);
+            // Verbs first and docked right, so in a narrow list they keep their room and the
+            // title and count give way (trimmed) instead of the verbs being clipped.
+            var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 6), LastChildFill = true };
             for (int i = verbs.Length - 1; i >= 0; i--)
             {
                 DockPanel.SetDock(verbs[i], Dock.Right);
                 dp.Children.Add(verbs[i]);
             }
+            var t = Ui.Text(title.ToUpperInvariant(), Ui.Caption, "Muted", FontWeights.SemiBold);
+            count.Margin = new Thickness(8, 0, 0, 0);
+            count.TextTrimming = TextTrimming.CharacterEllipsis;
+            var titles = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center, ClipToBounds = true };
+            DockPanel.SetDock(t, Dock.Left);
+            titles.Children.Add(t);
+            titles.Children.Add(count);
+            dp.Children.Add(titles);
             return dp;
         }
     }

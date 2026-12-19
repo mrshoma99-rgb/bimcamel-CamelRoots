@@ -57,6 +57,7 @@ namespace CamelRoots.Tools
             void Col(string h, string b, double w)
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
+                if (w == 0) c.MinWidth = 150;
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
@@ -75,7 +76,7 @@ namespace CamelRoots.Tools
 
             // One filter row under the title, like every other list: what to show on the
             // left, the search filling the rest up to the list's right edge.
-            var kind = Ui.Combo(Kinds, Kinds[0], v => { _kind = Array.IndexOf(Kinds, v); Refilter(); }, 200);
+            var kind = Ui.Combo(Kinds, Kinds[0], v => { _kind = Array.IndexOf(Kinds, v); Refilter(); }, 170);
             System.Windows.Automation.AutomationProperties.SetName(kind, "Show");
             var left = Widgets.Row(Ui.Text("Show", Ui.Small, "Muted"), kind);
             if (showUnplaced)
