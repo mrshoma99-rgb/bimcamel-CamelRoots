@@ -79,12 +79,12 @@ namespace CamelRoots.Tools
             var kind = Ui.Combo(Kinds, Kinds[0], v => { _kind = Array.IndexOf(Kinds, v); Refilter(); }, 170);
             System.Windows.Automation.AutomationProperties.SetName(kind, "Show");
             var left = Widgets.Row(Ui.Text("Show", Ui.Small, "Muted"), kind);
+            CheckBox? unplaced = null;
             if (showUnplaced)
             {
-                var c = Ui.Check("Not on a sheet only", false, v => { _unplaced = v; Refilter(); });
-                c.Margin = new Thickness(8, 0, 12, 0);
-                c.VerticalAlignment = VerticalAlignment.Center;
-                left.Children.Add(c);
+                // Under the filter row, so the search keeps its width in narrow lists.
+                unplaced = Ui.Check("Not on a sheet only", false, v => { _unplaced = v; Refilter(); });
+                unplaced.Margin = new Thickness(0, 0, 0, 8);
             }
             left.VerticalAlignment = VerticalAlignment.Center;
             var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search views");
@@ -93,6 +93,11 @@ namespace CamelRoots.Tools
             DockPanel.SetDock(left, Dock.Left);
             filters.Children.Add(left);
             filters.Children.Add(search);
+            if (unplaced != null)
+            {
+                filters.Margin = new Thickness(0, 0, 0, 6);
+                return Widgets.Fill(g, head, filters, unplaced);
+            }
             return Widgets.Fill(g, head, filters);
         }
 
