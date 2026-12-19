@@ -553,6 +553,7 @@ namespace CamelRoots.UI
             var tb = new Style(typeof(TextBlock));
             tb.Setters.Add(new Setter(TextBlock.VerticalAlignmentProperty, VerticalAlignment.Center));
             tb.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
+            tb.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(6, 0, 8, 0)));
             c.ElementStyle = tb;
             return c;
         }

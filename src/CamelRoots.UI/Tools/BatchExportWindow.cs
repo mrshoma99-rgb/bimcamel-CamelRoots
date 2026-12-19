@@ -28,7 +28,7 @@ namespace CamelRoots.Tools
             (ExportFormat.Dwg, "DWG", "with an export setup"),
             (ExportFormat.Image, "Images (PNG)", ""),
             (ExportFormat.Ifc, "IFC", "3D views only"),
-            (ExportFormat.Nwc, "Navisworks (NWC)", "3D views, needs the Navisworks exporter"),
+            (ExportFormat.Nwc, "Navisworks (NWC)", "3D views"),
         };
 
         private readonly IModel _model;
@@ -44,7 +44,7 @@ namespace CamelRoots.Tools
             _model = model;
             _job.Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CamelRoots Export");
             if ((model.Available & ExportFormat.Pdf) == 0) _job.Formats = ExportFormat.Dwg;
-            _list = new ViewList(v => v.CanPrint && !v.IsTemplate, Changed);
+            _list = new ViewList(v => v.CanPrint && !v.IsTemplate, Changed, sheetsFirst: true);
             _list.Load(model.Views());
             SetBody(Build());
             _list.Tick(v => v.IsSheet);
@@ -149,7 +149,7 @@ namespace CamelRoots.Tools
             var browse = Ui.Button("", Browse, glyph: Glyphs.Folder, tip: "Choose the folder");
             browse.Margin = new Thickness(6, 0, 0, 0);
             DockPanel.SetDock(browse, Dock.Right);
-            var row = new DockPanel();
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
             row.Children.Add(browse);
             row.Children.Add(_folderField);
             o.Children.Add(row);

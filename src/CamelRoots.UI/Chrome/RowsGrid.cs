@@ -27,14 +27,10 @@ namespace CamelRoots.UI
             {
                 data.Columns.Add("c" + c.ToString(CultureInfo.InvariantCulture), typeof(string));
                 var header = firstRowIsHeader && rows.Count > 0 && c < rows[0].Length && !string.IsNullOrEmpty(rows[0][c]) ? rows[0][c]! : Letter(c);
-                g.Columns.Add(new DataGridTextColumn
-                {
-                    Header = header,
-                    Binding = new System.Windows.Data.Binding("[c" + c.ToString(CultureInfo.InvariantCulture) + "]"),
-                    Width = DataGridLength.Auto,
-                    MinWidth = 50,
-                    MaxWidth = 320,
-                });
+                var col = Ui.Column(header, "[c" + c.ToString(CultureInfo.InvariantCulture) + "]");
+                col.MinWidth = 50;
+                col.MaxWidth = 320;
+                g.Columns.Add(col);
             }
             for (int r = firstRowIsHeader ? 1 : 0; r < rows.Count && data.Rows.Count < maxRows; r++)
             {

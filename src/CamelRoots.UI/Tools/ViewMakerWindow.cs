@@ -92,7 +92,7 @@ namespace CamelRoots.Tools
 
             var grid = Ui.Grid();
             grid.Columns.Add(Ui.Column("New view", "Name", 1, star: true));
-            grid.Columns.Add(Ui.Column("", "Problem", 1, star: true));
+            grid.Columns.Add(Ui.Column("", "Problem", 200));
             grid.ItemsSource = _planLines;
             var preview = Widgets.Fill(grid, ToolWindow.ListHeader("Views to create", _planCount));
 
@@ -107,7 +107,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Eyebrow("View template"));
             o.Children.Add(Ui.Combo(TemplateNames(true), "None", v => _planTemplate = TemplateId(v)));
 
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star), new GridLength(1.4, GridUnitType.Star) }, levels, types, preview);
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(0.8, GridUnitType.Star), new GridLength(0.9, GridUnitType.Star), new GridLength(1.8, GridUnitType.Star) }, levels, types, preview);
             return ToolWindow.DataWithOptions(lists, o, 280);
         }
 

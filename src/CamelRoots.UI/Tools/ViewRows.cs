@@ -41,7 +41,9 @@ namespace CamelRoots.Tools
         private readonly Func<ViewItem, bool> _include;
         private readonly Action? _changed;
 
-        public ViewList(Func<ViewItem, bool> include, Action? changed = null) { _include = include; _changed = changed; }
+        private readonly bool _sheetsFirst;
+
+        public ViewList(Func<ViewItem, bool> include, Action? changed = null, bool sheetsFirst = false) { _include = include; _changed = changed; _sheetsFirst = sheetsFirst; }
 
         public DataGrid Grid { get; private set; } = null!;
         public IEnumerable<ViewRow> All => _all;
@@ -87,7 +89,7 @@ namespace CamelRoots.Tools
         public void Load(IEnumerable<ViewItem> views)
         {
             var on = new HashSet<long>(_all.Where(r => r.On).Select(r => r.View.Id));
-            _all = views.Where(_include).OrderBy(v => Order(v)).ThenBy(v => v.IsSheet ? v.Sheet : v.Name, NaturalComparer.Instance)
+            _all = views.Where(_include).OrderBy(v => _sheetsFirst && v.IsSheet ? -1 : Order(v)).ThenBy(v => v.IsSheet ? v.Sheet : v.Name, NaturalComparer.Instance)
                 .Select(v => new ViewRow(v) { On = on.Contains(v.Id) }).ToList();
             foreach (var r in _all) r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(ViewRow.On)) Recount(); };
             Refilter();

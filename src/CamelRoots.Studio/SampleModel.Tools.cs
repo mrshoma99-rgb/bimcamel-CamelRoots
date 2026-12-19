@@ -193,9 +193,9 @@ namespace CamelRoots.Studio
             {
                 var item = new SheetItem { Id = s.Id, Number = s.Category, Name = s.Name };
                 // Plans sit at slightly different places on each sheet, as they do on a real project.
-                double dx = (i * 37 % 11) - 5, dy = (i * 23 % 9) - 4;
+                double dx = ((i * 37) % 11 - 5) * 6, dy = ((i * 23) % 9 - 4) * 7;
                 if (s.Name.Contains("Plan"))
-                    item.Viewports.Add(new ViewportItem { Id = vp++, View = s.Name.Replace(" Plan", "").Replace("Ground", "Level 0").Replace("First", "Level 1").Replace("Second", "Level 2") + " - Floor Plan", Kind = "Floor Plan", Box = new Box2(60 + dx, 80 + dy, 560 + dx, 520 + dy) });
+                    item.Viewports.Add(new ViewportItem { Id = vp++, View = (s.Name.StartsWith("Ground") ? "Level 0" : s.Name.StartsWith("First") ? "Level 1" : s.Name.StartsWith("Second") ? "Level 2" : "Level 3"), Kind = "Floor Plan", Box = new Box2(60 + dx, 80 + dy, 560 + dx, 520 + dy) });
                 else if (s.Name.Contains("Elevations"))
                 {
                     item.Viewports.Add(new ViewportItem { Id = vp++, View = "North Elevation", Kind = "Elevation", Box = new Box2(40, 320, 400, 520) });
