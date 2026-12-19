@@ -53,7 +53,7 @@ namespace CamelRoots.Tools
 
         private UIElement SettingsTab()
         {
-            var o = new StackPanel { MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Left };
+            var o = new StackPanel { MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left };
             o.Children.Add(Ui.Eyebrow("Theme"));
             var theme = Ui.Segments(Themes, (int)_settings.Theme, i => _settings.Theme = (ThemeChoice)i);
             System.Windows.Automation.AutomationProperties.SetName(theme, "Theme");
@@ -72,7 +72,7 @@ namespace CamelRoots.Tools
             }, 260);
             System.Windows.Automation.AutomationProperties.SetName(lang, "Language");
             o.Children.Add(lang);
-            o.Children.Add(Ui.Muted("Text with no translation yet shows in English. Add or improve a language by putting a file in %AppData%\\BIMCamel\\CamelRoots\\lang; the template is in the source code."));
+            o.Children.Add(Ui.Muted("Text with no translation yet shows in English. To add or improve a language, see Languages in the project's read-me."));
             Status("Changes apply to tools opened after saving.");
             return o;
         }

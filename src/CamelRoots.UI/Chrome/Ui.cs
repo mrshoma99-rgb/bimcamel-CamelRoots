@@ -106,7 +106,7 @@ namespace CamelRoots.UI
             else
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
-                var g = Glyph(glyph, 14, weight == Weight.Primary ? "Card" : ink);
+                var g = Glyph(glyph, 14, weight == Weight.Primary ? "OnFam" : ink);
                 g.Margin = new Thickness(0, 0, caption.Length > 0 ? 6 : 0, 0);
                 row.Children.Add(g);
                 if (caption.Length > 0) row.Children.Add(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center });
@@ -355,6 +355,8 @@ namespace CamelRoots.UI
         public static ComboBox Combo(IEnumerable<string> items, string? selected = null, Action<string>? changed = null, double width = double.NaN)
         {
             var c = new ComboBox { Width = width, IsEditable = false };
+            // A combo with its own width sits at the left of its column, like a field label would.
+            if (!double.IsNaN(width)) c.HorizontalAlignment = HorizontalAlignment.Left;
             Dress(c);
             // ItemsSource, not Items.Add: a tool that later swaps the list (Rename's category
             // filter, Renumber's parameters) sets ItemsSource, which WPF refuses over filled Items.

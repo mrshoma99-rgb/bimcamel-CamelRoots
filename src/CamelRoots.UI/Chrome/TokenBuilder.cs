@@ -251,8 +251,9 @@ namespace CamelRoots.UI
                         BorderThickness = new Thickness(1),
                         VerticalAlignment = VerticalAlignment.Center,
                     };
-                    wrap.SetResourceReference(Border.BackgroundProperty, "Nav");
-                    wrap.SetResourceReference(Border.BorderBrushProperty, "Bd");
+                    // The page colour inside the field: reads as a separate piece in both themes.
+                    wrap.SetResourceReference(Border.BackgroundProperty, "Bg");
+                    wrap.SetResourceReference(Border.BorderBrushProperty, "BdStrong");
                     StartDragOn(grip, () => new DragItem(p, index), wrap);
                     el = wrap;
                 }
