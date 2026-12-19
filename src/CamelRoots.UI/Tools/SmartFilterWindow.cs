@@ -173,11 +173,11 @@ namespace CamelRoots.Tools
         {
             _rules.Conditions.Add(c);
 
-            var param = new ComboBox { IsEditable = true, Width = 200, FontSize = Ui.Small, ItemsSource = _paramNames, Text = c.Parameter, Margin = new Thickness(0, 0, 8, 0) };
+            var param = Ui.Dress(new ComboBox { IsEditable = true, Width = 200, ItemsSource = _paramNames, Text = c.Parameter, Margin = new Thickness(0, 0, 8, 0) });
             param.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((s, e) => c.Parameter = param.Text));
             param.SelectionChanged += (s, e) => { if (param.SelectedItem is string v) c.Parameter = v; };
 
-            var op = new ComboBox { Width = 150, FontSize = Ui.Small, Margin = new Thickness(0, 0, 8, 0) };
+            var op = Ui.Dress(new ComboBox { Width = 150, Margin = new Thickness(0, 0, 8, 0) });
             foreach (var o in Ops) op.Items.Add(Condition.Describe(o));
             op.SelectedIndex = Array.IndexOf(Ops, c.Op);
 

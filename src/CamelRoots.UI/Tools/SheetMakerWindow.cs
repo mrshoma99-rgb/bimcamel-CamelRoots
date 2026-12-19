@@ -119,7 +119,7 @@ namespace CamelRoots.Tools
             _lines.Clear();
             foreach (var e in _entries) _lines.Add(new Line { Number = e.Number, Name = e.Name, Problem = e.Problem ?? "" });
             _count.Text = ok + " of " + _entries.Count + " can be created";
-            Status(_entries.Count == 0 ? "Paste a list or switch to a numbered series." : ok == _entries.Count ? "" : (_entries.Count - ok) + " lines have a problem and will be skipped.", ok == _entries.Count ? Tone.Neutral : Tone.Warn);
+            Status(_entries.Count == 0 ? "Paste a list or switch to a numbered series." : ok == _entries.Count ? "" : (_entries.Count - ok) + (_entries.Count - ok == 1 ? " line has a problem and will be skipped." : " lines have a problem and will be skipped."), ok == _entries.Count ? Tone.Neutral : Tone.Warn);
         }
 
         private void Create()

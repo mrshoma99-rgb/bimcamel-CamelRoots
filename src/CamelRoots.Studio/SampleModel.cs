@@ -129,8 +129,8 @@ namespace CamelRoots.Studio
 
             _categories.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
 
-            foreach (var name in new[] { "Single-Flush", "Double-Glass", "Single-Flush Vision", "Fixed", "Casement 3x3", "Desk", "Chair-Task", "Table-Round", "Storage-Cabinet", "Troffer", "WC-Wall Hung", "Sink-Vanity", "M_Concrete-Rectangular-Column", "Plinth", "A1 Metric" })
-                _families.Add(new NamedItem(_next++, name, "family", name.StartsWith("A1", StringComparison.Ordinal) ? "Title Blocks" : "Doors"));
+            foreach (var (name, cat) in new[] { ("Single-Flush", "Doors"), ("Double-Glass", "Doors"), ("Single-Flush Vision", "Doors"), ("Fixed", "Windows"), ("Casement 3x3", "Windows"), ("Desk", "Furniture"), ("Chair-Task", "Furniture"), ("Table-Round", "Furniture"), ("Storage-Cabinet", "Furniture"), ("Troffer", "Lighting Fixtures"), ("WC-Wall Hung", "Plumbing Fixtures"), ("Sink-Vanity", "Plumbing Fixtures"), ("M_Concrete-Rectangular-Column", "Structural Columns"), ("Plinth", "Generic Models"), ("A1 Metric", "Title Blocks") })
+                _families.Add(new NamedItem(_next++, name, "family", cat));
             foreach (var e in _elements.Values.GroupBy(x => x.TypeId).Select(g => g.First()))
                 _types.Add(new NamedItem(e.TypeId, e.Type.Length == 0 ? e.Family : e.Type, "type|" + e.Family, e.Category.Name + " · " + e.Family));
             foreach (var level in Levels)

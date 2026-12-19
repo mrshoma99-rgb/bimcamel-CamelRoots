@@ -196,7 +196,8 @@ namespace CamelRoots.UI
             {
                 Text = text,
                 FontSize = Body,
-                Padding = new Thickness(6, 5, 6, 5),
+                Padding = new Thickness(6, 4, 6, 4),
+                MinHeight = ControlHeight,
                 BorderThickness = new Thickness(1),
                 Width = width,
                 VerticalContentAlignment = VerticalAlignment.Center,
@@ -223,7 +224,9 @@ namespace CamelRoots.UI
                 var hint = new FrameworkElementFactory(typeof(TextBlock), "hint");
                 hint.SetValue(TextBlock.TextProperty, placeholder);
                 hint.SetResourceReference(TextBlock.ForegroundProperty, "Faint");
-                hint.SetValue(FrameworkElement.MarginProperty, new Thickness(8, 0, 0, 0));
+                // Follows the field's padding, so a search box's hint starts after its magnifier.
+                hint.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Control.PaddingProperty));
+                hint.SetValue(TextBlock.PaddingProperty, new Thickness(2, 0, 0, 0));
                 hint.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
                 hint.SetValue(UIElement.IsHitTestVisibleProperty, false);
                 hint.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
@@ -255,7 +258,7 @@ namespace CamelRoots.UI
         public static FrameworkElement Search(Action<string> changed, string placeholder = "Search", double width = double.NaN)
         {
             var tb = Field(string.Empty, placeholder);
-            tb.Padding = new Thickness(26, 5, 6, 5);
+            tb.Padding = new Thickness(28, 4, 6, 4);
             tb.TextChanged += (s, e) => changed(tb.Text);
             var g = Glyph(Glyphs.Find, 13, "Faint");
             g.HorizontalAlignment = HorizontalAlignment.Left;
@@ -275,7 +278,7 @@ namespace CamelRoots.UI
                 IsChecked = value,
                 FontSize = Small,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 3, 0, 3),
+                Margin = new Thickness(0, 3, 14, 3),
                 ToolTip = tip,
             };
             c.SetResourceReference(Control.ForegroundProperty, "Text");
@@ -289,7 +292,8 @@ namespace CamelRoots.UI
 
         public static ComboBox Combo(IEnumerable<string> items, string? selected = null, Action<string>? changed = null, double width = double.NaN)
         {
-            var c = new ComboBox { FontSize = Small, Width = width, MinHeight = 28, VerticalContentAlignment = VerticalAlignment.Center, IsEditable = false };
+            var c = new ComboBox { Width = width, IsEditable = false };
+            Dress(c);
             // ItemsSource, not Items.Add: a tool that later swaps the list (Rename's category
             // filter, Renumber's parameters) sets ItemsSource, which WPF refuses over filled Items.
             var list = new List<string>(items);
@@ -297,6 +301,22 @@ namespace CamelRoots.UI
             if (selected != null) c.SelectedItem = selected;
             if (c.SelectedIndex < 0 && list.Count > 0) c.SelectedIndex = 0;
             if (changed != null) c.SelectionChanged += (s, e) => { if (c.SelectedItem is string v) changed(v); };
+            return c;
+        }
+
+        /// <summary>Fields and combos share one height, so a row of them lines up.</summary>
+        public const double ControlHeight = 30;
+
+        /// <summary>Give any combo box (including editable ones built by a tool) the field look.</summary>
+        public static ComboBox Dress(ComboBox c)
+        {
+            c.FontSize = Small;
+            c.Height = ControlHeight;
+            c.VerticalContentAlignment = VerticalAlignment.Center;
+            c.Padding = new Thickness(6, 2, 6, 2);
+            c.SetResourceReference(Control.BackgroundProperty, "Field");
+            c.SetResourceReference(Control.BorderBrushProperty, "FieldBd");
+            c.SetResourceReference(Control.ForegroundProperty, "Text");
             return c;
         }
 
