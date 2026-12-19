@@ -41,7 +41,8 @@ namespace CamelRoots.Tools
             public string Name => Cloud.Name;
             public string Shown => Cloud.Visible ? "Shown" : "Hidden";
             public string Status => Cloud.Status;
-            public void Refresh() => Raise(nameof(Shown));
+            public string Path => Cloud.Path;
+            public void Refresh() { Raise(nameof(Shown)); Raise(nameof(Status)); Raise(nameof(Path)); }
         }
 
         private static readonly string[] Units = { "mm", "m", "ft" };
@@ -66,7 +67,7 @@ namespace CamelRoots.Tools
         private readonly ObservableCollection<CloudLine> _clouds = new ObservableCollection<CloudLine>();
 
         public PointsWindow(IModel model, IntPtr owner)
-            : base("Points", "Survey coordinates in and out, point clouds", "Fam.Inspect", Glyphs.Points, owner)
+            : base("Points", "Survey coordinates in and out, point clouds linked and shown", "Fam.Inspect", Glyphs.Points, owner)
         {
             _model = model;
             AddTab("Export coordinates", ExportTab);
@@ -75,6 +76,8 @@ namespace CamelRoots.Tools
             AddAction(Ui.Button("Copy", CopyOut, glyph: Glyphs.Copy, tip: "Copy the coordinates, ready to paste into Excel"), 0);
             AddAction(Ui.Button("Save CSV…", SaveOut, Weight.Primary, Glyphs.Save), 0);
             AddAction(Ui.Button("Place points", Place, Weight.Primary, Glyphs.Add), 1);
+            AddAction(Ui.Button("Remove ticked", RemoveClouds, Weight.Quiet, tip: "Remove the ticked point clouds from the project. One undo step."), 2);
+            AddAction(Ui.Button("Relink…", Relink, glyph: Glyphs.Open, tip: "Point a missing point cloud at its new file"), 2);
             AddAction(Ui.Button("Hide ticked", () => Clouds(false), glyph: Glyphs.Hide), 2);
             AddAction(Ui.Button("Show ticked", () => Clouds(true), Weight.Primary, Glyphs.Tick), 2);
         }
@@ -222,19 +225,91 @@ namespace CamelRoots.Tools
 
         // ── Point clouds ──
 
+        private CloudPlacement _placement = CloudPlacement.SharedCoordinates;
+        private TextBlock _cloudCount = Ui.Text("", Ui.Small, "Faint");
+        private readonly StackPanel _linkNotes = new StackPanel();
+
         private UIElement CloudTab()
         {
-            foreach (var c in _model.PointClouds()) _clouds.Add(new CloudLine(c));
+            LoadClouds();
             var g = Ui.Grid(readOnly: false);
             g.Columns.Add(Ui.CheckColumn("On"));
-            foreach (var (h, b, w) in new[] { ("Point cloud", "Name", 0.0), ("In the active view", "Shown", 150.0), ("File", "Status", 140.0) })
+            foreach (var (h, b, w) in new[] { ("Point cloud", "Name", 0.0), ("In the active view", "Shown", 130.0), ("File", "Status", 90.0), ("Path", "Path", 0.0) })
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
             g.ItemsSource = _clouds;
-            return Widgets.Fill(g, ToolWindow.ListHeader("Point clouds", Ui.Text(_clouds.Count + " in the project", Ui.Small, "Faint")));
+            var list = Widgets.Fill(g, ToolWindow.ListHeader("Point clouds", _cloudCount));
+
+            var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Link point clouds"));
+            o.Children.Add(Ui.Muted("ReCap project (.rcp) or scan (.rcs) files.", wrap: true));
+            o.Children.Add(Ui.Eyebrow("Placement"));
+            var placement = Ui.Segments(new[] { "Shared coordinates", "Origin to origin" }, 0, i => _placement = i == 0 ? CloudPlacement.SharedCoordinates : CloudPlacement.OriginToOrigin);
+            System.Windows.Automation.AutomationProperties.SetName(placement, "Placement");
+            o.Children.Add(placement);
+            o.Children.Add(Ui.Muted("Shared coordinates suits survey scans registered to site coordinates.", wrap: true));
+            var link = Ui.Button("Link files…", LinkFiles, Weight.Secondary, Glyphs.Add, "Pick ReCap files to link");
+            link.Margin = new Thickness(0, 10, 0, 6);
+            link.HorizontalAlignment = HorizontalAlignment.Left;
+            o.Children.Add(link);
+            o.Children.Add(_linkNotes);
+            return ToolWindow.DataWithOptions(list, o, 280);
+        }
+
+        private void LoadClouds()
+        {
+            _clouds.Clear();
+            foreach (var c in _model.PointClouds()) _clouds.Add(new CloudLine(c));
+            int missing = _clouds.Count(c => c.Cloud.Status == "Not found");
+            _cloudCount.Text = _clouds.Count + " in the project" + (missing > 0 ? " · " + missing + " not found" : "");
+        }
+
+        private void LinkFiles()
+        {
+            var dlg = new OpenFileDialog { Filter = CloudFiles.DialogFilter, Multiselect = true, Title = "Link point clouds" };
+            if (dlg.ShowDialog(this) != true) return;
+            LinkPaths(dlg.FileNames);
+        }
+
+        internal void LinkPaths(IEnumerable<string> paths)
+        {
+            var plans = CloudFiles.Plan(paths, _clouds.Select(c => c.Cloud.Path.Length > 0 ? c.Cloud.Path : c.Cloud.Name));
+            _linkNotes.Children.Clear();
+            foreach (var p in plans.Where(p => !p.WillLink))
+            {
+                var b = Ui.Banner(p.Name + ": " + p.Problem, Tone.Warn);
+                b.Margin = new Thickness(0, 0, 0, 4);
+                _linkNotes.Children.Add(b);
+            }
+            var go = plans.Where(p => p.WillLink).Select(p => p.Path).ToList();
+            if (go.Count == 0) { Status("Nothing to link.", Tone.Warn); return; }
+            var r = _model.LinkClouds(go, _placement);
+            LoadClouds();
+            Status("Linked " + r.Written + " point cloud" + (r.Written == 1 ? "" : "s") + (r.Failures.Count > 0 ? ". " + r.Failures[0] : "."), r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
+        }
+
+        private void Relink()
+        {
+            var ticked = _clouds.Where(c => c.On).ToList();
+            if (ticked.Count != 1) { Status("Tick the one point cloud to relink.", Tone.Warn); return; }
+            var c = ticked[0];
+            var dlg = new OpenFileDialog { Filter = CloudFiles.DialogFilter, Title = "New file for " + c.Name, FileName = c.Cloud.Name };
+            if (dlg.ShowDialog(this) != true) return;
+            var r = _model.RelinkCloud(c.Cloud.Id, dlg.FileName);
+            LoadClouds();
+            Status(r.Failures.Count == 0 ? "Relinked " + c.Name + "." : r.Failures[0], r.Failures.Count == 0 ? Tone.Good : Tone.Bad);
+        }
+
+        private void RemoveClouds()
+        {
+            var ids = _clouds.Where(c => c.On).Select(c => c.Cloud.Id).ToList();
+            if (ids.Count == 0) { Status("Tick the point clouds first.", Tone.Warn); return; }
+            var r = _model.RemoveClouds(ids);
+            LoadClouds();
+            Status("Removed " + r.Written + " point cloud" + (r.Written == 1 ? "" : "s") + ". Undo in Revit brings them back.", r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
         }
 
         private void Clouds(bool show)

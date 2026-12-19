@@ -20,10 +20,10 @@ namespace CamelRoots.Studio
         private List<SheetItem>? _sheetItems;
         private readonly List<CloudItem> _clouds = new List<CloudItem>
         {
-            new CloudItem { Id = 950001, Name = "Survey_2026-03_Exterior.rcp", Visible = true, Status = "Loaded" },
+            new CloudItem { Id = 950001, Name = "Survey_2026-03_Exterior.rcp", Visible = true, Status = "Loaded", Path = @"S:\Survey\2026-03\Survey_2026-03_Exterior.rcp" },
             new CloudItem { Id = 950002, Name = "Survey_2026-03_Level1.rcp", Visible = true, Status = "Loaded" },
             new CloudItem { Id = 950003, Name = "Survey_2026-03_Roof.rcp", Visible = false, Status = "Loaded" },
-            new CloudItem { Id = 950004, Name = "Scan_Plantroom.rcs", Visible = true, Status = "Not found" },
+            new CloudItem { Id = 950004, Name = "Scan_Plantroom.rcs", Visible = true, Status = "Not found", Path = @"C:\Users\Public\Scans\Scan_Plantroom.rcs" },
         };
 
         // ── Parameter Manager ──
@@ -316,6 +316,21 @@ namespace CamelRoots.Studio
             foreach (var c in _clouds) if (clouds.Contains(c.Id)) { c.Visible = visible; n++; }
             return new WriteResult { Written = n };
         }
+
+        public WriteResult LinkClouds(IReadOnlyList<string> paths, CamelRoots.Core.Points.CloudPlacement placement)
+        {
+            foreach (var p in paths)
+                _clouds.Add(new CloudItem { Id = 950100 + _clouds.Count, Name = CamelRoots.Core.Points.CloudFiles.FileName(p), Visible = true, Status = "Loaded", Path = p });
+            return new WriteResult { Written = paths.Count };
+        }
+
+        public WriteResult RelinkCloud(long cloud, string path)
+        {
+            foreach (var c in _clouds) if (c.Id == cloud) { c.Path = path; c.Status = "Loaded"; }
+            return new WriteResult { Written = 1 };
+        }
+
+        public WriteResult RemoveClouds(IReadOnlyList<long> clouds) => new WriteResult { Written = _clouds.RemoveAll(c => clouds.Contains(c.Id)) };
 
         // ── Family Editor ──
 

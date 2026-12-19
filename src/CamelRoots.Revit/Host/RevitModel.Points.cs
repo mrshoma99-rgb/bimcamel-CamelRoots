@@ -109,7 +109,9 @@ namespace CamelRoots.Host
                 catch (Exception) { status = ""; }
                 bool visible;
                 try { visible = !pc.IsHidden(view); } catch (Exception) { visible = false; }
-                list.Add(new CloudItem { Id = pc.Id.Value(), Name = type?.Name ?? pc.Name, Visible = visible, Status = status });
+                string shownPath = "";
+                try { if (type != null) shownPath = ModelPathUtils.ConvertModelPathToUserVisiblePath(type.GetPath()); } catch (Exception) { }
+                list.Add(new CloudItem { Id = pc.Id.Value(), Name = type?.Name ?? pc.Name, Visible = visible, Status = status, Path = shownPath });
             }
             return list;
         }
@@ -130,5 +132,82 @@ namespace CamelRoots.Host
             _uidoc.RefreshActiveView();
             return r;
         }
-    }
+    
+        // ReCap files go through the "rcs" engine for both project (.rcp) and scan (.rcs) files.
+        private const string ReCapEngine = "rcs";
+
+        public WriteResult LinkClouds(IReadOnlyList<string> paths, Core.Points.CloudPlacement placement)
+        {
+            var r = new WriteResult();
+            var t = Quiet("CamelRoots link point clouds");
+            try
+            {
+                // Shared placement: the file's coordinates are survey coordinates, so map them
+                // back to internal ones with the inverse of the project's shared transform.
+                var place = placement == Core.Points.CloudPlacement.SharedCoordinates
+                    ? _doc.ActiveProjectLocation.GetTotalTransform().Inverse
+                    : Transform.Identity;
+                foreach (var path in paths)
+                {
+                    try
+                    {
+                        var type = PointCloudType.Create(_doc, ReCapEngine, path);
+                        PointCloudInstance.Create(_doc, type.Id, place);
+                        r.Written++;
+                    }
+                    catch (Exception ex) { r.Failures.Add(Core.Points.CloudFiles.FileName(path) + ": " + ex.Message); }
+                }
+            }
+            catch (Exception ex) { r.Failures.Add(ex.Message); }
+            Finish(t, r);
+            _uidoc.RefreshActiveView();
+            return r;
+        }
+
+        public WriteResult RelinkCloud(long cloud, string path)
+        {
+            var r = new WriteResult();
+            if (!(_doc.GetElement(Compat.Id(cloud)) is PointCloudInstance pc) || !(_doc.GetElement(pc.GetTypeId()) is PointCloudType type))
+            {
+                r.Failures.Add("The point cloud is no longer in the project.");
+                return r;
+            }
+            var t = Quiet("CamelRoots relink point cloud");
+            try
+            {
+                // A new type for the new file, then the instance moves onto it; the old type
+                // goes when nothing uses it. Placement and visibility stay with the instance.
+                var fresh = PointCloudType.Create(_doc, ReCapEngine, path);
+                pc.ChangeTypeId(fresh.Id);
+                if (new FilteredElementCollector(_doc).OfClass(typeof(PointCloudInstance)).All(e => e.GetTypeId() != type.Id))
+                    _doc.Delete(type.Id);
+                r.Written = 1;
+            }
+            catch (Exception ex) { r.Failures.Add(ex.Message); }
+            Finish(t, r);
+            return r;
+        }
+
+        public WriteResult RemoveClouds(IReadOnlyList<long> clouds)
+        {
+            var r = new WriteResult();
+            var t = Quiet("CamelRoots remove point clouds");
+            try
+            {
+                var types = new HashSet<long>();
+                foreach (var id in clouds)
+                {
+                    if (!(_doc.GetElement(Compat.Id(id)) is PointCloudInstance pc)) continue;
+                    types.Add(pc.GetTypeId().Value());
+                    _doc.Delete(pc.Id);
+                    r.Written++;
+                }
+                var used = new HashSet<long>(new FilteredElementCollector(_doc).OfClass(typeof(PointCloudInstance)).Select(e => e.GetTypeId().Value()));
+                foreach (var ty in types) if (!used.Contains(ty)) _doc.Delete(Compat.Id(ty));
+            }
+            catch (Exception ex) { r.Failures.Add(ex.Message); }
+            Finish(t, r);
+            return r;
+        }
+}
 }

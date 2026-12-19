@@ -183,6 +183,7 @@ namespace CamelRoots.Model
         public string Name = "";
         public bool Visible;
         public string Status = "";
+        public string Path = "";
     }
 
     internal interface IPointModel
@@ -194,6 +195,12 @@ namespace CamelRoots.Model
         WriteResult PlacePoints(IReadOnlyList<SurveyPoint> points, LengthUnit unit, long markerType, string nameParameter);
         List<CloudItem> PointClouds();
         WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible);
+        /// <summary>Link ReCap files (.rcp/.rcs) as point clouds, placed origin to origin or by shared coordinates.</summary>
+        WriteResult LinkClouds(IReadOnlyList<string> paths, Core.Points.CloudPlacement placement);
+        /// <summary>Point a cloud whose file moved at its new location.</summary>
+        WriteResult RelinkCloud(long cloud, string path);
+        /// <summary>Remove the point clouds and their types from the project.</summary>
+        WriteResult RemoveClouds(IReadOnlyList<long> clouds);
     }
 
     // ── Data Link extras ──

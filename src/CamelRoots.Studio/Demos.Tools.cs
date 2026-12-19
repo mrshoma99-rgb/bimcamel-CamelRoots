@@ -104,6 +104,7 @@ namespace CamelRoots.Tools
         internal void DemoClouds()
         {
             ShowTab(2);
+            LinkPaths(new[] { @"S:\Survey\2026-12\Basement.rcp", @"S:\Survey\2026-03\Survey_2026-03_Exterior.rcp", @"S:\Survey\notes.txt" });
             if (_clouds.Count > 2) _clouds[2].On = true;
         }
     }
