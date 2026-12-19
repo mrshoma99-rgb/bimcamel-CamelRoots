@@ -92,8 +92,71 @@ namespace CamelRoots.Model
         public string Name { get; }
     }
 
+    /// <summary>A view or view template as the View Manager grids load it.</summary>
+    internal sealed class ViewRecord
+    {
+        public long Id;
+        public string Name = "";
+        public string Kind = "";
+        public bool IsTemplate;
+        public string Template = "";
+        public string Discipline = "";
+        public string Sheet = "";
+        /// <summary>For a template: how many views use it.</summary>
+        public int Associated;
+        public Dictionary<string, string> Values = new Dictionary<string, string>();
+    }
+
+    /// <summary>A property a view template can carry, as Template Transfer lists it.</summary>
+    internal sealed class TemplateProperty
+    {
+        public long Id;
+        public string Name = "";
+        /// <summary>For V/G overrides: what the row stands for (categories, filters, links); empty for a plain value.</summary>
+        public string Overrides = "";
+        /// <summary>Whether the template controls this property ("Include" ticked in Revit).</summary>
+        public bool Included;
+        /// <summary>The value as text, or for overrides a count such as "12 filters".</summary>
+        public string Value = "";
+    }
+
+    /// <summary>What Template Transfer does with filters the destination already has.</summary>
+    internal enum FilterMerge { AddOnlyNew = 0, AddAndOverwrite = 1, ReplaceAll = 2 }
+
+    /// <summary>A plan's view range, as the View Range grid edits it.</summary>
+    internal sealed class ViewRangeRecord
+    {
+        public long Id;
+        public string Name = "";
+        public string Kind = "";
+        /// <summary>The view's own level, for "Associated Level".</summary>
+        public long Level;
+        /// <summary>A template controls the range: it can't be changed on the view.</summary>
+        public bool FromTemplate;
+        public Core.Views.RangePlane Top, Cut, Bottom, Depth;
+    }
+
     internal interface IViewModel
     {
+        /// <summary>The parameters views carry that can be shown as columns.</summary>
+        List<string> ViewParameters();
+        /// <summary>Every view and view template except sheets, with the given parameters.</summary>
+        List<ViewRecord> ViewRecords(IReadOnlyCollection<string> parameters);
+        /// <summary>Delete, rename, set values and duplicate, in one transaction.</summary>
+        WriteResult ApplyViews(IReadOnlyList<Core.Views.ViewChange> changes, Action<double>? progress = null);
+        List<TemplateProperty> TemplateProperties(long template);
+        /// <summary>Copy the given properties of one template onto others, and make the destinations control them.</summary>
+        WriteResult TransferTemplate(long origin, IReadOnlyList<long> properties, IReadOnlyList<long> destinations, FilterMerge merge);
+        List<ViewRangeRecord> ViewRanges();
+        /// <summary>Level id to its elevation, mm.</summary>
+        Dictionary<long, double> LevelElevations();
+        WriteResult SetViewRanges(IReadOnlyList<ViewRangeRecord> ranges);
+        /// <summary>The categories of the given elements.</summary>
+        List<KeyValuePair<string, long>> CategoriesOf(IReadOnlyList<long> elements);
+        WriteResult HideCategoriesInViews(IReadOnlyList<long> categories, IReadOnlyList<long> views, bool hide);
+        /// <summary>The active view's id.</summary>
+        long ActiveView { get; }
+
         List<ViewItem> Views();
         List<KeyValuePair<string, long>> Levels();
         /// <summary>Plan view types: "Floor Plan", "Ceiling Plan", "Structural Plan"… to id.</summary>
@@ -105,7 +168,7 @@ namespace CamelRoots.Model
         WriteResult DeleteViews(IReadOnlyList<long> views);
         /// <summary>Open the view once the tool window closes.</summary>
         void OpenLater(long view);
-        WriteResult HideInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide);
+        WriteResult HideElementsInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide);
         List<KeyValuePair<string, long>> ScopeBoxes();
         /// <summary>A dependent of each view, cropped to a scope box and named.</summary>
         WriteResult DependentsByScopeBox(IReadOnlyList<(long View, long ScopeBox, string Name)> items);

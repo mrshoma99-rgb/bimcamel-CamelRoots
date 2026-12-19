@@ -49,14 +49,14 @@ namespace CamelRoots.Tools
                 ("Clear all modifications", (Action)ClearModifications),
                 ("Clear staging", ClearStaging));
             var search = Ui.Search(q => { _search[tab] = SearchQuery.Parse(q); Refilter(); }, "Search");
+            // Two rows, as the actions don't fit one: what to do, then what to show.
             var items = new List<UIElement> { add, batch, io, rename, columns };
-            if (!placeholders)
-            {
-                items.Add(Ui.Button("Save V/S Set", SaveSet, Weight.Secondary, Glyphs.Save, "Save the ticked sheets as a sheet set Batch Export can use"));
-                items.Add(SetFilter(s => { _set[0] = s; Refilter(); }));
-            }
-            items.Add(clear);
-            var bar = Widgets.Toolbar(search, items.ToArray());
+            if (!placeholders) items.Add(Ui.Button("Save V/S Set", SaveSet, Weight.Secondary, Glyphs.Save, "Save the ticked sheets as a sheet set Batch Export can use"));
+            var bar = Widgets.Toolbar(null, items.ToArray());
+            var show = new List<UIElement>();
+            if (!placeholders) show.Add(SetFilter(s => { _set[0] = s; Refilter(); }));
+            show.Add(clear);
+            var bar2 = Widgets.Toolbar(search, show.ToArray());
 
             var grid = Ui.Grid(readOnly: false);
             grid.ItemsSource = placeholders ? _placeholderRows : _sheetRows;
@@ -70,7 +70,7 @@ namespace CamelRoots.Tools
             };
             grid.ContextMenu = RowMenu(placeholders);
             Refilter();
-            return Widgets.Fill(grid, bar);
+            return Widgets.Fill(grid, bar, bar2);
         }
 
         private ContextMenu RowMenu(bool placeholders)
@@ -131,7 +131,7 @@ namespace CamelRoots.Tools
             text.VerticalAlignment = VerticalAlignment.Center;
             var lockButton = new ToggleButton
             {
-                Content = Ui.Glyph(Glyphs.Hide, 12),
+                Content = Ui.Glyph(Glyphs.Lock, 13),
                 Margin = new Thickness(8, 0, 0, 0),
                 Padding = new Thickness(3),
                 Background = System.Windows.Media.Brushes.Transparent,
@@ -414,68 +414,20 @@ namespace CamelRoots.Tools
             var ticked = Ticked;
             if (ticked.Count == 0) { Status(number ? "Tick the sheets to number." : "Tick the sheets to name.", Tone.Warn); return; }
             if (!number && NamesLocked) ticked = ticked.Where(r => r.Sheet.Id == 0).ToList();
-            var parts = new ObservableCollection<PartRow>();
-            if (number) parts.Add(new PartRow(BuildPart.Counter(1, 1, 3)));
-            else parts.Add(new PartRow(BuildPart.Parameter(StagedSheet.NameKey)));
-            var separator = Ui.Field("-", width: 80);
-            var grid = Ui.Grid(readOnly: false);
-            grid.ItemsSource = parts;
-            grid.Height = 200;
-            grid.Columns.Add(ReadOnly("Part", nameof(PartRow.Kind), 110));
-            grid.Columns.Add(Ui.Column("Value", nameof(PartRow.Text), 1, star: true));
-            grid.Columns.Add(Ui.Column("Separator", nameof(PartRow.Separator), 90));
-            grid.Columns.Add(Ui.Column("Start", nameof(PartRow.Start), 60));
-            grid.Columns.Add(Ui.Column("Digits", nameof(PartRow.Digits), 60));
-            var preview = Ui.Text("", Ui.Small, "Faint");
-            void Show()
+            var choices = new List<string> { StagedSheet.NumberKey, StagedSheet.NameKey };
+            choices.AddRange(_paramNames);
+            var rule = new BuildRule(choices, number ? BuildPart.Counter(1, 1, 3) : BuildPart.Parameter(StagedSheet.NameKey))
             {
-                var list = parts.Select(p => p.Part).ToList();
-                preview.Text = Tr.T("Preview") + ": " + string.Join("   ", ticked.Take(3).Select((r, i) => SheetStage.Build(r.Sheet, list, separator.Text, i)));
-            }
-            var paramChoices = new List<string> { StagedSheet.NumberKey, StagedSheet.NameKey };
-            paramChoices.AddRange(_paramNames);
-            var pick = Ui.Combo(paramChoices, paramChoices[0], null, 200);
-            var addParam = Ui.Button("Add parameter", () => { parts.Add(new PartRow(BuildPart.Parameter(pick.SelectedItem as string ?? ""))); Show(); }, Weight.Secondary, Glyphs.Add);
-            var addCustom = Ui.Button("Add custom field", () => { parts.Add(new PartRow(BuildPart.Custom("Text"))); Show(); }, Weight.Secondary, Glyphs.Add);
-            var addCounter = Ui.Button("Add counter", () => { parts.Add(new PartRow(BuildPart.Counter())); Show(); }, Weight.Secondary, Glyphs.Add);
-            var remove = Ui.Button("", () => { if (grid.SelectedItem is PartRow p) { parts.Remove(p); Show(); } }, Weight.Quiet, Glyphs.Bin, "Remove the highlighted part");
-            var up = Ui.Button("", () => MovePart(grid, parts, -1, Show), Weight.Quiet, Glyphs.Up, "Move up");
-            var down = Ui.Button("", () => MovePart(grid, parts, 1, Show), Weight.Quiet, Glyphs.Down, "Move down");
-            grid.CellEditEnding += (s, e) => Dispatcher.BeginInvoke(new Action(Show));
-            separator.TextChanged += (s, e) => Show();
-            Show();
+                Preview = (parts, sep) => string.Join("   ", ticked.Take(3).Select((r, i) => SheetStage.Build(r.Sheet, parts, sep, i))),
+            };
             var w = SmallWindow(640);
             var ok = Ui.Button(number ? "Build Number" : "Build Name", () => w.DialogResult = true, Weight.Primary);
             ok.IsDefault = true;
-            var body = Widgets.Stack(Ui.Labelled("Default field separator", separator, 170), Widgets.Row(pick, addParam, addCustom, addCounter, remove, up, down), grid, preview);
-            foreach (FrameworkElement c in body.Children) c.Margin = new Thickness(0, 8, 0, 0);
-            w.Content = SmallBody(w, Ui.Text(Tr.F(number ? "Build the number of {0} sheets" : "Build the name of {0} sheets", ticked.Count), Ui.Body, "Text", FontWeights.SemiBold), body, ok);
+            w.Content = SmallBody(w, Ui.Text(Tr.F(number ? "Build the number of {0} sheets" : "Build the name of {0} sheets", ticked.Count), Ui.Body, "Text", FontWeights.SemiBold), rule.Build(), ok);
             if (w.ShowDialog() != true) return;
-            int n = SheetStage.BuildAll(ticked.Select(r => r.Sheet).ToList(), number, parts.Select(p => p.Part).ToList(), separator.Text);
+            int n = SheetStage.BuildAll(ticked.Select(r => r.Sheet).ToList(), number, rule.Parts, rule.Separator);
             foreach (var r in ticked) r.Changed();
             Status(Tr.F("{0} sheets changed.", n), Tone.Good);
-        }
-
-        private static void MovePart(DataGrid grid, ObservableCollection<PartRow> parts, int delta, Action show)
-        {
-            if (!(grid.SelectedItem is PartRow p)) return;
-            int i = parts.IndexOf(p), j = i + delta;
-            if (j < 0 || j >= parts.Count) return;
-            parts.Move(i, j);
-            grid.SelectedItem = p;
-            show();
-        }
-
-        /// <summary>One part of a Build rule, as a grid row.</summary>
-        private sealed class PartRow : Notify
-        {
-            public PartRow(BuildPart p) { Part = p; }
-            public BuildPart Part { get; }
-            public string Kind => Tr.T(Part.Type == BuildPart.Kind.Parameter ? "Parameter" : Part.Type == BuildPart.Kind.Custom ? "Custom field" : "Counter");
-            public string Text { get => Part.Type == BuildPart.Kind.Counter ? "" : Part.Text; set { if (Part.Type != BuildPart.Kind.Counter) Part.Text = value ?? ""; } }
-            public string Separator { get => Part.Separator ?? ""; set => Part.Separator = string.IsNullOrEmpty(value) ? null : value; }
-            public string Start { get => Part.Type == BuildPart.Kind.Counter ? Part.Start.ToString(System.Globalization.CultureInfo.CurrentCulture) : ""; set { if (int.TryParse(value, out var v)) Part.Start = v; } }
-            public string Digits { get => Part.Type == BuildPart.Kind.Counter ? Part.Digits.ToString(System.Globalization.CultureInfo.CurrentCulture) : ""; set { if (int.TryParse(value, out var v)) Part.Digits = Math.Max(1, Math.Min(6, v)); } }
         }
 
         // ── Excel and sets ───────────────────────────────────────────────────

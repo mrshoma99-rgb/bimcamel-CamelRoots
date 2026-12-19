@@ -80,6 +80,12 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class HideAcrossViewsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new HideAcrossViewsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class AlignViewsCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new AlignViewsWindow(m, owner));

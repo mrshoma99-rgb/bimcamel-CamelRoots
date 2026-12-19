@@ -1,121 +1,284 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using CamelRoots.Core.Frame;
+using CamelRoots.Core.Sheets;
+using CamelRoots.Core.Text;
+using CamelRoots.Core.Views;
 using CamelRoots.Model;
 using CamelRoots.UI;
+using Microsoft.Win32;
 
 namespace CamelRoots.Tools
 {
+    /// <summary>A view or template on the staging grids.</summary>
+    internal sealed class ViewStageRow : Notify
+    {
+        private bool _on;
+        public ViewStageRow(StagedView v, ViewRecord rec) { View = v; Record = rec; }
+        public StagedView View { get; }
+        public ViewRecord Record { get; }
+        public bool On { get => _on; set => Set(ref _on, value); }
+        public StageState State => View.State;
+        public string Name { get => View.Name; set { View.Name = value ?? ""; Changed(); } }
+        public string Kind => View.Kind;
+        public string Template => View.Id == 0 ? Tr.T("(copy)") : Record.Template;
+        public string Sheet => View.Id == 0 ? "" : Record.Sheet;
+        public string Discipline => Record.Discipline;
+        public string Associated => View.IsTemplate ? Record.Associated.ToString(System.Globalization.CultureInfo.CurrentCulture) : "";
+        public string Mode => View.Id > 0 ? "" : Tr.T(View.Mode == ViewDuplicate.AsDependent ? "As a dependent" : View.Mode == ViewDuplicate.WithDetailing ? "With detailing" : "Duplicate");
+
+        public string this[string key]
+        {
+            get => View.Values[key];
+            set { View.Values[key] = value ?? ""; Changed(); }
+        }
+
+        public void Changed()
+        {
+            foreach (var n in new[] { nameof(State), nameof(Name), "Item[]" }) Raise(n);
+        }
+    }
+
     /// <summary>
-    /// View Manager: every view and sheet in one list, filterable by kind and by whether it is on
-    /// a sheet; open one, delete many. A second tab hides (or shows again) the selected elements
-    /// in many views at once.
+    /// View Manager: every view and view template on staging grids (rename, duplicate, delete,
+    /// edit values, Excel), Template Transfer copies template properties onto other templates,
+    /// and View Range edits plan view ranges in bulk. Apply writes the staged work at once.
     /// </summary>
     internal sealed partial class ViewManagerWindow : ToolWindow
     {
         private readonly IModel _model;
-        private readonly ViewList _list;
-        private readonly ViewList _hideList;
-        private bool _hide = true;
+        private readonly List<ViewStageRow> _all = new List<ViewStageRow>();
+        private readonly List<string> _paramNames;
+        private readonly List<string> _columns = new List<string> { "Title on Sheet", "Sheet Number" };
+        private List<KeyValuePair<string, List<long>>> _sets;
+        private int _tab;
 
         public ViewManagerWindow(IModel model, IntPtr owner)
-            : base("View Manager", "Views and sheets: find, open, clean up", "Fam.Views", Glyphs.ViewManager, owner)
+            : base("View Manager", "Views, templates and view ranges in bulk", "Fam.Views", Glyphs.ViewManager, owner, 1180, 720)
         {
             _model = model;
-            _list = new ViewList(v => true);
-            _hideList = new ViewList(v => v.CanHide && !v.IsTemplate && !v.IsSheet, () => Status(HideStatus()));
+            _paramNames = model.ViewParameters();
+            _columns.RemoveAll(c => !_paramNames.Contains(c));
+            _sets = model.PrintSets();
+            Load();
 
-            AddTab("Views and sheets", ListTab);
-            AddTab("Hide elements in views", HideTab);
-            AddAction(Ui.Button("Delete ticked", Delete, Weight.Danger, Glyphs.Bin, "Delete the ticked views and sheets"), 0);
-            AddAction(Ui.Button("Open", Open, Weight.Primary, Glyphs.Open, "Open the highlighted view when this window closes"), 0);
-            AddAction(Ui.Button("Apply", ApplyHide, Weight.Primary, Glyphs.Tick), 1);
+            AddTab("Views", ViewsTab);
+            AddTab("View Templates", TemplatesTab);
+            AddTab("Template Transfer", TransferTab);
+            AddTab("View Range", RangeTab);
+            UseSteps();
+            AddAction(Ui.Button("Open", Open, Weight.Secondary, Glyphs.Open, "Open the highlighted view when this window closes"), 0);
+            AddAction(Ui.Button("Apply", Apply, Weight.Primary, Glyphs.Tick, "Write every staged change to the model as one undo step"), 0, 1, 3);
+            AddAction(Ui.Button("Transfer", Transfer, Weight.Primary, Glyphs.Tick, "Copy the ticked properties onto the ticked destination templates"), 2);
+            Counts();
         }
 
         protected override void OnTabShown(int index)
         {
-            if (index == 0) Status(ListStatus());
-            else Status(HideStatus());
+            _tab = index;
+            Refilter();
+            Counts();
         }
 
-        private UIElement ListTab()
+        protected override void SaveProfile(IDictionary<string, string> values) => values["columns"] = string.Join("|", _columns);
+
+        protected override void LoadProfile(IReadOnlyDictionary<string, string> values)
         {
-            _list.Load(_model.Views());
-            var ui = _list.Build("Views and sheets", showUnplaced: true);
-            _list.Grid.MouseDoubleClick += (s, e) => Open();
-            return ui;
+            if (values.TryGetValue("columns", out var c)) SetColumns(c.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries));
         }
 
-        private string ListStatus()
+        private void Load()
         {
-            var all = _list.All.Select(r => r.View).ToList();
-            int unplaced = all.Count(v => !v.IsSheet && !v.IsTemplate && v.Sheet.Length == 0 && v.Kind != "Schedule" && v.Kind != "Legend");
-            return Tr.F("{0} views, {1} sheets, {2} templates. {3} views are not on a sheet.", all.Count(v => !v.IsSheet && !v.IsTemplate), all.Count(v => v.IsSheet), all.Count(v => v.IsTemplate), unplaced);
+            _all.Clear();
+            foreach (var r in _model.ViewRecords(_paramNames).OrderBy(r => r.Kind).ThenBy(r => r.Name, NaturalComparer.Instance))
+                Track(new ViewStageRow(StagedView.Existing(r.Id, r.Name, r.Kind, r.IsTemplate, r.Values), r));
+            LoadRanges();
+        }
+
+        private ViewStageRow Track(ViewStageRow r)
+        {
+            r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(ViewStageRow.State) || e.PropertyName == nameof(ViewStageRow.On)) Counts(); };
+            _all.Add(r);
+            return r;
+        }
+
+        private bool TemplateTab => _tab == 1;
+        private IEnumerable<ViewStageRow> Scope => _all.Where(r => r.View.IsTemplate == TemplateTab);
+        private List<ViewStageRow> Ticked => Scope.Where(r => r.On).ToList();
+
+        private void Counts()
+        {
+            if (_tab == 2) { Status(TransferStatus()); return; }
+            if (_tab == 3) { RangeCounts(); return; }
+            var c = StageCounts.Of(Scope.Select(r => (r.State, r.On)));
+            var problems = ViewStage.Problems(_all.Select(r => r.View).ToList());
+            Status(StageText(c) + (problems.Count > 0 ? " · " + Tr.F("{0} need attention", problems.Count) : ""), problems.Count > 0 ? Tone.Warn : Tone.Neutral);
         }
 
         private void Open()
         {
-            if (!(_list.Grid.SelectedItem is ViewRow r)) { Status("Highlight a view to open.", Tone.Warn); return; }
-            if (r.View.IsTemplate) { Status("A template cannot be opened.", Tone.Warn); return; }
+            var r = _viewGrid?.SelectedItem as ViewStageRow;
+            if (r == null || r.View.Id == 0) { Status("Highlight a view to open.", Tone.Warn); return; }
             _model.OpenLater(r.View.Id);
             Close();
         }
 
-        private void Delete()
+        // ── Apply ────────────────────────────────────────────────────────────
+
+        private void Apply()
         {
-            var ticked = _list.Ticked;
-            if (ticked.Count == 0) { Status("Tick the views and sheets to delete.", Tone.Warn); return; }
-            var text = (ticked.Count == 1 ? Tr.T("Delete 1 view or sheet?") : Tr.F("Delete {0} views and sheets?", ticked.Count)) + "\n\n" + string.Join("\n", ticked.Take(20).Select(v => v.IsSheet ? v.Sheet + " - " + v.Name : v.Name)) + (ticked.Count > 20 ? "\n…" : "") +
-                       "\n\n" + Tr.T("Dependent views, and the annotation drawn in these views, go with them. You can undo this in Revit.");
-            if (MessageBox.Show(this, text, Tr.T("View Manager"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
-            var r = _model.DeleteViews(ticked.Select(v => v.Id).ToList());
-            _list.Load(_model.Views());
-            if (r.Failures.Count == 0) Status(Tr.F("Deleted {0}.", r.Written), Tone.Good);
+            var staged = _all.Select(r => r.View).ToList();
+            var plan = ViewStage.Plan(staged, out var problems);
+            var ranges = ChangedRanges(out var rangeProblems);
+            if (plan.Count == 0 && ranges.Count == 0)
+            {
+                var why = problems.Count > 0 ? problems.First().Value : rangeProblems.Count > 0 ? rangeProblems[0] : Tr.T("Nothing to apply: no view is new, changed or marked for deleting.");
+                Status(why, Tone.Warn);
+                return;
+            }
+            int deletes = plan.Count(c => c.Kind == ViewChangeKind.Delete);
+            if (deletes > 0 && !Confirm(Tr.F("Apply deletes {0} views. Their dependent views and the annotation drawn in them go too. Go on?", deletes), "Apply")) return;
+
+            var failures = new List<string>();
+            int written = 0;
+            if (plan.Count > 0)
+            {
+                var r = _model.ApplyViews(plan, f => Progress(f));
+                written += r.Written;
+                failures.AddRange(r.Failures);
+            }
+            if (ranges.Count > 0)
+            {
+                var r = _model.SetViewRanges(ranges);
+                written += r.Written;
+                failures.AddRange(r.Failures);
+            }
+            Progress(-1);
+            var keep = _all.Where(x => x.View.Id == 0 && problems.ContainsKey(x.View)).ToList();
+            Load();
+            foreach (var k in keep) Track(k);
+            Refilter();
+            failures.AddRange(rangeProblems);
+            if (failures.Count == 0) Status(Tr.F("Applied {0} changes.", written), Tone.Good);
             else
             {
-                Status(Tr.F("Deleted {0}; {1} could not be deleted.", r.Written, r.Failures.Count), Tone.Warn);
-                _model.Report("CamelRoots View Manager", string.Join("\n", r.Failures.Take(40)));
+                Status(Tr.F("Applied {0} changes; {1} need attention.", written, failures.Count), Tone.Warn);
+                _model.Report("CamelRoots View Manager", string.Join("\n", failures.Take(60)));
             }
         }
 
-        // ── Hide elements ──
+        // ── Shared pieces ────────────────────────────────────────────────────
 
-        private UIElement HideTab()
+        private FrameworkElement Filter(string label, IEnumerable<string> options, string all, Action<string?> changed, double width = 170)
         {
-            _hideList.Load(_model.Views());
-            var o = new StackPanel();
-            o.Children.Add(Ui.Eyebrow("Elements"));
-            int n = _model.Selection.Count;
-            o.Children.Add(Ui.Text(n == 0 ? Tr.T("Nothing is selected") : n == 1 ? Tr.T("1 selected element") : Tr.F("{0} selected elements", n), Ui.Body, n == 0 ? "AmberTx" : "Text", FontWeights.SemiBold));
-            o.Children.Add(Ui.Muted("Select the elements in Revit before opening the tool."));
-            o.Children.Add(Ui.Divider());
-            o.Children.Add(Ui.Eyebrow("In the ticked views"));
-            o.Children.Add(Ui.Segments(new[] { "Hide", "Show again" }, 0, i => { _hide = i == 0; Status(HideStatus()); }));
-            o.Children.Add(Ui.Muted("Hides the elements themselves (Hide in View > Elements), so templates and filters are left alone."));
-            return ToolWindow.DataWithOptions(_hideList.Build("Views", showTemplate: true, showSheet: true), o);
+            var list = new List<string> { Tr.T(all) };
+            list.AddRange(options.Where(o => o.Length > 0).Distinct().OrderBy(o => o, StringComparer.CurrentCultureIgnoreCase));
+            var combo = Ui.Combo(list, list[0], v => changed(v == list[0] ? null : v), width);
+            System.Windows.Automation.AutomationProperties.SetName(combo, label);
+            return combo;
         }
 
-        private string HideStatus()
+        private static DataGridTextColumn ReadOnly(string header, string binding, double width = double.NaN, bool star = false)
         {
-            int views = _hideList.Ticked.Count, n = _model.Selection.Count;
-            if (n == 0) return "Select elements in Revit first.";
-            if (views == 0) return _hide ? "Tick the views to hide the selection in." : "Tick the views to show the selection in.";
-            return Tr.F(_hide ? "Hide {0} elements in {1} views." : "Show {0} elements in {1} views.", n, views);
+            var c = star ? Ui.Column(header, binding, 1, star: true) : Ui.Column(header, binding, width);
+            c.IsReadOnly = true;
+            return c;
         }
 
-        private void ApplyHide()
+        /// <summary>Duplicate, Delete and Undo on the ticked rows of the open tab.</summary>
+        private void DuplicateTicked(ViewDuplicate mode)
         {
-            var views = _hideList.Ticked.Select(v => v.Id).ToList();
-            if (_model.Selection.Count == 0 || views.Count == 0) { Status(HideStatus(), Tone.Warn); return; }
-            var r = _model.HideInViews(_model.Selection, views, _hide);
-            if (r.Failures.Count == 0) Status(Tr.F(_hide ? "Hidden in {0} views." : "Shown in {0} views.", r.Written), Tone.Good);
-            else
+            var ticked = Ticked.Where(r => r.View.Id > 0).ToList();
+            if (ticked.Count == 0) { Status("Tick the views to duplicate.", Tone.Warn); return; }
+            var made = new List<ViewStageRow>();
+            foreach (var r in ticked)
+                foreach (var v in ViewStage.Duplicate(r.View, mode, 1, _all.Select(a => a.View)))
+                    made.Add(Track(new ViewStageRow(v, r.Record)));
+            foreach (var r in _all) r.On = made.Contains(r);
+            Refilter();
+            Status(Tr.F("{0} copies staged. Rename them in the grid, then Apply.", made.Count), Tone.Good);
+        }
+
+        private void DeleteTicked()
+        {
+            var ticked = Ticked;
+            if (ticked.Count == 0) { Status("Tick the views to delete.", Tone.Warn); return; }
+            foreach (var r in ticked)
             {
-                Status(Tr.F("Done in {0} views; {1} views refused.", r.Written, r.Failures.Count), Tone.Warn);
-                _model.Report("CamelRoots View Manager", string.Join("\n", r.Failures.Take(40)));
+                if (r.View.Id == 0) { _all.Remove(r); continue; }
+                r.View.MarkedForDelete = true;
+                r.Changed();
             }
+            Refilter();
+            Counts();
+        }
+
+        private void UndoTicked()
+        {
+            foreach (var r in Ticked)
+            {
+                if (r.View.Id == 0) { _all.Remove(r); continue; }
+                r.View.Values.Revert();
+                r.Changed();
+            }
+            Refilter();
+            Counts();
+        }
+
+        private void ClearModifications()
+        {
+            foreach (var r in _all.ToList())
+            {
+                if (r.View.Id == 0) { _all.Remove(r); continue; }
+                r.View.Values.Revert();
+                r.Changed();
+            }
+            Refilter();
+            Counts();
+            Status("Staging cleared: nothing is waiting for Apply.");
+        }
+
+        private void RenameTicked()
+        {
+            var ticked = Ticked;
+            if (ticked.Count == 0) { Status("Tick the views to rename.", Tone.Warn); return; }
+            var prefix = Ui.Field("");
+            var suffix = Ui.Field("");
+            var find = Ui.Field("");
+            var with = Ui.Field("");
+            var w = SmallWindow(460);
+            var ok = Ui.Button("Rename", () => w.DialogResult = true, Weight.Primary);
+            ok.IsDefault = true;
+            var body = Widgets.Stack(Ui.Labelled("Prefix", prefix, 100), Ui.Labelled("Suffix", suffix, 100), Ui.Labelled("Find", find, 100), Ui.Labelled("Replace with", with, 100));
+            foreach (FrameworkElement c in body.Children) c.Margin = new Thickness(0, 8, 0, 0);
+            w.Content = SmallBody(w, Ui.Text(Tr.F("Rename {0} views", ticked.Count), Ui.Body, "Text", FontWeights.SemiBold), body, ok);
+            if (w.ShowDialog() != true) return;
+            int n = BatchNames.Rename(ticked.Select(r => r.View.Values), StagedView.NameKey, prefix.Text, suffix.Text, find.Text, with.Text);
+            foreach (var r in ticked) r.Changed();
+            Status(Tr.F("{0} names changed.", n), Tone.Good);
+        }
+
+        private void BuildNameTicked()
+        {
+            var ticked = Ticked;
+            if (ticked.Count == 0) { Status("Tick the views to name.", Tone.Warn); return; }
+            var choices = new List<string> { StagedView.NameKey };
+            choices.AddRange(_paramNames);
+            var rule = new BuildRule(choices, BuildPart.Parameter(StagedView.NameKey));
+            var w = SmallWindow(640);
+            var ok = Ui.Button("Build Name", () => w.DialogResult = true, Weight.Primary);
+            ok.IsDefault = true;
+            rule.Preview = (parts, sep) => string.Join("   ", ticked.Take(3).Select((r, i) => BatchNames.Build(r.View.Values, parts, sep, i)));
+            w.Content = SmallBody(w, Ui.Text(Tr.F("Build the name of {0} views", ticked.Count), Ui.Body, "Text", FontWeights.SemiBold), rule.Build(), ok);
+            if (w.ShowDialog() != true) return;
+            int n = BatchNames.BuildAll(ticked.Select(r => r.View.Values).ToList(), StagedView.NameKey, rule.Parts, rule.Separator);
+            foreach (var r in ticked) r.Changed();
+            Status(Tr.F("{0} names changed.", n), Tone.Good);
         }
     }
 }

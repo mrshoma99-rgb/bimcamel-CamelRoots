@@ -52,6 +52,10 @@ namespace CamelRoots.Tools
             f.SetValue(FrameworkElement.ToolTipProperty, Tr.T(tip));
             f.SetValue(Control.PaddingProperty, new Thickness(6, 0, 6, 0));
             f.SetValue(FrameworkElement.MarginProperty, new Thickness(2));
+            f.SetResourceReference(Control.BackgroundProperty, "BtnBg");
+            f.SetResourceReference(Control.BorderBrushProperty, "BtnBd");
+            f.SetResourceReference(Control.ForegroundProperty, "Text");
+            f.SetValue(Control.CursorProperty, System.Windows.Input.Cursors.Hand);
             f.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((s, e) =>
             {
                 if (s is FrameworkElement b && b.DataContext is SheetRow r) run(r);

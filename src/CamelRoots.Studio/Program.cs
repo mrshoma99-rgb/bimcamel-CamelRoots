@@ -46,8 +46,12 @@ namespace CamelRoots.Studio
             ("parameter-manager-create", "Parameter Manager: shared editor", ParamsCreate),
             ("view-maker", "View Maker: plans per level", ViewMaker),
             ("view-maker-duplicate", "View Maker: duplicate views", ViewMakerDuplicate),
-            ("view-manager", "View Manager", ViewManager),
-            ("view-manager-hide", "View Manager: hide elements in views", ViewManagerHide),
+            ("view-manager", "View Manager: views", () => ViewManagerAt(0)),
+            ("view-manager-templates", "View Manager: view templates", () => ViewManagerAt(1)),
+            ("view-manager-transfer", "View Manager: template transfer", () => ViewManagerAt(2)),
+            ("view-manager-range", "View Manager: view range", () => ViewManagerAt(3)),
+            ("hide-across-views", "Hide Across Views: elements", () => HideAcross(false)),
+            ("hide-across-views-category", "Hide Across Views: categories", () => HideAcross(true)),
             ("align-views", "Align Views", AlignViews),
             ("batch-export", "Batch Export", BatchExport),
             ("batch-export-print-set", "Batch Export: from a print set", BatchExportPrintSet),
@@ -309,17 +313,17 @@ namespace CamelRoots.Studio
             return w;
         }
 
-        private static Window ViewManager()
+        private static Window ViewManagerAt(int tab)
         {
             var w = new ViewManagerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoTick(v => v.Name.Contains("Furniture"));
+            w.DemoStage(tab);
             return w;
         }
 
-        private static Window ViewManagerHide()
+        private static Window HideAcross(bool categories)
         {
-            var w = new ViewManagerWindow(new SampleModel(), IntPtr.Zero);
-            w.DemoHide(v => v.Kind == "Floor Plan" || v.Kind == "Ceiling Plan");
+            var w = new HideAcrossViewsWindow(new SampleModel(), IntPtr.Zero);
+            w.DemoTick(v => v.Kind == "Floor Plan" || v.Kind == "Ceiling Plan", categories);
             return w;
         }
 

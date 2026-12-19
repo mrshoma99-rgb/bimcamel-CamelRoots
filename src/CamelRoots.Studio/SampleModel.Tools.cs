@@ -137,6 +137,91 @@ namespace CamelRoots.Studio
             return list;
         }
 
+        // ── View Manager ──
+
+        public long ActiveView => 700000;
+
+        public List<string> ViewParameters() => new List<string> { "Title on Sheet", "Scale", "Detail Level", "Phase", "Sheet Number", "Referencing Sheet", "Dependency", "Sub-Discipline" };
+
+        public List<ViewRecord> ViewRecords(IReadOnlyCollection<string> parameters)
+        {
+            var list = new List<ViewRecord>();
+            var views = Views().Where(v => !v.IsSheet).ToList();
+            foreach (var v in views)
+            {
+                var rec = new ViewRecord
+                {
+                    Id = v.Id, Name = v.Name, Kind = v.Kind, IsTemplate = v.IsTemplate, Template = v.IsTemplate ? "" : v.Template, Sheet = v.Sheet,
+                    Discipline = v.Kind == "Schedule" || v.Kind == "Legend" ? "" : v.Name.Contains("Structure") ? "Structural" : "Architectural",
+                    Associated = v.IsTemplate ? views.Count(x => x.Template == v.Name) : 0,
+                };
+                foreach (var p in parameters)
+                    rec.Values[p] = p switch
+                    {
+                        "Title on Sheet" => v.Sheet.Length > 0 ? v.Name.ToUpperInvariant() : "",
+                        "Scale" => v.Kind == "Schedule" || v.Kind == "Legend" ? "" : v.Name.Contains("Furniture") ? "1 : 50" : "1 : 100",
+                        "Detail Level" => v.Kind == "Schedule" ? "" : "Medium",
+                        "Phase" => "New Construction",
+                        "Sheet Number" => v.Sheet,
+                        "Referencing Sheet" => v.Kind == "Section" ? "A-101" : "",
+                        "Dependency" => "Independent",
+                        _ => "",
+                    };
+                list.Add(rec);
+            }
+            return list;
+        }
+
+        public WriteResult ApplyViews(IReadOnlyList<Core.Views.ViewChange> changes, Action<double>? progress = null) => new WriteResult { Written = changes.Count };
+
+        public List<TemplateProperty> TemplateProperties(long template)
+        {
+            var names = new[] { "View Scale", "Scale Value 1:", "Display Model", "Detail Level", "Parts Visibility", "Phase Filter", "Discipline", "Show Hidden Lines", "Color Scheme Location", "Color Scheme", "Depth Clipping", "Far Clipping", "Underlay Orientation", "View Range", "Orientation", "Phase", "Sun Settings", "Visual Style" };
+            var values = new[] { "1 : 100", "100", "Normal", "Medium", "Show Original", "Show All", "Architectural", "By Discipline", "Background", "<none>", "No clip", "No clip", "Look down", "Edit…", "Project North", "New Construction", "<In-session, Lighting>", "Hidden Line" };
+            var list = names.Select((n, i) => new TemplateProperty { Id = 900000 + i, Name = n, Value = values[i], Included = i % 7 != 3 }).ToList();
+            list.Add(new TemplateProperty { Id = 900100, Name = "V/G Overrides Model", Overrides = "Model categories", Value = "", Included = true });
+            list.Add(new TemplateProperty { Id = 900101, Name = "V/G Overrides Annotation", Overrides = "Annotation categories", Value = "", Included = true });
+            list.Add(new TemplateProperty { Id = 900102, Name = "V/G Overrides Filters", Overrides = "Filters", Value = "6 filters", Included = true });
+            list.Add(new TemplateProperty { Id = 900103, Name = "V/G Overrides Import", Overrides = "Imported categories", Value = "", Included = false });
+            list.Add(new TemplateProperty { Id = 900104, Name = "V/G Overrides RVT Links", Overrides = "Revit links", Value = "", Included = true });
+            return list;
+        }
+
+        public WriteResult TransferTemplate(long origin, IReadOnlyList<long> properties, IReadOnlyList<long> destinations, FilterMerge merge) => new WriteResult { Written = destinations.Count };
+
+        public Dictionary<long, double> LevelElevations() => LevelNames.Select((l, i) => (Id: 600000L + i, Elevation: i * 3500.0)).ToDictionary(x => x.Id, x => x.Elevation);
+
+        public List<ViewRangeRecord> ViewRanges()
+        {
+            var levels = LevelElevations().Keys.OrderBy(k => k).ToList();
+            var list = new List<ViewRangeRecord>();
+            foreach (var v in Views().Where(v => (v.Kind == "Floor Plan" || v.Kind == "Ceiling Plan") && !v.IsTemplate))
+            {
+                int i = Array.IndexOf(LevelNames, v.Level);
+                if (i < 0) continue;
+                long here = levels[i], above = i + 1 < levels.Count ? levels[i + 1] : -2;
+                bool rcp = v.Kind == "Ceiling Plan";
+                list.Add(new ViewRangeRecord
+                {
+                    Id = v.Id, Name = v.Name, Kind = v.Kind, Level = here, FromTemplate = v.Name.Contains("Furniture"),
+                    Top = new Core.Views.RangePlane(above, 0),
+                    Cut = new Core.Views.RangePlane(here, rcp ? 2300 : 1200),
+                    Bottom = new Core.Views.RangePlane(here, rcp ? 2300 : 0),
+                    Depth = rcp ? new Core.Views.RangePlane(above, 0) : new Core.Views.RangePlane(here, 0),
+                });
+            }
+            return list;
+        }
+
+        public WriteResult SetViewRanges(IReadOnlyList<ViewRangeRecord> ranges) => new WriteResult { Written = ranges.Count };
+
+        public List<KeyValuePair<string, long>> CategoriesOf(IReadOnlyList<long> elements) => new List<KeyValuePair<string, long>>
+        {
+            new KeyValuePair<string, long>("Doors", -2000023), new KeyValuePair<string, long>("Furniture", -2000080), new KeyValuePair<string, long>("Walls", -2000011),
+        };
+
+        public WriteResult HideCategoriesInViews(IReadOnlyList<long> categories, IReadOnlyList<long> views, bool hide) => new WriteResult { Written = views.Count };
+
         public List<KeyValuePair<string, long>> Levels() => LevelNames.Select((l, i) => new KeyValuePair<string, long>(l, 600000 + i)).ToList();
 
         public List<KeyValuePair<string, long>> PlanTypes() => new List<KeyValuePair<string, long>>
@@ -181,7 +266,7 @@ namespace CamelRoots.Studio
 
         public void OpenLater(long view) { }
 
-        public WriteResult HideInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide) => new WriteResult { Written = views.Count };
+        public WriteResult HideElementsInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide) => new WriteResult { Written = views.Count };
 
         public List<KeyValuePair<string, long>> ScopeBoxes() => new List<KeyValuePair<string, long>>
         {
@@ -556,6 +641,7 @@ namespace CamelRoots.Studio
                         "Discipline" => sh.Category.StartsWith("S", StringComparison.Ordinal) ? "Structure" : "Architecture",
                         "Sheet Group" => i < 5 ? "Plans" : "Elevations & Sections",
                         "Sheet Issue Date" => "2026-12-18",
+                        "Current Revision" => rec.Additional.Concat(rec.FromClouds).Select(id => SampleRevisions.FirstOrDefault(r => r.Id == id)).Where(r => r != null).OrderBy(r => r!.Sequence).Select(r => r!.Number).LastOrDefault() ?? "",
                         _ => "",
                     };
                 result.Add(rec);

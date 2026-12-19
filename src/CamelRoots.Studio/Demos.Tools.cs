@@ -154,12 +154,33 @@ namespace CamelRoots.Tools
 
     internal sealed partial class ViewManagerWindow
     {
-        internal void DemoTick(Func<ViewItem, bool> which) => _list.Tick(which);
-
-        internal void DemoHide(Func<ViewItem, bool> which)
+        /// <summary>Staged work on every tab: a rename, copies, a delete, values, a transfer and ranges.</summary>
+        internal void DemoStage(int tab)
         {
-            ShowTab(1);
-            _hideList.Tick(which);
+            var views = _all.Where(r => !r.View.IsTemplate).ToList();
+            foreach (var r in views.Where(r => r.Kind == "Floor Plan").Take(3)) r.On = true;
+            DuplicateTicked(Core.Views.ViewDuplicate.AsDependent);
+            var first = views.First(r => r.Kind == "Floor Plan");
+            first.Name = first.Name + " - GA";
+            first["Title on Sheet"] = "GROUND FLOOR GA";
+            var gone = views.FirstOrDefault(r => r.Kind == "Drafting");
+            if (gone != null) { gone.View.MarkedForDelete = true; gone.Changed(); }
+            var tpl = _all.Where(r => r.View.IsTemplate).ToList();
+            if (tpl.Count > 1) { tpl[1].Name = "Arch Plan 1:50 - Furniture"; tpl[0].On = true; }
+            foreach (var r in _ranges.Where(r => r.Kind == "Floor Plan").Take(4)) r.On = true;
+            var rr = _ranges.FirstOrDefault(r => r.Kind == "Floor Plan" && !r.Locked);
+            if (rr != null) rr.CutOffset = "1500";
+            ShowTab(tab);
+            if (tab == 2)
+            {
+                var origin = _origins.FirstOrDefault();
+                if (origin != null && _originGrid != null) _originGrid.SelectedItem = origin;
+                foreach (var p in _properties.Take(6)) p.On = true;
+                foreach (var p in _properties.Where(p => p.Item.Overrides == "Filters" || p.Item.Overrides == "Model categories")) p.On = true;
+                foreach (var d in _destinations.Take(2)) d.On = true;
+            }
+            Refilter();
+            Counts();
         }
     }
 

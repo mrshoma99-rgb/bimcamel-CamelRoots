@@ -80,15 +80,19 @@ namespace CamelRoots
 
                 var views = application.CreateRibbonPanel(TabName, "CamelRoots · Views and Sheets");
                 Add(views, "SheetMaker", "Sheet\nMaker", typeof(Commands.SheetMakerCommand), Glyphs.SheetMaker, "Fam.Views",
-                    "Create many sheets or placeholder sheets at once, and add revisions to many sheets.",
-                    "Pick a title block, paste number and name columns from Excel, and see every clash with existing " +
-                    "sheet numbers before the sheets are made.");
+                    "Sheets, placeholders, views on sheets and revisions on staging grids, applied at once.",
+                    "Make sheets from a template sheet or from placeholders, rename and number them by rule, place views, " +
+                    "add revisions, and round-trip the lists through Excel. Apply is one undo step.");
                 Add(views, "ViewMaker", "View\nMaker", typeof(Commands.ViewMakerCommand), Glyphs.ViewMaker, "Fam.Views",
                     "Plans for many levels, duplicates of many views, and a template on many views, at once.",
                     "Names come from a pattern and are checked against the project before anything is made.");
                 Add(views, "ViewManager", "View\nManager", typeof(Commands.ViewManagerCommand), Glyphs.ViewManager, "Fam.Views",
-                    "Every view and sheet in one list: find, open, delete, and hide elements in many views.",
-                    "Filter by kind and by whether a view is on a sheet. Hide or show the selection in many views at once.");
+                    "Views, view templates, template transfer and view ranges on staging grids.",
+                    "Rename, duplicate and delete views and templates, edit their values and round-trip them through Excel, " +
+                    "copy template properties onto other templates, and set plan view ranges in bulk.");
+                Add(views, "HideAcrossViews", "Hide Across\nViews", typeof(Commands.HideAcrossViewsCommand), Glyphs.Hide, "Fam.Views",
+                    "Hide or unhide the selected elements, or their categories, in many views at once.",
+                    "Elements mode hides only the selection; Category mode turns its categories off in Visibility/Graphics.");
                 Add(views, "AlignViews", "Align\nViews", typeof(Commands.AlignViewsCommand), Glyphs.AlignViews, "Fam.Views",
                     "Put viewports in the same place on every sheet.",
                     "Pick a reference viewport, tick the others, choose the point that lines up. One undo step.");

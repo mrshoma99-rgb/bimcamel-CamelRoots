@@ -167,70 +167,16 @@ namespace CamelRoots.Core.Sheets
         }
 
         /// <summary>Prefix, suffix and find/replace on the number or the name of each row.</summary>
-        public static int Rename(IEnumerable<StagedSheet> rows, bool number, string prefix, string suffix, string find, string with)
-        {
-            int changed = 0;
-            foreach (var r in rows)
-            {
-                var v = number ? r.Number : r.Name;
-                var next = v;
-                if (!string.IsNullOrEmpty(find)) next = Replace(next, find, with ?? "");
-                next = (prefix ?? "") + next + (suffix ?? "");
-                if (next == v) continue;
-                if (number) r.Number = next; else r.Name = next;
-                changed++;
-            }
-            return changed;
-        }
-
-        private static string Replace(string s, string find, string with)
-        {
-            int at = 0;
-            var sb = new System.Text.StringBuilder();
-            while (true)
-            {
-                int i = s.IndexOf(find, at, StringComparison.OrdinalIgnoreCase);
-                if (i < 0) { sb.Append(s, at, s.Length - at); break; }
-                sb.Append(s, at, i - at).Append(with);
-                at = i + find.Length;
-            }
-            return sb.ToString();
-        }
+        public static int Rename(IEnumerable<StagedSheet> rows, bool number, string prefix, string suffix, string find, string with) =>
+            BatchNames.Rename(rows.Select(r => r.Values), number ? StagedSheet.NumberKey : StagedSheet.NameKey, prefix, suffix, find, with);
 
         /// <summary>The value one rule builds for the row at a position (0-based).</summary>
-        public static string Build(StagedSheet row, IReadOnlyList<BuildPart> parts, string separator, int position)
-        {
-            var sb = new System.Text.StringBuilder();
-            bool first = true;
-            foreach (var p in parts)
-            {
-                string v = p.Type switch
-                {
-                    BuildPart.Kind.Parameter => row.Values[p.Text],
-                    BuildPart.Kind.Custom => p.Text,
-                    _ => (p.Start + p.Step * position).ToString(new string('0', Math.Max(1, p.Digits)), CultureInfo.InvariantCulture),
-                };
-                if (v.Length == 0) continue;
-                if (!first) sb.Append(p.Separator ?? separator);
-                sb.Append(v);
-                first = false;
-            }
-            return sb.ToString();
-        }
+        public static string Build(StagedSheet row, IReadOnlyList<BuildPart> parts, string separator, int position) =>
+            BatchNames.Build(row.Values, parts, separator, position);
 
         /// <summary>Build Number or Build Name for every row, in order.</summary>
-        public static int BuildAll(IReadOnlyList<StagedSheet> rows, bool number, IReadOnlyList<BuildPart> parts, string separator)
-        {
-            int changed = 0;
-            for (int i = 0; i < rows.Count; i++)
-            {
-                var v = Build(rows[i], parts, separator, i);
-                if (v == (number ? rows[i].Number : rows[i].Name)) continue;
-                if (number) rows[i].Number = v; else rows[i].Name = v;
-                changed++;
-            }
-            return changed;
-        }
+        public static int BuildAll(IReadOnlyList<StagedSheet> rows, bool number, IReadOnlyList<BuildPart> parts, string separator) =>
+            BatchNames.BuildAll(rows.Select(r => r.Values).ToList(), number ? StagedSheet.NumberKey : StagedSheet.NameKey, parts, separator);
 
         /// <summary>Copies of a row, numbered on from it past every number already used.</summary>
         public static List<StagedSheet> Duplicate(StagedSheet source, int copies, SheetCopyOptions options, IEnumerable<StagedSheet> all)

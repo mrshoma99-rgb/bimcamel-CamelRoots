@@ -233,7 +233,7 @@ namespace CamelRoots.Host
             return r;
         }
 
-        public WriteResult HideInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide)
+        public WriteResult HideElementsInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide)
         {
             var r = new WriteResult();
             var ids = elements.Select(Compat.Id).ToList();

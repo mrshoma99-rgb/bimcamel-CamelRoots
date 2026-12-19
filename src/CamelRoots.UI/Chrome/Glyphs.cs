@@ -66,6 +66,7 @@ namespace CamelRoots.UI
         /// <summary>Points: a survey cross with a target.</summary>
         public const string Points = "M12,7 A5,5 0 1 0 12.01,7 M12,2 L12,8 M12,16 L12,22 M2,12 L8,12 M16,12 L22,12";
         /// <summary>Hide in Views: an eye with a strike.</summary>
+        public const string Lock = "M6,11 L18,11 L18,21 L6,21 Z M8.5,11 L8.5,7.5 C8.5,3.5 15.5,3.5 15.5,7.5 L15.5,11 M12,15 L12,17";
         public const string Hide = "M2,12 C6,5 18,5 22,12 C18,19 6,19 2,12 Z M12,9.5 A2.5,2.5 0 1 0 12.01,9.5 M4,20 L20,4";
         /// <summary>Family Editor: a family shape with a pencil.</summary>
         public const string ModelAudit = "M4,3 L16,3 L20,7 L20,13 M4,3 L4,21 L12,21 M8,8 L14,8 M8,12 L12,12 M17,15 A3,3 0 1 0 17.01,15 M19.2,19.2 L22,22";

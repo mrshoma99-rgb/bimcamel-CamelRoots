@@ -77,7 +77,7 @@ namespace CamelRoots.Tools
         private int _tab;
 
         public SheetMakerWindow(IModel model, IntPtr owner)
-            : base("Sheet Maker", "Sheets, views on sheets and revisions, staged then applied", "Fam.Views", Glyphs.SheetMaker, owner, 1180, 720)
+            : base("Sheet Maker", "Sheets, views and revisions in bulk", "Fam.Views", Glyphs.SheetMaker, owner, 1180, 720)
         {
             _model = model;
             _titleBlocks = model.TitleBlocks().OrderBy(t => t.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
