@@ -68,7 +68,11 @@ namespace CamelRoots.UI
             stack.Children.Add(_preview);
 
             var paletteBox = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 4, 6, 2), AllowDrop = true,
-                Child = new ScrollViewer { Content = _palette, MaxHeight = 132, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+                Child = new StackPanel { Children =
+                {
+                    new Border { Margin = new Thickness(0, 0, 0, 4), Child = Ui.Text(Tr.T("Click or drag to add"), Ui.Caption, "Faint", FontWeights.SemiBold) },
+                    new ScrollViewer { Content = _palette, MaxHeight = 132, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
+                } } };
             paletteBox.SetResourceReference(Border.BackgroundProperty, "Card2");
             paletteBox.SetResourceReference(Border.BorderBrushProperty, "Bd");
             paletteBox.ToolTip = "Click a token to add it, or drag it into the name. Drag a chip here to remove it.";
@@ -169,9 +173,7 @@ namespace CamelRoots.UI
         private void BuildPalette()
         {
             _palette.Children.Clear();
-            var add = Ui.Text("Add", Ui.Caption, "Faint", FontWeights.SemiBold);
-            add.Margin = new Thickness(0, 0, 8, 2);
-            _palette.Children.Add(add);
+
             foreach (var (key, label) in _tokens)
             {
                 var chip = Chip(label, token: true, removable: false);
@@ -202,6 +204,12 @@ namespace CamelRoots.UI
         private void Render()
         {
             _lane.Children.Clear();
+            if (_parts.Count == 0)
+            {
+                var hint = Ui.Text(Tr.T("Click a token below, or drag one here"), Ui.Small, "Faint");
+                hint.Margin = new Thickness(4, 4, 0, 4);
+                _lane.Children.Add(hint);
+            }
             for (int i = 0; i < _parts.Count; i++)
             {
                 int index = i;

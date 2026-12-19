@@ -71,20 +71,27 @@ namespace CamelRoots.Tools
 
             var all = Ui.Button("All", () => SetAll(true), Weight.Quiet, tip: "Tick every view shown");
             var none = Ui.Button("None", () => SetAll(false), Weight.Quiet, tip: "Untick every view shown");
-            var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search views", 220);
-            var head = ToolWindow.ListHeader(title, _count, all, none, search);
+            var head = ToolWindow.ListHeader(title, _count, all, none);
 
+            // One filter row under the title, like every other list: what to show on the
+            // left, the search filling the rest up to the list's right edge.
             var kind = Ui.Combo(Kinds, Kinds[0], v => { _kind = Array.IndexOf(Kinds, v); Refilter(); }, 200);
             System.Windows.Automation.AutomationProperties.SetName(kind, "Show");
-            var filters = Widgets.Row(Ui.Text("Show", Ui.Small, "Muted"), kind);
+            var left = Widgets.Row(Ui.Text("Show", Ui.Small, "Muted"), kind);
             if (showUnplaced)
             {
                 var c = Ui.Check("Not on a sheet only", false, v => { _unplaced = v; Refilter(); });
-                c.Margin = new Thickness(16, 0, 0, 0);
+                c.Margin = new Thickness(8, 0, 12, 0);
                 c.VerticalAlignment = VerticalAlignment.Center;
-                filters.Children.Add(c);
+                left.Children.Add(c);
             }
-            filters.Margin = new Thickness(0, 0, 0, 8);
+            left.VerticalAlignment = VerticalAlignment.Center;
+            var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search views");
+            search.MinWidth = 160;
+            var filters = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 0, 0, 8) };
+            DockPanel.SetDock(left, Dock.Left);
+            filters.Children.Add(left);
+            filters.Children.Add(search);
             return Widgets.Fill(g, head, filters);
         }
 

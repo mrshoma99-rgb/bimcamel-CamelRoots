@@ -321,6 +321,17 @@ namespace CamelRoots.UI
             var split = Widgets.Splitter();
             System.Windows.Controls.Grid.SetColumn(split, 1);
             var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options };
+            // When the options overflow, the scrollbar takes its own lane instead of covering
+            // the right edge of the fields.
+            if (options is FrameworkElement fe)
+            {
+                var baseMargin = fe.Margin;
+                scroll.ScrollChanged += (s, e) =>
+                {
+                    double right = scroll.ComputedVerticalScrollBarVisibility == System.Windows.Visibility.Visible ? baseMargin.Right + 12 : baseMargin.Right;
+                    if (fe.Margin.Right != right) fe.Margin = new Thickness(baseMargin.Left, baseMargin.Top, right, baseMargin.Bottom);
+                };
+            }
             System.Windows.Controls.Grid.SetColumn(scroll, 2);
             g.Children.Add(data);
             g.Children.Add(split);
