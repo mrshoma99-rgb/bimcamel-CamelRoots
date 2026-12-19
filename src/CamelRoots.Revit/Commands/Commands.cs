@@ -104,6 +104,12 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class ModelAuditCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ModelAuditWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class PointsCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new PointsWindow(m, owner));

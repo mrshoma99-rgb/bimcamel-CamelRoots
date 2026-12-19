@@ -507,5 +507,51 @@ namespace CamelRoots.Studio
                 new KeyValuePair<string, List<long>>("Sections and elevations", sheets.Skip(4).Take(2).ToList()),
             };
         }
+
+        // ── Model Audit ──
+
+        public List<Core.Audit.TypeUse> FamilyTypeUse()
+        {
+            var placed = _elements.Values.GroupBy(e => e.TypeId).ToDictionary(g => g.Key, g => g.Count());
+            var result = new List<Core.Audit.TypeUse>();
+            long fam = 700000;
+            foreach (var g in _elements.Values.Where(e => !e.Category.IsAnnotation).GroupBy(e => (e.Category.Name, e.Family)))
+            {
+                var types = g.GroupBy(e => e.TypeId).ToList();
+                fam++;
+                foreach (var t in types) result.Add(new Core.Audit.TypeUse(fam, g.Key.Family, t.Key, t.First().Type, g.Key.Name, placed[t.Key]));
+                // Every other family carries a spare type nobody placed.
+                if (fam % 2 == 0) result.Add(new Core.Audit.TypeUse(fam, g.Key.Family, fam * 10 + 1, "Spare " + (fam % 7), g.Key.Name, 0));
+            }
+            string[][] loaded =
+            {
+                new[] { "Furniture", "Sofa-Corbu", "Sofa-Corbu", "Sofa-Pensi" },
+                new[] { "Furniture", "Chair-Breuer", "Chair-Breuer" },
+                new[] { "Doors", "Door-Double-Sliding", "1800 x 2100", "2400 x 2100" },
+                new[] { "Plumbing Fixtures", "Urinal-Wall", "Standard" },
+                new[] { "Lighting Fixtures", "Pendant-Globe", "300mm", "450mm" },
+                new[] { "Generic Models", "Reception Desk", "Reception Desk" },
+            };
+            foreach (var f in loaded)
+            {
+                fam++;
+                for (int i = 2; i < f.Length; i++) result.Add(new Core.Audit.TypeUse(fam, f[1], fam * 10 + i, f[i], f[0], 0, inPlace: f[1] == "Reception Desk"));
+            }
+            return result;
+        }
+
+        public List<Core.Audit.WarningRecord> Warnings()
+        {
+            var ids = _elements.Keys.ToList();
+            var list = new List<Core.Audit.WarningRecord>();
+            for (int i = 0; i < 37; i++) list.Add(new Core.Audit.WarningRecord("Highlighted walls overlap. One of them may be ignored when Revit finds room boundaries. Use Cut Geometry to embed one wall within the other.", new[] { ids[i * 3], ids[i * 3 + 1] }));
+            for (int i = 0; i < 12; i++) list.Add(new Core.Audit.WarningRecord("There are identical instances in the same place. This will result in double counting in schedules.", new[] { ids[200 + i], ids[201 + i] }));
+            for (int i = 0; i < 6; i++) list.Add(new Core.Audit.WarningRecord("Room is not in a properly enclosed region", new[] { ids[400 + i] }));
+            for (int i = 0; i < 3; i++) list.Add(new Core.Audit.WarningRecord("Elements have duplicate 'Mark' values.", new[] { ids[500 + i], ids[510 + i] }));
+            list.Add(new Core.Audit.WarningRecord("Line is slightly off axis and may cause inaccuracies.", new[] { ids[600] }));
+            return list;
+        }
+
+        public WriteResult DeleteElements(IReadOnlyList<long> ids, string undoName) => new WriteResult { Written = ids.Count };
     }
 }

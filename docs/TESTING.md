@@ -57,6 +57,14 @@ real project.
 - [ ] A sheet with a revision cloud lists that revision as "(cloud)", and Remove leaves it.
 - [ ] Adding an issued revision: if Revit refuses it, the failure is listed per sheet and the rest are written.
 
+**Model Audit**
+- [ ] On a real project the window opens in a few seconds; the counts match Manage > Purge Unused (families) and Manage > Warnings (warnings).
+- [ ] Profiles, title blocks, tags, railing parts, curtain panels and in-place families are never listed as unused.
+- [ ] Purge four ticked families and one type; one undo step brings them back. A family Revit refuses is listed with its reason.
+- [ ] Delete two loose views; the counts update.
+- [ ] Tick a warning group, Select elements: the window closes with those elements selected.
+- [ ] Save report: the workbook has Summary, Unused families, Views on no sheet and Warnings sheets.
+
 **Section Box**
 - [ ] With a selection, fits the box in the active 3D view; from a plan, uses the CamelRoots 3D view.
 

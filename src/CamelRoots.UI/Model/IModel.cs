@@ -142,7 +142,7 @@ namespace CamelRoots.Model
     /// Calls happen on the UI thread while a tool window is modal over Revit, which is Revit's
     /// API thread, so the Revit implementation can read and write directly.
     /// </summary>
-    internal interface IModel : IParameterModel, IViewModel, IAlignModel, IExportModel, ITableModel, IPointModel, IScheduleModel, IFamilyModel, ISheetModel
+    internal interface IModel : IParameterModel, IViewModel, IAlignModel, IExportModel, ITableModel, IPointModel, IScheduleModel, IFamilyModel, ISheetModel, IAuditModel
     {
         /// <summary>The document's title, without extension.</summary>
         string Title { get; }

@@ -157,6 +157,18 @@ namespace CamelRoots.Model
         List<KeyValuePair<string, List<long>>> PrintSets();
     }
 
+    // ── Model Audit ──
+
+    internal interface IAuditModel
+    {
+        /// <summary>Every loadable family type with how many instances are placed.</summary>
+        List<Core.Audit.TypeUse> FamilyTypeUse();
+        /// <summary>Every warning the model reports.</summary>
+        List<Core.Audit.WarningRecord> Warnings();
+        /// <summary>Delete families or types in one transaction; each one that can't go is a failure.</summary>
+        WriteResult DeleteElements(IReadOnlyList<long> ids, string undoName);
+    }
+
     // ── Sheet Maker: revisions ──
 
     internal sealed class RevisionItem

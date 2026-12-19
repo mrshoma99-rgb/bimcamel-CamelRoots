@@ -5,7 +5,8 @@ Shipped:
 - **Data:** Data Link (elements, types, schedules out and back in; linked
   models read only), Bulk Edit (formulas from other parameters, "only where"
   conditions shared with Smart Filter), Renumber, Parameter Manager.
-- **Model:** Smart Filter, Rename, Family Editor, Section Box.
+- **Model:** Smart Filter, Rename, Family Editor, Model Audit (unused families,
+  loose views, warnings, Excel report), Section Box.
 - **Views and sheets:** Sheet Maker (sheets, placeholders, revisions on many
   sheets), View Maker (plans per level, duplicates,
   dependents per scope box, templates), View Manager, Align Views (box, corners,
@@ -18,9 +19,6 @@ Shipped:
   optional code signing in the release.
 
 Next, once the in-Revit checks in [TESTING.md](TESTING.md) pass on 2023 and 2027:
-
-## Model
-- **Purge and audit.** Unused families, views not on sheets, warnings by type, in one report.
 
 ## Suite
 - **Translations.** Italian first, from the template in `src/CamelRoots.UI/Resources/lang`.

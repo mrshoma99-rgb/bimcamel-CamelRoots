@@ -38,7 +38,8 @@ namespace CamelRoots
                     "Export parameters to Excel, edit them, and import them back.",
                     "Pick categories and parameters, then export one sheet per category. Instance, type and read-only " +
                     "parameters are colour coded. On import every change is listed for review before anything is " +
-                    "written, and the whole import is one undo step. Parameters can also be edited in a grid without Excel.");
+                    "written, and the whole import is one undo step. Parameters can also be edited in a grid without Excel, " +
+                    "schedules exported, and loaded links read (read only).");
                 Add(data, "Renumber", "Renumber", typeof(Commands.RenumberCommand), Glyphs.Renumber, "Fam.Data",
                     "Give elements sequential values: marks, room numbers, any text or integer parameter.",
                     "Number in reading order, left to right, bottom to top, along a picked line, or in selection order. " +
@@ -47,7 +48,8 @@ namespace CamelRoots
                 Add(data, "BulkEdit", "Bulk\nEdit", typeof(Commands.BulkEditCommand), Glyphs.BulkEdit, "Fam.Data",
                     "Change one parameter on many elements at once.",
                     "Set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another " +
-                    "parameter, change case or clear. Every change is listed for review first; type parameters are written once per type.");
+                    "parameter, build from other parameters, change case or clear, optionally only where conditions match. " +
+                    "Every change is listed for review first; type parameters are written once per type.");
                 Add(data, "ParameterManager", "Parameter\nManager", typeof(Commands.ParameterManagerCommand), Glyphs.Parameters, "Fam.Data",
                     "Add, create and remove project and shared parameters in bulk.",
                     "See every project parameter with its categories, add shared parameters to many categories at once, " +
@@ -64,13 +66,17 @@ namespace CamelRoots
                 Add(model, "FamilyEditor", "Family\nEditor", typeof(Commands.FamilyEditorCommand), Glyphs.FamilyEditor, "Fam.Model",
                     "Edit family types and parameters across many loaded families at once.",
                     "One row per family type, edited in a grid; every change is reviewed, written into each family and loaded back.");
+                Add(model, "ModelAudit", "Model\nAudit", typeof(Commands.ModelAuditCommand), Glyphs.ModelAudit, "Fam.Model",
+                    "Unused families, views on no sheet and warnings, in one report.",
+                    "Purge unused families and types, delete loose views, select the elements behind each kind of warning, " +
+                    "and save everything as an Excel report.");
                 Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Inspect",
                     "Box the selection in a 3D view.",
                     "Uses the active 3D view, or a 'CamelRoots Section Box' view made once per project.");
 
                 var views = application.CreateRibbonPanel(TabName, "CamelRoots · Views and Sheets");
                 Add(views, "SheetMaker", "Sheet\nMaker", typeof(Commands.SheetMakerCommand), Glyphs.SheetMaker, "Fam.Views",
-                    "Create many sheets at once from a pasted list or a numbered series.",
+                    "Create many sheets or placeholder sheets at once, and add revisions to many sheets.",
                     "Pick a title block, paste number and name columns from Excel, and see every clash with existing " +
                     "sheet numbers before the sheets are made.");
                 Add(views, "ViewMaker", "View\nMaker", typeof(Commands.ViewMakerCommand), Glyphs.ViewMaker, "Fam.Views",
@@ -83,8 +89,8 @@ namespace CamelRoots
                     "Put viewports in the same place on every sheet.",
                     "Pick a reference viewport, tick the others, choose the point that lines up. One undo step.");
                 Add(views, "BatchExport", "Batch\nExport", typeof(Commands.BatchExportCommand), Glyphs.BatchExport, "Fam.Views",
-                    "Export sheets and views to PDF, DWG, images, IFC and NWC in one run.",
-                    "File names from a pattern with sheet parameters, combined or separate PDFs, saved export setups.");
+                    "Export sheets and views to PDF, DWG, DWF, DGN, images, IFC and NWC in one run.",
+                    "File names from tokens with sheet parameters, combined or separate PDFs, saved export setups, Revit print sets.");
                 Add(views, "TableImport", "Table\nImport", typeof(Commands.TableImportCommand), Glyphs.TableImport, "Fam.Views",
                     "Turn an Excel sheet into a drafting view, ready to place on a sheet.",
                     "Drawn as Revit text and lines, sized to the content, so it prints sharp and needs no link.");

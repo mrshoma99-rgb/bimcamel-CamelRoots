@@ -40,6 +40,20 @@ namespace CamelRoots.Tools
         }
     }
 
+    internal sealed partial class ModelAuditWindow
+    {
+        internal void DemoTickUnused(int count)
+        {
+            foreach (var u in _unused.Where(u => u.Item.WholeFamily).Take(count)) u.On = true;
+        }
+
+        internal void DemoWarnings()
+        {
+            ShowTab(2);
+            if (_warnings.Count > 0) _warnings[0].On = true;
+        }
+    }
+
     internal sealed partial class SheetMakerWindow
     {
         internal void DemoRevisions(string[] sheetNumbers, string[] revisionNumbers)

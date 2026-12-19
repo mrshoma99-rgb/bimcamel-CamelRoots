@@ -196,6 +196,9 @@ namespace CamelRoots.UI
                     off.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("Faint")));
                     break;
             }
+            // The button's own Foreground and its glyph's brush are set directly, which a template
+            // trigger can't override, so a disabled button also fades as a whole.
+            off.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45, "b"));
             t.Triggers.Add(hover);
             t.Triggers.Add(press);
             t.Triggers.Add(off);

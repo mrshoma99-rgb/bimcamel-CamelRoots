@@ -108,17 +108,19 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Only where"));
             o.Children.Add(Ui.Muted("Leave this empty to change every element of the ticked categories."));
-            var whereHead = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 6, 0, 6) };
-            whereHead.Children.Add(_where.MatchRow);
-            var load = Ui.Button("", LoadRules, Weight.Quiet, Glyphs.Folder, "Load a rule set saved in Smart Filter or here");
-            var save = Ui.Button("", SaveRules, Weight.Quiet, Glyphs.Save, "Save these conditions as a rule set");
+            _where.MatchRow.Margin = new Thickness(0, 6, 0, 8);
+            o.Children.Add(_where.MatchRow);
+            o.Children.Add(_where.Rows);
+            // Add on the left, the rule-set file actions on the right, like Smart Filter's rules card.
+            var load = Ui.Button("Load", LoadRules, Weight.Quiet, Glyphs.Folder, "Load a rule set saved in Smart Filter or here");
+            var save = Ui.Button("Save", SaveRules, Weight.Quiet, Glyphs.Save, "Save these conditions as a rule set");
+            var whereFoot = new DockPanel { LastChildFill = false };
             DockPanel.SetDock(save, Dock.Right);
             DockPanel.SetDock(load, Dock.Right);
-            whereHead.Children.Add(save);
-            whereHead.Children.Add(load);
-            o.Children.Add(whereHead);
-            o.Children.Add(_where.Rows);
-            o.Children.Add(_where.AddButton);
+            whereFoot.Children.Add(save);
+            whereFoot.Children.Add(load);
+            whereFoot.Children.Add(_where.AddButton);
+            o.Children.Add(whereFoot);
             _where.Changed += WhereChanged;
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Check("Only change empty values", false, v => _onlyEmpty = v, "Leave elements that already have a value alone"));
