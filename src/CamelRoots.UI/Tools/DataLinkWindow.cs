@@ -30,6 +30,7 @@ namespace CamelRoots.Tools
         private readonly IModel _model;
         private Scope _scope;
         private bool _annotation;
+        private bool _perType;
 
         private readonly ObservableCollection<PickRow<CategoryInfo>> _categories = new ObservableCollection<PickRow<CategoryInfo>>();
         private readonly ObservableCollection<PickRow<ParamInfo>> _available = new ObservableCollection<PickRow<ParamInfo>>();
@@ -46,14 +47,17 @@ namespace CamelRoots.Tools
 
             AddTab("Model categories", () => { _annotation = false; return Main(); });
             AddTab("Annotation categories", () => { _annotation = true; return Main(); });
+            AddTab("Schedules", SchedulesTab);
 
-            AddAction(Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit"));
-            AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook, review the changes, then write them"));
-            AddAction(Ui.Button("Export to Excel", Export, Weight.Primary, Glyphs.Onward));
+            AddAction(Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit"), 0, 1);
+            AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook, review the changes, then write them"), 0, 1);
+            AddAction(Ui.Button("Export to Excel", Export, Weight.Primary, Glyphs.Onward), 0, 1);
+            AddAction(Ui.Button("Export schedules", ExportSchedules, Weight.Primary, Glyphs.Onward), 2);
         }
 
         protected override void OnTabShown(int index)
         {
+            if (index == 2) { ScheduleStatus(); return; }
             bool wantAnnotation = index == 1;
             if (_annotation != wantAnnotation || _categories.Count == 0)
             {
@@ -68,7 +72,10 @@ namespace CamelRoots.Tools
             if (_main != null) return _main;
 
             var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
-            var scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope);
+            var perLabel = Ui.Text("One row per", Ui.Small, "Muted");
+            perLabel.Margin = new Thickness(24, 0, 0, 0);
+            var per = Ui.Segments(new[] { "Element", "Type" }, 0, i => { _perType = i == 1; Status(_perType ? "One row per type: only type parameters are exported, with how many instances each type has." : ""); });
+            var scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
             var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements");
@@ -171,6 +178,50 @@ namespace CamelRoots.Tools
             }
         }
 
+        // ── Schedules ──
+
+        private readonly ObservableCollection<PickRow<ScheduleItem>> _schedules = new ObservableCollection<PickRow<ScheduleItem>>();
+        private readonly DataGrid _schedulePreview = RowsGrid.Make();
+        private readonly TextBlock _scheduleTitle = Ui.Text("", Ui.Small, "Faint");
+
+        private UIElement SchedulesTab()
+        {
+            foreach (var s in _model.Schedules().OrderBy(s => s.Name, Core.Text.NaturalComparer.Instance))
+                _schedules.Add(new PickRow<ScheduleItem>(s, s.Name, s.Category));
+            var list = Widgets.TickList("Schedules", _schedules, ScheduleStatus, out var grid, "", showDetail: true, detailHeader: "Category");
+            grid.SelectionChanged += (s, e) => { if (grid.SelectedItem is PickRow<ScheduleItem> r) PreviewSchedule(r.Item); };
+            var preview = Widgets.Fill(_schedulePreview, ToolWindow.ListHeader("Preview", _scheduleTitle));
+            var first = _schedules.FirstOrDefault();
+            if (first != null) PreviewSchedule(first.Item);
+            return Widgets.ColumnsSized(14, new[] { new GridLength(340), new GridLength(1, GridUnitType.Star) }, list, preview);
+        }
+
+        private void PreviewSchedule(ScheduleItem s)
+        {
+            var rows = _model.ReadSchedule(s.Id);
+            RowsGrid.Fill(_schedulePreview, rows, true, 300);
+            _scheduleTitle.Text = s.Name + " · " + Math.Max(0, rows.Count - 1) + " rows";
+        }
+
+        private void ScheduleStatus()
+        {
+            int n = _schedules.Count(s => s.On);
+            Status(n == 0 ? "Tick the schedules to export. Each one becomes a sheet, exactly as Revit shows it." : n + (n == 1 ? " schedule" : " schedules") + " to export.");
+        }
+
+        private void ExportSchedules()
+        {
+            var ticked = _schedules.Where(s => s.On).Select(s => s.Item).ToList();
+            if (ticked.Count == 0) { ScheduleStatus(); return; }
+            var dlg = new SaveFileDialog { Filter = "Excel workbook (*.xlsx)|*.xlsx", FileName = _model.Title + " - Schedules.xlsx", OverwritePrompt = true };
+            if (dlg.ShowDialog(this) != true) return;
+            var data = ticked.Select(s => new KeyValuePair<string, List<string?[]>>(s.Name, _model.ReadSchedule(s.Id))).ToList();
+            try { ScheduleWorkbook.WriteFile(dlg.FileName, data); }
+            catch (IOException ex) { Status("Could not write the file. Is it open in Excel? " + ex.Message, Tone.Bad); return; }
+            Status("Exported " + ticked.Count + " schedules to " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
+            try { Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); } catch (Exception) { }
+        }
+
         /// <summary>One table per ticked category, with the selected parameters that category carries.</summary>
         private List<ParamTable>? BuildTables()
         {
@@ -183,9 +234,10 @@ namespace CamelRoots.Tools
             foreach (var c in cats)
             {
                 var carried = new HashSet<string>(_paramCache.TryGetValue(c.Id, out var ps) ? ps.Select(p => p.Key) : Enumerable.Empty<string>());
-                var columns = _selected.Select(s => s.Item).Where(p => carried.Contains(p.Key)).Select(p => p.ToColumn()).ToList();
+                var columns = _selected.Select(s => s.Item).Where(p => carried.Contains(p.Key) && (!_perType || p.OnType)).Select(p => p.ToColumn()).ToList();
                 int at = done;
-                tables.Add(_model.Read(c.Name, c.Elements, columns, f => Progress((at + f) / cats.Count)));
+                if (_perType) tables.Add(_model.ReadTypes(c.Name + " types", c.Elements, columns));
+                else tables.Add(_model.Read(c.Name, c.Elements, columns, f => Progress((at + f) / cats.Count)));
                 done++;
             }
             Progress(-1);

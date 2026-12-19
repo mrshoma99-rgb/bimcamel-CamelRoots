@@ -16,7 +16,7 @@ namespace CamelRoots.Studio
     /// window looks the way it does on a real project. Deterministic, so screenshots are stable.
     /// Writes change the in-memory values, so the windows can be clicked through end to end.
     /// </summary>
-    internal sealed class SampleModel : IModel
+    internal sealed partial class SampleModel : IModel
     {
         private sealed class Elem
         {
@@ -43,7 +43,7 @@ namespace CamelRoots.Studio
             public Func<Elem, int, string?> Value;
         }
 
-        private static readonly string[] Levels = { "Level 0", "Level 1", "Level 2", "Level 3", "Roof" };
+        private static readonly string[] LevelNames = { "Level 0", "Level 1", "Level 2", "Level 3", "Roof" };
 
         private readonly List<CategoryInfo> _categories = new List<CategoryInfo>();
         private readonly Dictionary<long, Elem> _elements = new Dictionary<long, Elem>();
@@ -102,7 +102,7 @@ namespace CamelRoots.Studio
             });
             Add("Rooms", 48, false, new[] { ("Room", "") }, new List<Spec>(), new[]
             {
-                S("i:bip:-1006901", "Number", ColumnKind.Instance, ValueKind.Text, "Identity Data", (e, i) => (100 * (Array.IndexOf(Levels, e.Level) + 1) + i % 12 + 1).ToString(CultureInfo.InvariantCulture)),
+                S("i:bip:-1006901", "Number", ColumnKind.Instance, ValueKind.Text, "Identity Data", (e, i) => (100 * (Array.IndexOf(LevelNames, e.Level) + 1) + i % 12 + 1).ToString(CultureInfo.InvariantCulture)),
                 S("i:bip:-1006900", "Name", ColumnKind.Instance, ValueKind.Text, "Identity Data", (e, i) => new[] { "Office", "Meeting", "Corridor", "WC", "Store", "Kitchen", "Reception", "Plant" }[i % 8]),
                 S("i:bip:-1006904", "Department", ColumnKind.Instance, ValueKind.Text, "Identity Data", (e, i) => i % 3 == 0 ? "Sales" : i % 3 == 1 ? "Engineering" : "Shared"),
                 S("i:bip:-1006902", "Area", ColumnKind.ReadOnly, ValueKind.Number, "Dimensions", (e, i) => (8 + (i * 13) % 60).ToString(CultureInfo.InvariantCulture) + ".40 m²"),
@@ -133,7 +133,7 @@ namespace CamelRoots.Studio
                 _families.Add(new NamedItem(_next++, name, "family", cat));
             foreach (var e in _elements.Values.GroupBy(x => x.TypeId).Select(g => g.First()))
                 _types.Add(new NamedItem(e.TypeId, e.Type.Length == 0 ? e.Family : e.Type, "type|" + e.Family, e.Category.Name + " · " + e.Family));
-            foreach (var level in Levels)
+            foreach (var level in LevelNames)
             {
                 _views.Add(new NamedItem(_next++, level, "view|FloorPlan", "FloorPlan"));
                 _views.Add(new NamedItem(_next++, level, "view|CeilingPlan", "CeilingPlan"));
@@ -169,7 +169,7 @@ namespace CamelRoots.Studio
             for (int i = 0; i < count; i++)
             {
                 int t = (i * 7 + i / 5) % types.Length;
-                var level = Levels[Math.Min(Levels.Length - 1, i * Levels.Length / Math.Max(1, count))];
+                var level = LevelNames[Math.Min(LevelNames.Length - 1, i * LevelNames.Length / Math.Max(1, count))];
                 double x = (i * 37 % 61) * 1.8, y = (i * 53 % 29) * 2.4;
                 var e = new Elem
                 {
@@ -255,6 +255,8 @@ namespace CamelRoots.Studio
 
         public ParamTable CurrentFor(ParamTable edited)
         {
+            if (edited.IndexOfKey("@count") >= 0)
+                return ReadTypes(edited.Name, edited.Rows.Select(r => r.ElementId).ToList(), edited.Columns.Where(c => c.Key.StartsWith("t:", StringComparison.Ordinal)).ToList());
             var columns = new List<ParamColumn>();
             var ids = edited.Rows.Select(r => r.ElementId).Where(_elements.ContainsKey).ToList();
             var specs = ids.Select(i => _elements[i].Category.Id).Distinct().SelectMany(c => _specs[c]).ToList();
@@ -272,7 +274,7 @@ namespace CamelRoots.Studio
             var result = new WriteResult();
             foreach (var c in changes)
             {
-                if (c.IsType && _typeValues.TryGetValue(c.TargetId, out var tv)) { tv[c.Column.Key] = c.NewValue; result.Written++; }
+                if ((c.IsType || !_elements.ContainsKey(c.TargetId)) && _typeValues.TryGetValue(c.TargetId, out var tv)) { tv[c.Column.Key] = c.NewValue; result.Written++; }
                 else if (_elements.TryGetValue(c.TargetId, out var e)) { e.Values[c.Column.Key] = c.NewValue; result.Written++; }
                 else result.Failures.Add(c.Table + " row " + c.SourceRow + ": the element no longer exists.");
             }

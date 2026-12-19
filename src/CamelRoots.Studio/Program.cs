@@ -32,6 +32,21 @@ namespace CamelRoots.Studio
             ("renumber", "Renumber", Renumber),
             ("rename", "Rename", Rename),
             ("sheet-maker", "Sheet Maker", SheetMaker),
+            ("data-link-schedules", "Data Link: schedules", DataLinkSchedules),
+            ("bulk-edit", "Bulk Edit", BulkEdit),
+            ("parameter-manager", "Parameter Manager: project parameters", ParamsProject),
+            ("parameter-manager-add", "Parameter Manager: add from a shared file", ParamsAdd),
+            ("parameter-manager-create", "Parameter Manager: create shared parameters", ParamsCreate),
+            ("view-maker", "View Maker: plans per level", ViewMaker),
+            ("view-maker-duplicate", "View Maker: duplicate views", ViewMakerDuplicate),
+            ("view-manager", "View Manager", ViewManager),
+            ("view-manager-hide", "View Manager: hide elements in views", ViewManagerHide),
+            ("align-views", "Align Views", AlignViews),
+            ("batch-export", "Batch Export", BatchExport),
+            ("table-import", "Table Import", TableImport),
+            ("points", "Points: export coordinates", PointsExport),
+            ("points-place", "Points: place points", PointsPlace),
+            ("point-clouds", "Points: point clouds", PointClouds),
         };
 
         [STAThread]
@@ -146,6 +161,126 @@ namespace CamelRoots.Studio
             var paste = Find<TextBox>(w, t => t.AcceptsReturn);
             if (paste != null)
                 paste.Text = "A-104\tThird Floor Plan\nA-105\tRoof Plan\nA-101\tGround Floor Plan\nA-202\tElevations - Courtyard\nA-302\tSections - Core\nA-401\tStair Details\nA-402\tToilet Details\nA-501\t\nA-602\tWindow Schedule";
+            return w;
+        }
+
+        private static Window DataLinkSchedules()
+        {
+            var w = new DataLinkWindow(NoSelection(), IntPtr.Zero);
+            w.DemoSchedules(new[] { "Door Schedule", "Room Schedule" });
+            return w;
+        }
+
+        private static Window BulkEdit()
+        {
+            var w = new BulkEditWindow(NoSelection(), IntPtr.Zero);
+            w.Demo(new[] { "Doors", "Windows" }, "Mark");
+            Set(w, "Operation", "Add prefix and suffix");
+            Set(w, "Prefix", "L1-");
+            return w;
+        }
+
+        private static Window ParamsProject()
+        {
+            var w = new ParameterManagerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTickProject(new[] { "Install Date", "Supplier Ref" });
+            return w;
+        }
+
+        private static Window ParamsAdd()
+        {
+            var w = new ParameterManagerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoAdd(new[] { "BC_Reviewer", "BC_Review_Date", "BC_Package" }, new[] { "Doors", "Windows", "Walls", "Rooms" });
+            return w;
+        }
+
+        private static Window ParamsCreate()
+        {
+            var w = new ParameterManagerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTab(2);
+            Set(w, "Definitions", "BC_Handover_Zone\tText\tBIMCamel\nBC_Door_Leaf_Height\tLength\tDoors\nBC_Fire_Door\tYes/No\tDoors\nBC_Occupancy\tInteger\nBC Weight:kg\tNumber");
+            return w;
+        }
+
+        private static Window ViewMaker()
+        {
+            var w = new ViewMakerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoPlans(new[] { "Level 0", "Level 1", "Level 2", "Level 3" }, new[] { "Floor Plan", "Ceiling Plan" });
+            Set(w, "Name pattern", "{level} - {type} - Coordination");
+            return w;
+        }
+
+        private static Window ViewMakerDuplicate()
+        {
+            var w = new ViewMakerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoDuplicate(v => v.Kind == "Floor Plan" && !v.Name.Contains("Furniture"));
+            return w;
+        }
+
+        private static Window ViewManager()
+        {
+            var w = new ViewManagerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTick(v => v.Name.Contains("Furniture"));
+            return w;
+        }
+
+        private static Window ViewManagerHide()
+        {
+            var w = new ViewManagerWindow(new SampleModel(), IntPtr.Zero);
+            w.DemoHide(v => v.Kind == "Floor Plan" || v.Kind == "Ceiling Plan");
+            return w;
+        }
+
+        private static Window AlignViews()
+        {
+            var w = new AlignViewsWindow(NoSelection(), IntPtr.Zero);
+            w.Demo("A-101");
+            return w;
+        }
+
+        private static Window BatchExport()
+        {
+            var w = new BatchExportWindow(NoSelection(), IntPtr.Zero);
+            w.Demo(ExportFormat.Pdf | ExportFormat.Dwg);
+            Set(w, "File name", "{number} - {name} - {Current Revision}");
+            return w;
+        }
+
+        private static Window TableImport()
+        {
+            var w = new TableImportWindow(NoSelection(), IntPtr.Zero);
+            var rows = new List<string?[]>
+            {
+                new string?[] { "Door type", "Leaf width", "Leaf height", "Fire rating", "Ironmongery set", "Finish" },
+                new string?[] { "D01 Single flush", "926", "2040", "FD30", "IS-01", "Painted white" },
+                new string?[] { "D02 Single flush vision", "926", "2040", "FD30S", "IS-02", "Painted white" },
+                new string?[] { "D03 Double glass", "2 x 826", "2340", "", "IS-05", "Anodised aluminium" },
+                new string?[] { "D04 Riser door", "626", "2040", "FD60", "IS-09", "Primed" },
+                new string?[] { "D05 Plant room double", "2 x 926", "2340", "FD60", "IS-07", "Steel, powder coated" },
+                new string?[] { "D06 WC cubicle", "700", "1900", "", "Cubicle set", "Laminate" },
+            };
+            w.LoadRows("Door Types", rows);
+            return w;
+        }
+
+        private static Window PointsExport()
+        {
+            var w = new PointsWindow(NoSelection(), IntPtr.Zero);
+            w.DemoExport(new[] { "Structural Columns" });
+            return w;
+        }
+
+        private static Window PointsPlace()
+        {
+            var w = new PointsWindow(NoSelection(), IntPtr.Zero);
+            w.DemoPlace("Name,East,North,Level\nSP01,530412.250,181215.100,12.000\nSP02,530440.800,181215.100,12.000\nSP03,530440.800,181251.650,12.000\nSP04,530412.250,181251.650\nSP05,530426.5,north,12\nSP02,530450.000,181230.000,12.000");
+            return w;
+        }
+
+        private static Window PointClouds()
+        {
+            var w = new PointsWindow(NoSelection(), IntPtr.Zero);
+            w.DemoClouds();
             return w;
         }
 

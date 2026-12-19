@@ -1,0 +1,249 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using CamelRoots.Core.Points;
+using CamelRoots.Model;
+using CamelRoots.UI;
+using Microsoft.Win32;
+
+using TextBox = System.Windows.Controls.TextBox;
+
+namespace CamelRoots.Tools
+{
+    /// <summary>
+    /// Points: element locations out to CSV in survey coordinates, setting-out points placed
+    /// from a CSV, and point cloud visibility in one list.
+    /// </summary>
+    internal sealed partial class PointsWindow : ToolWindow
+    {
+        private sealed class PointLine
+        {
+            public string Name { get; set; } = "";
+            public string Category { get; set; } = "";
+            public string X { get; set; } = "";
+            public string Y { get; set; } = "";
+            public string Z { get; set; } = "";
+            public string Problem { get; set; } = "";
+        }
+
+        private sealed class CloudLine : Notify
+        {
+            private bool _on;
+            public CloudLine(CloudItem c) { Cloud = c; }
+            public CloudItem Cloud { get; }
+            public bool On { get => _on; set => Set(ref _on, value); }
+            public string Name => Cloud.Name;
+            public string Shown => Cloud.Visible ? "Shown" : "Hidden";
+            public string Status => Cloud.Status;
+            public void Refresh() => Raise(nameof(Shown));
+        }
+
+        private static readonly string[] Units = { "mm", "m", "ft" };
+
+        private readonly IModel _model;
+        // Export
+        private readonly ObservableCollection<PickRow<CategoryInfo>> _categories = new ObservableCollection<PickRow<CategoryInfo>>();
+        private readonly ObservableCollection<PointLine> _outLines = new ObservableCollection<PointLine>();
+        private readonly TextBlock _outCount = Ui.Text("", Ui.Small, "Faint");
+        private List<PlacedPoint> _out = new List<PlacedPoint>();
+        private LengthUnit _outUnit = LengthUnit.Metres;
+        private int _decimals = 3;
+        // Import
+        private readonly ObservableCollection<PointLine> _inLines = new ObservableCollection<PointLine>();
+        private readonly TextBlock _inCount = Ui.Text("", Ui.Small, "Faint");
+        private List<SurveyPoint> _in = new List<SurveyPoint>();
+        private LengthUnit _inUnit = LengthUnit.Metres;
+        private TextBox? _paste;
+        private long _marker = -1;
+        private string _nameParam = "Mark";
+        // Clouds
+        private readonly ObservableCollection<CloudLine> _clouds = new ObservableCollection<CloudLine>();
+
+        public PointsWindow(IModel model, IntPtr owner)
+            : base("Points", "Survey coordinates in and out, point clouds", "Fam.Inspect", Glyphs.Points, owner)
+        {
+            _model = model;
+            AddTab("Export coordinates", ExportTab);
+            AddTab("Place points", ImportTab);
+            AddTab("Point clouds", CloudTab);
+            AddAction(Ui.Button("Copy", CopyOut, glyph: Glyphs.Copy, tip: "Copy the coordinates, ready to paste into Excel"), 0);
+            AddAction(Ui.Button("Save CSV…", SaveOut, Weight.Primary, Glyphs.Save), 0);
+            AddAction(Ui.Button("Place points", Place, Weight.Primary, Glyphs.Add), 1);
+            AddAction(Ui.Button("Hide ticked", () => Clouds(false), glyph: Glyphs.Hide), 2);
+            AddAction(Ui.Button("Show ticked", () => Clouds(true), Weight.Primary, Glyphs.Tick), 2);
+        }
+
+        protected override void OnTabShown(int index)
+        {
+            if (index == 0) Collect();
+            if (index == 1) Parse();
+            if (index == 2) Status(_clouds.Count == 0 ? "There are no point clouds in this project." : _clouds.Count(c => c.Cloud.Visible) + " of " + _clouds.Count + " point clouds shown in the active view.");
+        }
+
+        private static string F(double v, int d) => v.ToString("F" + d.ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentCulture);
+
+        private static DataGrid PointGrid(ObservableCollection<PointLine> rows, bool category)
+        {
+            var g = Ui.Grid();
+            g.Columns.Add(Ui.Column("Name", "Name", 1, star: true));
+            if (category) g.Columns.Add(Ui.Column("Category", "Category", 150));
+            g.Columns.Add(Ui.Column("East (X)", "X", 130));
+            g.Columns.Add(Ui.Column("North (Y)", "Y", 130));
+            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 110));
+            if (!category) g.Columns.Add(Ui.Column("", "Problem", 1, star: true));
+            g.ItemsSource = rows;
+            return g;
+        }
+
+        // ── Export ──
+
+        private UIElement ExportTab()
+        {
+            foreach (var c in _model.Categories(Scope.WholeModel, false)) _categories.Add(new PickRow<CategoryInfo>(c, c.Name, count: c.Count));
+            var cats = Widgets.TickList("Categories", _categories, Collect, out _, "Elements");
+            var preview = Widgets.Fill(PointGrid(_outLines, true), ToolWindow.ListHeader("Points in survey coordinates", _outCount));
+
+            var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Units"));
+            o.Children.Add(Ui.Segments(Units, 1, i => { _outUnit = (LengthUnit)i; Show(); }));
+            o.Children.Add(Ui.Eyebrow("Decimals"));
+            o.Children.Add(Ui.Segments(new[] { "0", "1", "2", "3", "4" }, 3, i => { _decimals = i; Show(); }));
+            o.Children.Add(Ui.Divider());
+            o.Children.Add(Ui.Muted("Coordinates are the shared (survey) coordinates Revit reports at the survey point: east, north and elevation. Points come from each element's insertion point, the middle of a line-based element, or the centre of its box."));
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, preview);
+            return ToolWindow.DataWithOptions(lists, o, 260);
+        }
+
+        private void Collect()
+        {
+            _out = new List<PlacedPoint>();
+            foreach (var c in _categories.Where(c => c.On)) _out.AddRange(_model.Points(c.Item));
+            Show();
+        }
+
+        private void Show()
+        {
+            _outLines.Clear();
+            foreach (var p in _out.Take(1000))
+                _outLines.Add(new PointLine { Name = p.Name, Category = p.Category, X = F(Coordinates.FromFeet(p.X, _outUnit), _decimals), Y = F(Coordinates.FromFeet(p.Y, _outUnit), _decimals), Z = F(Coordinates.FromFeet(p.Z, _outUnit), _decimals) });
+            _outCount.Text = _out.Count + " points" + (_out.Count > 1000 ? " (first 1000 shown)" : "");
+            Status(_out.Count == 0 ? "Tick the categories to export." : _out.Count + " points ready.");
+        }
+
+        private string OutText() => Coordinates.Csv(_out.Select(p => (p.Name, p.X, p.Y, p.Z)), _outUnit, _decimals);
+
+        private void CopyOut()
+        {
+            if (_out.Count == 0) { Show(); return; }
+            Clipboard.SetText(OutText().Replace(',', '\t'));
+            Status("Copied " + _out.Count + " points.", Tone.Good);
+        }
+
+        private void SaveOut()
+        {
+            if (_out.Count == 0) { Show(); return; }
+            var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = _model.Title + " - Points.csv" };
+            if (dlg.ShowDialog(this) != true) return;
+            File.WriteAllText(dlg.FileName, OutText(), new UTF8Encoding(true));
+            Status("Saved " + _out.Count + " points to " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
+        }
+
+        // ── Place points ──
+
+        private UIElement ImportTab()
+        {
+            var preview = Widgets.Fill(PointGrid(_inLines, false), ToolWindow.ListHeader("Points to place", _inCount));
+            var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Points"));
+            var open = Ui.Button("Open a CSV…", OpenCsv, glyph: Glyphs.Folder);
+            open.HorizontalAlignment = HorizontalAlignment.Left;
+            o.Children.Add(open);
+            o.Children.Add(Ui.Muted("or paste name, X, Y, Z lines (a header row is skipped, Z is optional):"));
+            _paste = Ui.Field();
+            _paste.AcceptsReturn = true;
+            _paste.AcceptsTab = true;
+            _paste.Height = 150;
+            _paste.TextWrapping = TextWrapping.NoWrap;
+            _paste.VerticalContentAlignment = VerticalAlignment.Top;
+            _paste.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+            _paste.Margin = new Thickness(0, 6, 0, 8);
+            _paste.TextChanged += (s, e) => Parse();
+            System.Windows.Automation.AutomationProperties.SetName(_paste, "Points");
+            o.Children.Add(_paste);
+            o.Children.Add(Ui.Eyebrow("Units in the file"));
+            o.Children.Add(Ui.Segments(Units, 1, i => { _inUnit = (LengthUnit)i; Parse(); }));
+            o.Children.Add(Ui.Divider());
+            var markers = _model.MarkerTypes();
+            if (markers.Count > 0) _marker = markers[0].Value;
+            o.Children.Add(Ui.Labelled("Place", Ui.Combo(markers.Select(m => m.Key), markers.FirstOrDefault().Key, v => _marker = markers.FirstOrDefault(m => m.Key == v).Value), 90));
+            o.Children.Add(Ui.Labelled("Name into", Ui.Combo(new[] { "Mark", "Comments" }, _nameParam, v => _nameParam = v), 90));
+            o.Children.Add(Ui.Muted("Any point-based family can mark a point. Coordinates are read as shared (survey) coordinates."));
+            var scroll = new ScrollViewer { Content = o, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            return ToolWindow.DataWithOptions(preview, scroll, 330);
+        }
+
+        private void OpenCsv()
+        {
+            var dlg = new OpenFileDialog { Filter = "Points (*.csv;*.txt)|*.csv;*.txt|All files|*.*" };
+            if (dlg.ShowDialog(this) != true) return;
+            if (_paste != null) _paste.Text = File.ReadAllText(dlg.FileName);
+        }
+
+        private void Parse()
+        {
+            _in = Coordinates.Parse(_paste?.Text);
+            _inLines.Clear();
+            foreach (var p in _in)
+                _inLines.Add(new PointLine { Name = p.Name, X = p.Problem == null ? F(p.X, 3) : "", Y = p.Problem == null ? F(p.Y, 3) : "", Z = p.Problem == null ? F(p.Z, 3) : "", Problem = p.Problem ?? "" });
+            int ok = _in.Count(p => p.Problem == null);
+            _inCount.Text = ok + " of " + _in.Count + " can be placed";
+            Status(_in.Count == 0 ? "Open or paste a list of points." : ok == _in.Count ? ok + " points ready." : (_in.Count - ok) + " lines have a problem and will be skipped.", ok == _in.Count ? Tone.Neutral : Tone.Warn);
+        }
+
+        private void Place()
+        {
+            var good = _in.Where(p => p.Problem == null).ToList();
+            if (good.Count == 0) { Parse(); return; }
+            if (_marker < 0) { Status("Load a point-based family to mark the points with.", Tone.Warn); return; }
+            var r = _model.PlacePoints(good, _inUnit, _marker, _nameParam);
+            if (r.Failures.Count == 0) Status("Placed " + r.Written + " points.", Tone.Good);
+            else
+            {
+                Status("Placed " + r.Written + "; " + r.Failures.Count + " failed.", Tone.Warn);
+                _model.Report("CamelRoots Points", string.Join("\n", r.Failures.Take(40)));
+            }
+        }
+
+        // ── Point clouds ──
+
+        private UIElement CloudTab()
+        {
+            foreach (var c in _model.PointClouds()) _clouds.Add(new CloudLine(c));
+            var g = Ui.Grid(readOnly: false);
+            g.Columns.Add(Ui.CheckColumn("On"));
+            foreach (var (h, b, w) in new[] { ("Point cloud", "Name", 0.0), ("In the active view", "Shown", 150.0), ("File", "Status", 140.0) })
+            {
+                var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
+                c.IsReadOnly = true;
+                g.Columns.Add(c);
+            }
+            g.ItemsSource = _clouds;
+            return Widgets.Fill(g, ToolWindow.ListHeader("Point clouds", Ui.Text(_clouds.Count + " in the project", Ui.Small, "Faint")));
+        }
+
+        private void Clouds(bool show)
+        {
+            var ids = _clouds.Where(c => c.On).Select(c => c.Cloud.Id).ToList();
+            if (ids.Count == 0) { Status("Tick the point clouds first.", Tone.Warn); return; }
+            var r = _model.SetCloudVisibility(ids, show);
+            foreach (var c in _clouds) c.Refresh();
+            Status((show ? "Shown " : "Hidden ") + r.Written + " point clouds in the active view.", r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
+        }
+    }
+}

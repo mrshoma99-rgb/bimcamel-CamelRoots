@@ -20,7 +20,7 @@ Install from the release (or build Debug, which deploys to
 real project.
 
 **Load**
-- [ ] The BIMCamel tab shows the three CamelRoots panels with coloured icons, sharp on a high-DPI screen.
+- [ ] The BIMCamel tab shows the four CamelRoots panels (Data, Model, Views and Sheets, Site) with coloured icons, sharp on a high-DPI screen.
 - [ ] With another BIMCamel plug-in installed, both share the one BIMCamel tab.
 - [ ] About opens and shows the version.
 
@@ -31,6 +31,8 @@ real project.
 - [ ] Two rows of the same type with different type values are refused with a clear note.
 - [ ] Export 20,000+ elements; note the time.
 - [ ] "Edit here" grid edits write back the same way.
+- [ ] One row per type: export doors, edit a type value, import; it is written once to the type.
+- [ ] Schedules tab: export two schedules; each sheet matches Revit's layout, numbers sum in Excel.
 
 **Smart Filter**
 - [ ] Rules on text, number (with units, e.g. `3000 mm`), Yes/No and missing values.
@@ -50,5 +52,41 @@ real project.
 
 **Section Box**
 - [ ] With a selection, fits the box in the active 3D view; from a plan, uses the CamelRoots 3D view.
+
+**Bulk Edit**
+- [ ] Prefix marks on doors and windows; the review lists every change; one undo step.
+- [ ] Add 100 to a length (e.g. Head Height); the unit is kept and the value reads back right.
+- [ ] Set a type parameter; it is written once per type. "Only change empty values" leaves filled ones alone.
+
+**Parameter Manager**
+- [ ] The list matches Manage > Project Parameters (name, instance/type, shared, group, categories).
+- [ ] Create three parameters from a pasted list into a new shared file; the file opens in Revit's Shared Parameters dialog.
+- [ ] Add two of them to doors and rooms as instance, under Identity Data. Revit's shared parameter file setting is unchanged afterwards.
+- [ ] Remove a test parameter; its values are gone; undo brings it back.
+
+**View Maker**
+- [ ] Floor and ceiling plans for four levels with a template; names follow the pattern; clashes skipped.
+- [ ] Duplicate three plans with detailing and as dependents; a view that cannot have dependents is skipped and reported.
+- [ ] Apply a template to plans and sections; views it does not fit are reported, not changed.
+
+**View Manager**
+- [ ] Filter "Not on a sheet only"; the list matches the project browser. Open a view by double click.
+- [ ] Delete two views and a sheet; the active view is refused. Undo restores them.
+- [ ] Hide the selection in five plans, then show it again.
+
+**Align Views**
+- [ ] Line up the plans on A-101..A-104 with A-101, by centre and by top left; the preview matches the result; one undo step.
+
+**Batch Export**
+- [ ] PDF per sheet and combined (2023 and 2027); DWG with a saved export setup; PNG at 3000 px; IFC and NWC from a 3D view (NWC needs the Navisworks exporter).
+- [ ] A name pattern with {Current Revision} gives the right file names. Save a setup, reopen the tool, load it.
+
+**Table Import**
+- [ ] An .xlsx with 10 columns becomes a drafting view; text fits the cells for 2.5 mm and 3.5 mm text types; place it on a sheet and print.
+
+**Points**
+- [ ] Export columns' coordinates; compare two points with the survey point and a spot coordinate in Revit (check a rotated project, where true north is not up).
+- [ ] Paste five points and place them with a generic model; they land at the right survey coordinates and heights; Mark carries the name.
+- [ ] Point clouds tab lists the clouds; hide and show in the active view.
 
 Report anything odd with the Revit version, the tool, and what you did.

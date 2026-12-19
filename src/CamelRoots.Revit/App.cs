@@ -43,6 +43,15 @@ namespace CamelRoots
                     "Number in reading order, left to right, bottom to top, along a picked line, or in selection order. " +
                     "Prefix, suffix, padding, letters, per-level runs. Values already used elsewhere are flagged.");
 
+                Add(data, "BulkEdit", "Bulk\nEdit", typeof(Commands.BulkEditCommand), Glyphs.BulkEdit, "Fam.Data",
+                    "Change one parameter on many elements at once.",
+                    "Set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another " +
+                    "parameter, change case or clear. Every change is listed for review first; type parameters are written once per type.");
+                Add(data, "ParameterManager", "Parameter\nManager", typeof(Commands.ParameterManagerCommand), Glyphs.Parameters, "Fam.Data",
+                    "Add, create and remove project and shared parameters in bulk.",
+                    "See every project parameter with its categories, add shared parameters to many categories at once, " +
+                    "create shared parameters from a pasted list, and remove parameters together.");
+
                 var model = application.CreateRibbonPanel(TabName, "CamelRoots · Model");
                 Add(model, "SmartFilter", "Smart\nFilter", typeof(Commands.SmartFilterCommand), Glyphs.SmartFilter, "Fam.Inspect",
                     "Find elements by category and parameter rules, then select, isolate or colour them by value.",
@@ -55,12 +64,32 @@ namespace CamelRoots
                     "Box the selection in a 3D view.",
                     "Uses the active 3D view, or a 'CamelRoots Section Box' view made once per project.");
 
-                var views = application.CreateRibbonPanel(TabName, "CamelRoots · Sheets");
+                var views = application.CreateRibbonPanel(TabName, "CamelRoots · Views and Sheets");
                 Add(views, "SheetMaker", "Sheet\nMaker", typeof(Commands.SheetMakerCommand), Glyphs.SheetMaker, "Fam.Views",
                     "Create many sheets at once from a pasted list or a numbered series.",
                     "Pick a title block, paste number and name columns from Excel, and see every clash with existing " +
                     "sheet numbers before the sheets are made.");
-                Add(views, "About", "About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
+                Add(views, "ViewMaker", "View\nMaker", typeof(Commands.ViewMakerCommand), Glyphs.ViewMaker, "Fam.Views",
+                    "Plans for many levels, duplicates of many views, and a template on many views, at once.",
+                    "Names come from a pattern and are checked against the project before anything is made.");
+                Add(views, "ViewManager", "View\nManager", typeof(Commands.ViewManagerCommand), Glyphs.ViewManager, "Fam.Views",
+                    "Every view and sheet in one list: find, open, delete, and hide elements in many views.",
+                    "Filter by kind and by whether a view is on a sheet. Hide or show the selection in many views at once.");
+                Add(views, "AlignViews", "Align\nViews", typeof(Commands.AlignViewsCommand), Glyphs.AlignViews, "Fam.Views",
+                    "Put viewports in the same place on every sheet.",
+                    "Pick a reference viewport, tick the others, choose the point that lines up. One undo step.");
+                Add(views, "BatchExport", "Batch\nExport", typeof(Commands.BatchExportCommand), Glyphs.BatchExport, "Fam.Views",
+                    "Export sheets and views to PDF, DWG, images, IFC and NWC in one run.",
+                    "File names from a pattern with sheet parameters, combined or separate PDFs, saved export setups.");
+                Add(views, "TableImport", "Table\nImport", typeof(Commands.TableImportCommand), Glyphs.TableImport, "Fam.Views",
+                    "Turn an Excel sheet into a drafting view, ready to place on a sheet.",
+                    "Drawn as Revit text and lines, sized to the content, so it prints sharp and needs no link.");
+
+                var site = application.CreateRibbonPanel(TabName, "CamelRoots · Site");
+                Add(site, "Points", "Points", typeof(Commands.PointsCommand), Glyphs.Points, "Fam.Inspect",
+                    "Export element coordinates, place setting-out points from a CSV, and show or hide point clouds.",
+                    "Coordinates are shared (survey) coordinates, in millimetres, metres or feet.");
+                Add(site, "About", "About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
                     "Version and links.", "CamelRoots is free and open source, from BIMCamel.");
 
                 return Result.Succeeded;

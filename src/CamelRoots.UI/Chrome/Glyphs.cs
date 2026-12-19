@@ -44,6 +44,26 @@ namespace CamelRoots.UI
         public const string SheetMaker = "M6,3 L18,3 L18,17 L6,17 Z M3,6 L3,21 L15,21 M12,7 L12,13 M9,10 L15,10";
         /// <summary>Section Box: a box with corner handles.</summary>
         public const string SectionBox = "M4,8 L12,4 L20,8 L20,16 L12,20 L4,16 Z M4,8 L12,12 L20,8 M12,12 L12,20";
+        /// <summary>Parameter Manager: a tag with lines.</summary>
+        public const string Parameters = "M4,4 L13,4 L20,11 L13,18 L4,18 Z M8,9 L13,9 M8,13 L11,13 M7,21 L20,21";
+        /// <summary>Bulk Edit: a pencil over rows.</summary>
+        public const string BulkEdit = "M3,6 L12,6 M3,11 L9,11 M3,16 L7,16 M11,20 L12,16 L19,9 L22,12 L15,19 Z M17,11 L20,14";
+        /// <summary>View Maker: plan views stacked per level.</summary>
+        public const string ViewMaker = "M3,15 L12,19 L21,15 M3,11 L12,15 L21,11 M12,3 L21,7 L12,11 L3,7 Z";
+        /// <summary>View Manager: a list of views.</summary>
+        public const string ViewManager = "M3,4 L21,4 L21,20 L3,20 Z M7,8.5 L8,8.5 M11,8.5 L18,8.5 M7,12 L8,12 M11,12 L18,12 M7,15.5 L8,15.5 M11,15.5 L18,15.5";
+        /// <summary>Align Views: two frames on a guide.</summary>
+        public const string AlignViews = "M3,3 L3,21 M6,5 L15,5 L15,10 L6,10 Z M6,14 L20,14 L20,19 L6,19 Z";
+        /// <summary>Batch Export: a sheet with an outward arrow.</summary>
+        public const string BatchExport = "M13,3 L5,3 L5,21 L19,21 L19,12 M11,13 L21,3 M15,3 L21,3 L21,9";
+        /// <summary>Table Import: a table with an inward arrow.</summary>
+        public const string TableImport = "M9,5 L21,5 L21,19 L9,19 Z M9,10 L21,10 M9,14.5 L21,14.5 M15,10 L15,19 M2,12 L7,12 M5,9.5 L7.5,12 L5,14.5";
+        /// <summary>Points: a survey cross with a target.</summary>
+        public const string Points = "M12,7 A5,5 0 1 0 12.01,7 M12,2 L12,8 M12,16 L12,22 M2,12 L8,12 M16,12 L22,12";
+        /// <summary>Hide in Views: an eye with a strike.</summary>
+        public const string Hide = "M2,12 C6,5 18,5 22,12 C18,19 6,19 2,12 Z M12,9.5 A2.5,2.5 0 1 0 12.01,9.5 M4,20 L20,4";
+        /// <summary>Open: a box with an arrow out of the corner.</summary>
+        public const string Open = "M10,5 L5,5 L5,19 L19,19 L19,14 M13,5 L19,5 L19,11 M19,5 L11,13";
         /// <summary>About: the info mark.</summary>
         public const string About = Info;
 

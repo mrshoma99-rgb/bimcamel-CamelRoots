@@ -66,6 +66,71 @@ namespace CamelRoots.Host
             }
         }
 
+        /// <summary>The parameter's data type as Revit labels it ("Text", "Length", "Yes/No").</summary>
+        public static string DataTypeLabel(Definition definition)
+        {
+            try
+            {
+#if REVIT2022_OR_GREATER
+                var spec = definition.GetDataType();
+                if (spec == null || string.IsNullOrEmpty(spec.TypeId)) return "";
+                if (Category.IsBuiltInCategory(spec)) return "Family type";
+                return LabelUtils.GetLabelForSpec(spec);
+#else
+                return LabelUtils.GetLabelFor(definition.ParameterType);
+#endif
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        /// <summary>Every "group parameter under" choice: its label and the API value (a ForgeTypeId from 2022, a BuiltInParameterGroup before).</summary>
+        public static System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, object>> ParameterGroups()
+        {
+            var list = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, object>>();
+            var seen = new System.Collections.Generic.HashSet<string>();
+#if REVIT2022_OR_GREATER
+            foreach (var g in ParameterUtils.GetAllBuiltInGroups())
+            {
+                string label;
+                try { label = LabelUtils.GetLabelForGroup(g); } catch (Exception) { continue; }
+                if (label.Length > 0 && seen.Add(label)) list.Add(new System.Collections.Generic.KeyValuePair<string, object>(label, g));
+            }
+#else
+            foreach (BuiltInParameterGroup g in Enum.GetValues(typeof(BuiltInParameterGroup)))
+            {
+                if (g == BuiltInParameterGroup.INVALID) continue;
+                string label;
+                try { label = LabelUtils.GetLabelFor(g); } catch (Exception) { continue; }
+                if (label.Length > 0 && seen.Add(label)) list.Add(new System.Collections.Generic.KeyValuePair<string, object>(label, g));
+            }
+#endif
+            list.Sort((a, b) => string.Compare(a.Key, b.Key, StringComparison.CurrentCultureIgnoreCase));
+            return list;
+        }
+
+        /// <summary>Bind a definition under a group from <see cref="ParameterGroups"/>; re-binds when it is already bound.</summary>
+        public static bool Bind(Document doc, Definition definition, Binding binding, object group)
+        {
+            var map = doc.ParameterBindings;
+#if REVIT2022_OR_GREATER
+            var g = (ForgeTypeId)group;
+#else
+            var g = (BuiltInParameterGroup)group;
+#endif
+            return map.Insert(definition, binding, g) || map.ReInsert(definition, binding, g);
+        }
+
+        /// <summary>Whether the PDF exporter is in the API (Revit 2022 and later).</summary>
+        public const bool HasPdfExport =
+#if REVIT2022_OR_GREATER
+            true;
+#else
+            false;
+#endif
+
         /// <summary>The Revit release this DLL was built for, e.g. "2024".</summary>
         public static string BuiltFor =>
 #if REVIT2027_OR_GREATER

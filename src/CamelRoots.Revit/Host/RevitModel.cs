@@ -16,7 +16,7 @@ using Color = Autodesk.Revit.DB.Color;
 namespace CamelRoots.Host
 {
     /// <summary>The tool windows' view of a Revit document. Every call runs on Revit's API thread.</summary>
-    internal sealed class RevitModel : IModel
+    internal sealed partial class RevitModel : IModel
     {
         private readonly UIDocument _uidoc;
         private readonly Document _doc;
@@ -67,6 +67,9 @@ namespace CamelRoots.Host
 
         public ParamTable CurrentFor(ParamTable edited)
         {
+            // A sheet exported one row per type reads back against the types themselves.
+            if (edited.IndexOfKey("@count") >= 0)
+                return ReadTypes(edited.Name, edited.Rows.Select(r => r.ElementId).ToList(), edited.Columns.Where(c => ModelData.IsTypeKey(c.Key)).ToList());
             var elements = Get(edited.Rows.Select(r => r.ElementId).ToList());
             var available = ModelData.Parameters(_doc, elements);
             var byKey = available.ToDictionary(p => p.Key);

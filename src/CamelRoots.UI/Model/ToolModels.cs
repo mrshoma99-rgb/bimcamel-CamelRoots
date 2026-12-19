@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using CamelRoots.Core.Data;
+using CamelRoots.Core.Params;
+using CamelRoots.Core.Points;
+using CamelRoots.Core.Sheets;
+using CamelRoots.Core.Tables;
+
+namespace CamelRoots.Model
+{
+    // ── Parameter Manager ──
+
+    /// <summary>A parameter bound to categories in the project.</summary>
+    internal sealed class ProjectParam
+    {
+        public ProjectParam(string name, bool instance, bool shared, string dataType, string group, IReadOnlyList<string> categories, Guid? guid)
+        {
+            Name = name; Instance = instance; Shared = shared; DataType = dataType; Group = group; Categories = categories; Guid = guid;
+        }
+        public string Name { get; }
+        public bool Instance { get; }
+        public bool Shared { get; }
+        public string DataType { get; }
+        public string Group { get; }
+        public IReadOnlyList<string> Categories { get; }
+        public Guid? Guid { get; }
+    }
+
+    /// <summary>A definition read from a shared parameter file, through Revit.</summary>
+    internal sealed class SharedDef
+    {
+        public SharedDef(Guid guid, string name, string group, string dataType) { Guid = guid; Name = name; Group = group; DataType = dataType; }
+        public Guid Guid { get; }
+        public string Name { get; }
+        public string Group { get; }
+        public string DataType { get; }
+    }
+
+    internal interface IParameterModel
+    {
+        List<ProjectParam> ProjectParameters();
+        /// <summary>The shared parameter file Revit is set to use, or null.</summary>
+        string? SharedParameterFile { get; }
+        List<SharedDef> ReadSharedFile(string path);
+        /// <summary>Categories that can take a bound parameter: name to id.</summary>
+        List<KeyValuePair<string, long>> BindableCategories();
+        /// <summary>The "group parameter under" choices, as labels.</summary>
+        List<string> ParameterGroups();
+        WriteResult Bind(string sharedFile, IReadOnlyList<Guid> guids, IReadOnlyList<long> categories, bool instance, string groupLabel);
+        /// <summary>Create shared parameters in the file through Revit (so the data types are right), optionally binding them.</summary>
+        WriteResult CreateShared(string sharedFile, IReadOnlyList<NewParameter> items);
+        WriteResult RemoveParameters(IReadOnlyList<string> names);
+    }
+
+    // ── Views (View Maker, View Manager, Hide in Views, Batch Export) ──
+
+    internal sealed class ViewItem
+    {
+        public long Id;
+        public string Name = "";
+        /// <summary>FloorPlan, CeilingPlan, Section, Elevation, ThreeD, Schedule, Legend, DraftingView, Sheet…</summary>
+        public string Kind = "";
+        public bool IsTemplate;
+        public string Template = "";
+        public string Level = "";
+        /// <summary>Sheet number the view is placed on, empty when unplaced. For a sheet, its own number.</summary>
+        public string Sheet = "";
+        public bool IsSheet;
+        public bool CanHaveDependents;
+        public bool CanHide;
+        public bool CanPrint;
+    }
+
+    internal enum DuplicateMode { Plain = 0, WithDetailing = 1, AsDependent = 2 }
+
+    internal sealed class PlanRequest
+    {
+        public PlanRequest(long level, long viewType, string name) { Level = level; ViewType = viewType; Name = name; }
+        public long Level { get; }
+        public long ViewType { get; }
+        public string Name { get; }
+    }
+
+    internal interface IViewModel
+    {
+        List<ViewItem> Views();
+        List<KeyValuePair<string, long>> Levels();
+        /// <summary>Plan view types: "Floor Plan", "Ceiling Plan", "Structural Plan"… to id.</summary>
+        List<KeyValuePair<string, long>> PlanTypes();
+        List<KeyValuePair<string, long>> Templates();
+        WriteResult CreatePlans(IReadOnlyList<PlanRequest> plans, long templateId);
+        WriteResult Duplicate(IReadOnlyList<KeyValuePair<long, string>> views, DuplicateMode mode);
+        WriteResult ApplyTemplate(IReadOnlyList<long> views, long templateId);
+        WriteResult DeleteViews(IReadOnlyList<long> views);
+        /// <summary>Open the view once the tool window closes.</summary>
+        void OpenLater(long view);
+        WriteResult HideInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide);
+    }
+
+    // ── Align Views ──
+
+    internal sealed class ViewportItem
+    {
+        public long Id;
+        public string View = "";
+        public string Kind = "";
+        public Box2 Box;
+    }
+
+    internal sealed class SheetItem
+    {
+        public long Id;
+        public string Number = "";
+        public string Name = "";
+        public List<ViewportItem> Viewports { get; } = new List<ViewportItem>();
+    }
+
+    internal interface IAlignModel
+    {
+        List<SheetItem> Sheets();
+        WriteResult MoveViewports(IReadOnlyList<(long Viewport, double DX, double DY)> moves);
+    }
+
+    // ── Batch Export ──
+
+    [Flags]
+    internal enum ExportFormat { None = 0, Pdf = 1, Dwg = 2, Ifc = 4, Image = 8, Nwc = 16 }
+
+    internal sealed class ExportJob
+    {
+        public string Folder = "";
+        public ExportFormat Formats;
+        public List<KeyValuePair<long, string>> Items = new List<KeyValuePair<long, string>>();
+        public bool CombinePdf;
+        public string CombinedName = "";
+        public string DwgSetup = "";
+        public int ImagePixels = 3000;
+    }
+
+    internal interface IExportModel
+    {
+        ExportFormat Available { get; }
+        List<string> DwgSetups();
+        /// <summary>The view's or sheet's own parameters by name, as text, for file names.</summary>
+        Dictionary<string, string> ParameterValues(long id);
+        WriteResult Export(ExportJob job, Action<double, string>? progress = null);
+    }
+
+    // ── Table Import ──
+
+    internal interface ITableModel
+    {
+        List<KeyValuePair<string, long>> TextTypes();
+        /// <summary>The text type's size on paper, mm.</summary>
+        double TextSize(long textType);
+        /// <summary>Make a drafting view holding the table; returns its name.</summary>
+        string CreateTable(string viewName, TableLayout layout, long textType, int scale);
+    }
+
+    // ── Points and point clouds ──
+
+    internal sealed class PlacedPoint
+    {
+        public long Id;
+        public string Name = "";
+        public string Category = "";
+        /// <summary>Shared (survey) coordinates, feet.</summary>
+        public double X, Y, Z;
+    }
+
+    internal sealed class CloudItem
+    {
+        public long Id;
+        public string Name = "";
+        public bool Visible;
+        public string Status = "";
+    }
+
+    internal interface IPointModel
+    {
+        /// <summary>Locations of elements of the category, in shared coordinates.</summary>
+        List<PlacedPoint> Points(CategoryInfo category);
+        /// <summary>Point-based family types that can mark a point: name to id.</summary>
+        List<KeyValuePair<string, long>> MarkerTypes();
+        WriteResult PlacePoints(IReadOnlyList<SurveyPoint> points, LengthUnit unit, long markerType, string nameParameter);
+        List<CloudItem> PointClouds();
+        WriteResult SetCloudVisibility(IReadOnlyList<long> clouds, bool visible);
+    }
+
+    // ── Data Link extras ──
+
+    internal sealed class ScheduleItem
+    {
+        public long Id;
+        public string Name = "";
+        public string Category = "";
+    }
+
+    internal interface IScheduleModel
+    {
+        List<ScheduleItem> Schedules();
+        /// <summary>The schedule's body as text, header row first, as Revit shows it.</summary>
+        List<string?[]> ReadSchedule(long id);
+        /// <summary>One row per type: identity, instance count, then the type parameters.</summary>
+        ParamTable ReadTypes(string tableName, IReadOnlyList<long> ids, IReadOnlyList<ParamColumn> typeColumns);
+    }
+}

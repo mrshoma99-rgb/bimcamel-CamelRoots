@@ -1,0 +1,244 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using CamelRoots.Core.Data;
+using CamelRoots.Model;
+using CamelRoots.UI;
+
+using TextBox = System.Windows.Controls.TextBox;
+
+namespace CamelRoots.Tools
+{
+    /// <summary>
+    /// Bulk Edit: change one parameter on many elements at once (set, find and replace, prefix
+    /// and suffix, arithmetic, copy from another parameter, case, clear). Every change is
+    /// listed for review before it is written, exactly like a Data Link import, and type
+    /// parameters are written once per type.
+    /// </summary>
+    internal sealed partial class BulkEditWindow : ToolWindow
+    {
+        private static readonly string[] Ops =
+        {
+            "Set to", "Find and replace", "Add prefix and suffix", "Add a number", "Multiply by",
+            "Copy from another parameter", "UPPER CASE", "lower case", "Clear the value",
+        };
+
+        private readonly IModel _model;
+        private Scope _scope;
+        private readonly ObservableCollection<PickRow<CategoryInfo>> _categories = new ObservableCollection<PickRow<CategoryInfo>>();
+        private readonly ObservableCollection<PickRow<ParamInfo>> _params = new ObservableCollection<PickRow<ParamInfo>>();
+        private readonly Dictionary<long, List<ParamInfo>> _cache = new Dictionary<long, List<ParamInfo>>();
+        private readonly TextBlock _paramCount = Ui.Text("", Ui.Small, "Faint");
+        private DataGrid? _paramGrid;
+        private readonly ValueEdit _edit = new ValueEdit();
+        private ComboBox? _source;
+        private bool _onlyEmpty;
+        private readonly Dictionary<EditOp, FrameworkElement> _fields = new Dictionary<EditOp, FrameworkElement>();
+
+        public BulkEditWindow(IModel model, IntPtr owner)
+            : base("Bulk Edit", "One parameter, many elements", "Fam.Data", Glyphs.BulkEdit, owner, 1120, 700)
+        {
+            _model = model;
+            _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
+            SetBody(Build());
+            LoadCategories();
+            AddAction(Ui.Button("Review and apply", Run, Weight.Primary, Glyphs.Tick));
+        }
+
+        private UIElement Build()
+        {
+            var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
+            var scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope);
+            scopeRow.Margin = new Thickness(0, 0, 0, 10);
+
+            var cats = Widgets.TickList("Categories", _categories, RefreshParams, out _, "Elements");
+
+            var g = Ui.Grid();
+            g.SelectionMode = DataGridSelectionMode.Single;
+            g.Columns.Add(Widgets.DotColumn());
+            g.Columns.Add(Ui.Column("Parameter", "Name", star: true));
+            g.Columns.Add(Ui.Column("Kind", "Detail", 120));
+            g.ItemsSource = _params;
+            g.SelectionChanged += (s, e) => Picked();
+            _paramGrid = g;
+            var search = Ui.Search(q => Lists.Filter(_params, q), "Search parameters");
+            search.Margin = new Thickness(0, 0, 0, 6);
+            var paramPane = Widgets.Fill(g, ToolWindow.ListHeader("Parameter to change", _paramCount), search);
+            var legend = Widgets.KindLegend();
+            var paramWithLegend = Widgets.Fill(paramPane, legend);
+            DockPanel.SetDock(legend, Dock.Bottom);
+
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, paramWithLegend);
+            return Widgets.Fill(ToolWindow.DataWithOptions(lists, Options(), 320), scopeRow);
+        }
+
+        private UIElement Options()
+        {
+            var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Change"));
+            var op = Ui.Combo(Ops, Ops[0], v => Show((EditOp)Array.IndexOf(Ops, v)));
+            System.Windows.Automation.AutomationProperties.SetName(op, "Operation");
+            o.Children.Add(op);
+            o.Children.Add(Ui.Divider());
+
+            Fields(EditOp.Set, Field("Value", "", t => _edit.Text = t));
+            var regex = Ui.Check("Use a pattern (regular expression)", false, v => _edit.Regex = v);
+            Fields(EditOp.Replace, Field("Find", "", t => _edit.Text = t), Field("Replace with", "", t => _edit.With = t), regex);
+            Fields(EditOp.Affix, Field("Prefix", "", t => _edit.Prefix = t), Field("Suffix", "", t => _edit.Suffix = t));
+            Fields(EditOp.Add, Field("Add", "0", t => _edit.Number = Num(t)), Ui.Muted("Use a negative number to subtract. The value keeps its units: 3200 mm + 100 = 3300 mm."));
+            Fields(EditOp.Multiply, Field("Multiply by", "1", t => _edit.Number = Num(t)), Ui.Muted("1.1 adds ten per cent. The result keeps the value's decimals."));
+            _source = Ui.Combo(Array.Empty<string>());
+            System.Windows.Automation.AutomationProperties.SetName(_source, "Source");
+            Fields(EditOp.CopyFrom, Ui.Labelled("From", _source, 90), Field("Prefix", "", t => _edit.Prefix = t), Field("Suffix", "", t => _edit.Suffix = t));
+            foreach (var kv in _fields) o.Children.Add(kv.Value);
+
+            o.Children.Add(Ui.Divider());
+            o.Children.Add(Ui.Check("Only change empty values", false, v => _onlyEmpty = v, "Leave elements that already have a value alone"));
+            o.Children.Add(Ui.Muted("Nothing is written until you have seen every change. The whole edit is one undo step."));
+            Show(EditOp.Set);
+            return o;
+        }
+
+        private static double Num(string t) => double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0;
+
+        // Each operation's fields push their values again when it is picked, so text typed for
+        // one operation never leaks into another that shares a ValueEdit property.
+        private readonly List<Action> _pending = new List<Action>();
+        private readonly Dictionary<EditOp, List<Action>> _reapply = new Dictionary<EditOp, List<Action>>();
+
+        private FrameworkElement Field(string label, string value, Action<string> changed)
+        {
+            var f = Ui.Field(value);
+            f.TextChanged += (s, e) => changed(f.Text);
+            _pending.Add(() => changed(f.Text));
+            return Ui.Labelled(label, f, 90);
+        }
+
+        private void Fields(EditOp op, params UIElement[] children)
+        {
+            var p = Panel(children);
+            _fields[op] = p;
+            _reapply[op] = new List<Action>(_pending);
+            _pending.Clear();
+        }
+
+        private static StackPanel Panel(params UIElement[] children)
+        {
+            var p = Widgets.Stack(children);
+            p.Margin = new Thickness(0, 0, 0, 4);
+            return p;
+        }
+
+        private void Show(EditOp op)
+        {
+            _edit.Op = op;
+            _edit.Regex = false;
+            if (_reapply.TryGetValue(op, out var again)) foreach (var a in again) a();
+            if (op == EditOp.Replace && _fields[op] is Panel p) foreach (var c in p.Children) if (c is CheckBox cb) _edit.Regex = cb.IsChecked == true;
+            foreach (var kv in _fields) kv.Value.Visibility = kv.Key == op ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void LoadCategories()
+        {
+            var keep = new HashSet<string>(_categories.Where(c => c.On).Select(c => c.Name));
+            _categories.Clear();
+            _cache.Clear();
+            foreach (var c in _model.Categories(_scope, includeAnnotation: true))
+                _categories.Add(new PickRow<CategoryInfo>(c, c.Name, count: c.Count) { On = keep.Contains(c.Name) });
+            RefreshParams();
+        }
+
+        private void RefreshParams()
+        {
+            var picked = _categories.Where(c => c.On).Select(c => c.Item).ToList();
+            var keep = (_paramGrid?.SelectedItem as PickRow<ParamInfo>)?.Item.Key;
+            // Only parameters every ticked category has, so one edit means the same thing everywhere.
+            Dictionary<string, ParamInfo>? common = null;
+            foreach (var c in picked)
+            {
+                if (!_cache.TryGetValue(c.Id, out var ps)) _cache[c.Id] = ps = _model.Parameters(c);
+                var here = ps.GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.First());
+                common = common == null ? here : common.Where(kv => here.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+            }
+            _params.Clear();
+            var all = (common ?? new Dictionary<string, ParamInfo>()).Values.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            foreach (var p in all) _params.Add(new PickRow<ParamInfo>(p, p.Name, p.KindLabel, dot: Lists.KindBrush(p.Kind)));
+            _paramCount.Text = picked.Count == 0 ? "tick a category" : _params.Count + (picked.Count > 1 ? " shared by all ticked" : "");
+            if (_source != null)
+            {
+                _source.ItemsSource = all.Select(p => p.Name).ToList();
+                if (_source.SelectedIndex < 0 && all.Count > 0) _source.SelectedIndex = 0;
+            }
+            var again = _params.FirstOrDefault(p => p.Item.Key == keep);
+            if (_paramGrid != null && again != null) _paramGrid.SelectedItem = again;
+            int n = picked.Sum(c => c.Count);
+            Status(picked.Count == 0 ? "Tick the categories to edit." : n.ToString("N0", CultureInfo.CurrentCulture) + " elements in " + picked.Count + (picked.Count == 1 ? " category." : " categories."));
+        }
+
+        private void Picked()
+        {
+            if (_paramGrid?.SelectedItem is PickRow<ParamInfo> p && !p.Item.Kind.Equals(ColumnKind.Instance) && !p.Item.Kind.Equals(ColumnKind.Type))
+                Status(p.Name + " is read-only, so it cannot be changed. Pick another parameter.", Tone.Warn);
+        }
+
+        /// <summary>Everything needed to compute the change set; used by Run and by the Studio.</summary>
+        internal ChangeSet? Compute()
+        {
+            var target = (_paramGrid?.SelectedItem as PickRow<ParamInfo>)?.Item;
+            var cats = _categories.Where(c => c.On).Select(c => c.Item).ToList();
+            if (cats.Count == 0) { Status("Tick the categories to edit.", Tone.Warn); return null; }
+            if (target == null) { Status("Pick the parameter to change.", Tone.Warn); return null; }
+            if (!target.ToColumn().IsEditable) { Status(target.Name + " is read-only.", Tone.Warn); return null; }
+
+            ParamInfo? source = null;
+            if (_edit.Op == EditOp.CopyFrom)
+            {
+                var name = _source?.SelectedItem as string;
+                source = _params.Select(p => p.Item).FirstOrDefault(p => p.Name == name);
+                if (source == null) { Status("Pick the parameter to copy from.", Tone.Warn); return null; }
+            }
+
+            var all = new ChangeSet();
+            foreach (var c in cats)
+            {
+                var cols = new List<ParamColumn> { target.ToColumn() };
+                if (source != null && source.Key != target.Key) cols.Add(source.ToColumn());
+                var table = _model.Read(c.Name, c.Elements, cols);
+                HashSet<long>? only = null;
+                if (_onlyEmpty)
+                {
+                    int at = table.IndexOfKey(target.Key);
+                    only = new HashSet<long>(table.Rows.Where(r => string.IsNullOrEmpty(r[at])).Select(r => r.ElementId));
+                }
+                var set = BulkEdit.Changes(table, target.Key, source?.Key, _edit, only);
+                all.Changes.AddRange(set.Changes);
+                all.Notes.AddRange(set.Notes);
+            }
+            return all;
+        }
+
+        private void Run()
+        {
+            var set = Compute();
+            if (set == null) return;
+            if (set.Changes.Count == 0)
+            {
+                Status("No value would change." + (set.Notes.Count > 0 ? " " + set.Notes[0].Message : ""), Tone.Warn);
+                return;
+            }
+            if (!ChangeReview.Confirm(set, this)) { Status("Nothing was written."); return; }
+            var result = _model.Apply(set.Changes, "CamelRoots Bulk Edit", f => Progress(f));
+            Progress(-1);
+            if (result.Failures.Count == 0) Status("Wrote " + result.Written + " values.", Tone.Good);
+            else
+            {
+                Status("Wrote " + result.Written + " values; " + result.Failures.Count + " could not be written.", Tone.Warn);
+                _model.Report("CamelRoots Bulk Edit", string.Join("\n", result.Failures.Take(40)));
+            }
+        }
+    }
+}

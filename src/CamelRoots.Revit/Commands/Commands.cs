@@ -40,6 +40,66 @@ namespace CamelRoots.Commands
         }
 
         protected abstract Result Run(UIDocument uidoc, IntPtr owner);
+
+        /// <summary>Show a tool window over the document, then open any view it asked for.</summary>
+        private protected static Result Show(UIDocument uidoc, Func<RevitModel, System.Windows.Window> make)
+        {
+            var model = new RevitModel(uidoc);
+            make(model).ShowDialog();
+            if (model.PendingOpen >= 0 && uidoc.Document.GetElement(Compat.Id(model.PendingOpen)) is View v && !v.IsTemplate)
+            {
+                try { uidoc.ActiveView = v; } catch (Autodesk.Revit.Exceptions.ArgumentException) { }
+            }
+            return Result.Succeeded;
+        }
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ParameterManagerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ParameterManagerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class BulkEditCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new BulkEditWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ViewMakerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ViewMakerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ViewManagerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ViewManagerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class AlignViewsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new AlignViewsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class BatchExportCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new BatchExportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class TableImportCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new TableImportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class PointsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new PointsWindow(m, owner));
     }
 
     [Transaction(TransactionMode.Manual)]

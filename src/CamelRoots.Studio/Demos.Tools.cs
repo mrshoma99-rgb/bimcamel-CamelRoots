@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CamelRoots.Core.Data;
+using CamelRoots.Model;
+using CamelRoots.UI;
+
+// Studio-only halves of the newer tool windows, as in Demos.cs.
+
+namespace CamelRoots.Tools
+{
+    internal sealed partial class ParameterManagerWindow
+    {
+        internal void DemoTab(int i) => ShowTab(i);
+
+        internal void DemoAdd(string[] defs, string[] cats)
+        {
+            ShowTab(1);
+            foreach (var d in _defs) d.On = defs.Contains(d.Name);
+            foreach (var c in _cats) c.On = cats.Contains(c.Name);
+        }
+
+        internal void DemoTickProject(string[] names) { foreach (var p in _allProject) p.On = names.Contains(p.Name); }
+    }
+
+    internal sealed partial class BulkEditWindow
+    {
+        internal void Demo(string[] categories, string parameter)
+        {
+            foreach (var c in _categories) c.On = categories.Contains(c.Name);
+            var p = _params.FirstOrDefault(x => x.Name == parameter);
+            if (_paramGrid != null && p != null) _paramGrid.SelectedItem = p;
+        }
+    }
+
+    internal sealed partial class ViewMakerWindow
+    {
+        internal void DemoPlans(string[] levels, string[] types)
+        {
+            foreach (var l in _levels) l.On = levels.Contains(l.Name);
+            foreach (var t in _types) t.On = types.Contains(t.Name);
+        }
+
+        internal void DemoDuplicate(Func<ViewItem, bool> which)
+        {
+            ShowTab(1);
+            _dupList.Tick(which);
+        }
+    }
+
+    internal sealed partial class ViewManagerWindow
+    {
+        internal void DemoTick(Func<ViewItem, bool> which) => _list.Tick(which);
+
+        internal void DemoHide(Func<ViewItem, bool> which)
+        {
+            ShowTab(1);
+            _hideList.Tick(which);
+        }
+    }
+
+    internal sealed partial class AlignViewsWindow
+    {
+        internal void Demo(string referenceSheet)
+        {
+            var r = _rows.FirstOrDefault(x => x.Sheet.Number == referenceSheet);
+            if (r == null) return;
+            if (_grid != null) _grid.SelectedItem = r;
+            SetReference(r);
+            TickMatching();
+        }
+    }
+
+    internal sealed partial class BatchExportWindow
+    {
+        internal void Demo(ExportFormat formats)
+        {
+            foreach (var (f, box) in _formatBoxes) box.IsChecked = (formats & f) != 0;
+        }
+    }
+
+    internal sealed partial class PointsWindow
+    {
+        internal void DemoExport(string[] categories)
+        {
+            foreach (var c in _categories) c.On = categories.Contains(c.Name);
+        }
+
+        internal void DemoTab(int i) => ShowTab(i);
+
+        internal void DemoPlace(string text)
+        {
+            ShowTab(1);
+            if (_paste != null) _paste.Text = text;
+        }
+
+        internal void DemoClouds()
+        {
+            ShowTab(2);
+            if (_clouds.Count > 2) _clouds[2].On = true;
+        }
+    }
+
+    internal sealed partial class DataLinkWindow
+    {
+        internal void DemoSchedules(string[] names)
+        {
+            ShowTab(2);
+            foreach (var s in _schedules) s.On = names.Contains(s.Name);
+        }
+    }
+}

@@ -156,6 +156,8 @@ namespace CamelRoots.UI
                 _built[index] = content;
             }
             _body.Content = content;
+            _shown = index;
+            foreach (var (b, tabs) in _tabActions) b.Visibility = Array.IndexOf(tabs, index) >= 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
             OnTabShown(index);
         }
 
@@ -167,6 +169,18 @@ namespace CamelRoots.UI
             _tabs.Visibility = _tabList.Count == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
             ((Border)_tabs.Parent).Visibility = _tabList.Count == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
             _body.Content = content;
+        }
+
+        private readonly List<(Button Button, int[] Tabs)> _tabActions = new List<(Button, int[])>();
+        private int _shown;
+
+        /// <summary>A footer action that only shows while one of <paramref name="tabs"/> is open.</summary>
+        protected Button AddAction(Button button, params int[] tabs)
+        {
+            if (tabs.Length == 0) return AddAction(button);
+            _tabActions.Add((button, tabs));
+            button.Visibility = Array.IndexOf(tabs, _shown) >= 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+            return AddAction(button);
         }
 
         /// <summary>Footer actions, left to right; the last one added sits bottom-right.</summary>

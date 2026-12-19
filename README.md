@@ -4,9 +4,10 @@ Free, open-source productivity tools for **Autodesk Revit 2020 – 2027**, by
 [BIMCamel](https://bimcamel.com).
 
 CamelRoots puts the everyday data and documentation chores of a Revit project
-into one ribbon tab: push parameters out to Excel and back, filter and colour
-elements by rules, renumber and rename in bulk, make sheets from a list, and
-box a selection in 3D. Every tool shares one window layout and one design
+into one ribbon tab: push parameters out to Excel and back, edit and manage
+parameters in bulk, filter and colour elements by rules, renumber and rename,
+make views and sheets in bulk, align viewports, batch export, import Excel
+tables, and work with survey points and point clouds. Every tool shares one window layout and one design
 system with the other BIMCamel plug-ins, and every change to the model is
 reviewed before it is written and goes in as a single undo step.
 
@@ -15,7 +16,7 @@ reviewed before it is written and goes in as a single undo step.
 
 ---
 
-## Tools (v0.1)
+## Tools
 
 All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 
@@ -27,6 +28,16 @@ All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 | **Rename** | Rename families, types, views and sheets with a rule chain: find/replace (regex), prefix/suffix with counters, case changes, tidy spaces, trim. A live preview flags duplicates and characters Revit refuses; swaps are written safely. |
 | **Sheet Maker** | Create sheets from a pasted list (Excel, CSV or tab separated) or a numbered series, with a title block, after checking for duplicates. |
 | **Section Box** | Fit a 3D section box around the selection with a margin, in the active 3D view or a dedicated one. |
+| **Bulk Edit** | Change one parameter on many elements: set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another parameter, change case, clear, optionally only where empty. Reviewed before writing; type values written once per type. |
+| **Parameter Manager** | Every project parameter with its categories in one list; add shared parameters to many categories at once; create shared parameters from a pasted list; remove parameters in bulk. |
+| **View Maker** | Plans for many levels and view types from a name pattern, duplicates of many views (plain, with detailing, as dependents), and a view template applied to many views. Names checked first. |
+| **View Manager** | All views and sheets in one filterable list: open, delete, find views not on a sheet. Hide or show the selection in many views at once. |
+| **Align Views** | Put viewports in the same place on every sheet, lining up the centre or a corner with a reference, with a preview. |
+| **Batch Export** | Sheets and views to PDF (2022+), DWG, PNG, IFC and NWC in one run, with file names from a pattern that can use any sheet parameter, combined or separate PDFs, and saved export setups. |
+| **Table Import** | An Excel sheet or pasted cells become a drafting view of Revit text and lines, sized to the content. |
+| **Points** | Export element coordinates in survey coordinates to CSV, place setting-out points from a CSV, show or hide point clouds. |
+
+Data Link also exports one row per type (with instance counts) and exports schedules exactly as Revit lays them out.
 
 ## Why CamelRoots
 
@@ -56,6 +67,8 @@ The release also carries the plain bundle zip and a SHA-256 checksum.
 src/CamelRoots.Core/        Revit-free engine: xlsx, diff, rules, numbering, renaming, sheets
 src/CamelRoots.Revit/       the add-in: ribbon, design system (UI/), Revit access (Host/), tools
 src/CamelRoots.Installer/   per-user WPF installer with the bundle embedded
+src/CamelRoots.UI/          the tool windows and design system, Revit-free (talk to an IModel)
+src/CamelRoots.Studio/      every window over a sample building, no Revit; renders screenshots
 tests/CamelRoots.Core.Tests xunit tests for the engine, run on Linux in CI
 dist/                       RELEASE_VERSION and the bundle's PackageContents.xml
 tools/                      CI guards (branding, manifest consistency)
