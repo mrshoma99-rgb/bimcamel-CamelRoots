@@ -76,10 +76,14 @@ real project.
 
 **Align Views**
 - [ ] Line up the plans on A-101..A-104 with A-101, by centre and by top left; the preview matches the result; one undo step.
+- [ ] By model position: plans at the same scale but with different crops line up so the same grid intersection sits in the same place on every sheet. Check once with annotation crop on.
 
 **Batch Export**
 - [ ] PDF per sheet and combined (2023 and 2027); DWG with a saved export setup; PNG at 3000 px; IFC and NWC from a 3D view (NWC needs the Navisworks exporter).
 - [ ] A name pattern with {Current Revision} gives the right file names. Save a setup, reopen the tool, load it.
+- [ ] The Paper column shows A1 / A3 etc. for sheets with different title blocks; the PDFs come out on those sizes.
+- [ ] DWF and DGN from three sheets open in Design Review / MicroStation (or a viewer).
+- [ ] Token builder: add tokens by click and by drag, reorder by drag, drag one back to the list to remove it, "Edit as text" round trip.
 
 **Table Import**
 - [ ] An .xlsx with 10 columns becomes a drafting view; text fits the cells for 2.5 mm and 3.5 mm text types; place it on a sheet and print.
@@ -88,5 +92,26 @@ real project.
 - [ ] Export columns' coordinates; compare two points with the survey point and a spot coordinate in Revit (check a rotated project, where true north is not up).
 - [ ] Paste five points and place them with a generic model; they land at the right survey coordinates and heights; Mark carries the name.
 - [ ] Point clouds tab lists the clouds; hide and show in the active view.
+- [ ] Link an .rcp by shared coordinates in a project with a survey point that is moved and rotated; it lands on the model. Link the same file origin to origin; it sits at internal origin. A .txt and a second copy of the same file are refused before linking.
+- [ ] Rename a cloud's folder, reopen: it shows "Not found"; Relink… to the new folder brings it back in place. Remove one cloud; undo restores it.
+
+**Bulk Edit formulas**
+- [ ] On doors, build Mark from `{Level} - {value}`; then from `{Type Name}-{nnn}`. Type parameters read correctly; the review shows every change.
+
+**Data Link schedules**
+- [ ] Export a door schedule "Editable, one row per element", change Mark and Comments in Excel, import it: the review lists those cells only; read-only columns are refused.
+
+**View Maker by scope box**
+- [ ] Three scope boxes, two plans: six dependents named after the boxes, each cropped to its box.
+
+**Family Editor**
+- [ ] Ten door families: list their types and parameters, change a type parameter in three families and add a type; the families reload into the project. Revit 2023 and 2027.
+
+**Theme and language**
+- [ ] Revit 2027 in dark theme: windows open dark with Match Revit. The sun/moon switch flips the window and is remembered. Settings > Light overrides Revit.
+- [ ] Put a two-line `it.txt` in `%AppData%\BIMCamel\CamelRoots\lang`, choose Italiano in Settings: those two strings show in Italian, the rest in English.
+
+**Installer (when a certificate is set up)**
+- [ ] The installer and `CamelRoots.dll` show BIMCamel as publisher in their properties; Revit loads the add-in without the unknown publisher prompt.
 
 Report anything odd with the Revit version, the tool, and what you did.

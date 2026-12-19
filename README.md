@@ -28,16 +28,30 @@ All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 | **Rename** | Rename families, types, views and sheets with a rule chain: find/replace (regex), prefix/suffix with counters, case changes, tidy spaces, trim. A live preview flags duplicates and characters Revit refuses; swaps are written safely. |
 | **Sheet Maker** | Create sheets from a pasted list (Excel, CSV or tab separated) or a numbered series, with a title block, after checking for duplicates. |
 | **Section Box** | Fit a 3D section box around the selection with a margin, in the active 3D view or a dedicated one. |
-| **Bulk Edit** | Change one parameter on many elements: set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another parameter, change case, clear, optionally only where empty. Reviewed before writing; type values written once per type. |
+| **Bulk Edit** | Change one parameter on many elements: set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another parameter, build from other parameters (`{Level} - {Mark}`), change case, clear, optionally only where empty. Reviewed before writing; type values written once per type. |
 | **Parameter Manager** | Every project parameter with its categories in one list; add shared parameters to many categories at once; create shared parameters from a pasted list; remove parameters in bulk. |
-| **View Maker** | Plans for many levels and view types from a name pattern, duplicates of many views (plain, with detailing, as dependents), and a view template applied to many views. Names checked first. |
+| **View Maker** | Plans for many levels and view types from a name pattern, duplicates of many views (plain, with detailing, as dependents), dependent views per scope box, and a view template applied to many views. Names checked first. |
 | **View Manager** | All views and sheets in one filterable list: open, delete, find views not on a sheet. Hide or show the selection in many views at once. |
-| **Align Views** | Put viewports in the same place on every sheet, lining up the centre or a corner with a reference, with a preview. |
-| **Batch Export** | Sheets and views to PDF (2022+), DWG, PNG, IFC and NWC in one run, with file names from a pattern that can use any sheet parameter, combined or separate PDFs, and saved export setups. |
+| **Align Views** | Put viewports in the same place on every sheet, lining up the centre, a corner or the same model point with a reference, with a preview. |
+| **Batch Export** | Sheets and views to PDF (2022+), DWG, DWF, DGN, PNG, IFC and NWC in one run. Each sheet's paper comes from its title block. File names from tokens, including any sheet parameter; combined or separate PDFs; saved export setups. |
 | **Table Import** | An Excel sheet or pasted cells become a drafting view of Revit text and lines, sized to the content. |
-| **Points** | Export element coordinates in survey coordinates to CSV, place setting-out points from a CSV, show or hide point clouds. |
+| **Points** | Export element coordinates in survey coordinates to CSV, place setting-out points from a CSV. Link ReCap point clouds by shared coordinates or origin, relink missing ones, show, hide or remove them. |
+| **Family Editor** | Family types and parameters across many families at once, through Revit's family editor in the background. |
+| **Settings** | Light, dark or match Revit's theme; the UI language. |
 
-Data Link also exports one row per type (with instance counts) and exports schedules exactly as Revit lays them out.
+Data Link also exports one row per type (with instance counts), exports schedules exactly as Revit lays them out or one row per element for editing, and imports edited schedules back.
+
+Every name pattern is built from tokens: pick or drag tokens like *Level* or *Sheet number*, drag them to reorder, add your own text, or edit the pattern as text.
+
+## Languages
+
+The windows show English by default and follow Windows' display language when a
+translation exists. A translation is a plain text file of `English = translation`
+lines: start from `src/CamelRoots.UI/Resources/lang/template.txt` (regenerate it with
+`python3 tools/extract-strings.py`), save it as `<code>.txt` (for example `it.txt`),
+and either put it in `%AppData%\BIMCamel\CamelRoots\lang\` or send it as a pull
+request. Text without a translation stays in English. `python3 tools/extract-strings.py --check it`
+lists what a language still lacks.
 
 ## Why CamelRoots
 
@@ -71,7 +85,7 @@ src/CamelRoots.UI/          the tool windows and design system, Revit-free (talk
 src/CamelRoots.Studio/      every window over a sample building, no Revit; renders screenshots
 tests/CamelRoots.Core.Tests xunit tests for the engine, run on Linux in CI
 dist/                       RELEASE_VERSION and the bundle's PackageContents.xml
-tools/                      CI guards (branding, manifest consistency)
+tools/                      CI guards (branding, manifest consistency), string extraction
 docs/                       user guide, testing checklist, roadmap
 ```
 
@@ -105,6 +119,12 @@ into `%APPDATA%\Autodesk\ApplicationPlugins\CamelRoots.bundle` for quick testing
   checksum to a GitHub Release.
 
 To release: bump `dist/RELEASE_VERSION` (for example `v0.2.0`) and merge to `main`.
+
+Code signing turns on by itself when the repository has two Actions secrets:
+`SIGNING_CERT_PFX` (the code-signing certificate's `.pfx`, base64 encoded) and
+`SIGNING_CERT_PASSWORD`. The release then signs every `CamelRoots.dll` before it
+goes into the installer, and the installer itself, with a timestamp. Without the
+secrets the release still publishes, unsigned, with its checksum.
 
 ## Contributing
 

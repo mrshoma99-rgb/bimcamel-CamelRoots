@@ -120,6 +120,38 @@ jobs:
           $doc.Save($path)
           Write-Host "Bundle version $version"
 
+      # Code signing is optional and switches on by itself once the repository has
+      # two secrets: SIGNING_CERT_PFX (the .pfx file, base64) and
+      # SIGNING_CERT_PASSWORD. Without them the release still publishes, unsigned,
+      # with its SHA-256 checksum. DLLs are signed before they go into the
+      # installer's payload, so both the add-in and the installer carry the signature.
+      - name: Prepare code signing
+        shell: pwsh
+        env:
+          SIGN_PFX: ${{ secrets.SIGNING_CERT_PFX }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:SIGN_PFX) { Write-Host "::notice::No signing certificate configured; publishing unsigned."; exit 0 }
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX))
+          $tool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $tool) { Write-Host "::error::signtool.exe not found"; exit 1 }
+          Add-Content -Path $env:GITHUB_ENV -Value "SIGN_PFX_PATH=$pfx"
+          Add-Content -Path $env:GITHUB_ENV -Value "SIGNTOOL=$($tool.FullName)"
+
+      - name: Sign the add-in DLLs
+        if: env.SIGNTOOL != ''
+        shell: pwsh
+        env:
+          SIGN_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dlls = Get-ChildItem 'staging/CamelRoots.bundle/Contents/*/CamelRoots.dll' | ForEach-Object FullName
+          & $env:SIGNTOOL sign /f $env:SIGN_PFX_PATH /p $env:SIGN_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "BIMCamel CamelRoots" $dlls
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:SIGNTOOL verify /pa $dlls
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build installer with payload
         shell: pwsh
         run: |
@@ -140,6 +172,20 @@ jobs:
           }
           Write-Host "OK - payload embedded, $([math]::Round((Get-Item $exe).Length / 1KB)) KB"
 
+      - name: Sign the installer
+        if: env.SIGNTOOL != ''
+        shell: pwsh
+        env:
+          SIGN_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'src/CamelRoots.Installer/bin/Release/net48/CamelRootsSetup.exe'
+          & $env:SIGNTOOL sign /f $env:SIGN_PFX_PATH /p $env:SIGN_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "BIMCamel CamelRoots Setup" $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:SIGNTOOL verify /pa $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item $env:SIGN_PFX_PATH -Force
+
       - name: Publish the release
         shell: pwsh
         env:
@@ -151,8 +197,8 @@ jobs:
           $zip = "staging/CamelRoots-bundle-$tag.zip"
           Compress-Archive -Path 'staging/CamelRoots.bundle' -DestinationPath $zip -Force
 
-          # The installer is not code-signed yet, so publish a checksum made by
-          # the same run, in the format sha256sum -c expects.
+          # A checksum made by the same run, in the format sha256sum -c expects.
+          # Published signed or not; it is the only check when the build is unsigned.
           $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
           $sum = 'staging/CamelRootsSetup.exe.sha256'
           "$hash  CamelRootsSetup.exe" | Set-Content -Path $sum -NoNewline
@@ -161,14 +207,20 @@ jobs:
           $notes = @"
           BIMCamel CamelRoots $tag: free, open-source productivity tools for Revit 2020-2027.
 
-          Tools: Data Link (Excel round trip), Smart Filter, Renumber, Rename, Sheet Maker, Section Box.
+          Data: Data Link (Excel round trip, schedules), Bulk Edit, Renumber, Parameter Manager.
+          Model: Smart Filter, Rename, Family Editor, Section Box.
+          Views and sheets: Sheet Maker, View Maker, View Manager, Align Views, Batch Export, Table Import.
+          Site: Points and point clouds.
 
           **CamelRootsSetup.exe**: per-user install, no admin rights, every installed Revit version at once.
 
           **CamelRoots-bundle-$tag.zip**: the same payload as a plain folder. Copy it into ``%APPDATA%\Autodesk\ApplicationPlugins\``.
 
-          **CamelRootsSetup.exe.sha256**: the installer checksum. The installer is not code-signed yet, so Windows will warn about an unknown publisher. Check the download with ``Get-FileHash CamelRootsSetup.exe -Algorithm SHA256``.
+          **CamelRootsSetup.exe.sha256**: the installer checksum. Check the download with ``Get-FileHash CamelRootsSetup.exe -Algorithm SHA256``.
           "@
+          if (-not $env:SIGNTOOL) {
+            $notes += "`n`nThis build is not code-signed, so Windows and Revit will warn about an unknown publisher."
+          }
           $assets = @($exe, $zip, $sum)
           $title = "CamelRoots $tag"
 
