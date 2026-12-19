@@ -317,7 +317,88 @@ namespace CamelRoots.UI
             c.SetResourceReference(Control.BackgroundProperty, "Field");
             c.SetResourceReference(Control.BorderBrushProperty, "FieldBd");
             c.SetResourceReference(Control.ForegroundProperty, "Text");
+            // The system template draws a grey gradient button. A pick-list combo gets the same
+            // white, rounded, hairline look as a text field; editable ones already look like one.
+            if (!c.IsEditable) c.Template = PickTemplate();
             return c;
+        }
+
+        private static ControlTemplate? _pick;
+
+        private static ControlTemplate PickTemplate()
+        {
+            if (_pick != null) return _pick;
+            var t = new ControlTemplate(typeof(ComboBox));
+
+            var root = new FrameworkElementFactory(typeof(Grid));
+
+            // The whole face is one toggle, so a click anywhere opens the list.
+            var toggle = new FrameworkElementFactory(typeof(ToggleButton), "toggle");
+            toggle.SetValue(UIElement.FocusableProperty, false);
+            toggle.SetValue(ButtonBase.ClickModeProperty, ClickMode.Press);
+            toggle.SetBinding(ToggleButton.IsCheckedProperty, new System.Windows.Data.Binding("IsDropDownOpen") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent, Mode = System.Windows.Data.BindingMode.TwoWay });
+            var face = new ControlTemplate(typeof(ToggleButton));
+            var faceBorder = new FrameworkElementFactory(typeof(Border), "face");
+            faceBorder.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
+            faceBorder.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+            faceBorder.SetResourceReference(Border.BackgroundProperty, "Field");
+            faceBorder.SetResourceReference(Border.BorderBrushProperty, "FieldBd");
+            var chevron = new FrameworkElementFactory(typeof(System.Windows.Shapes.Path));
+            chevron.SetValue(System.Windows.Shapes.Path.DataProperty, Geometry.Parse(Glyphs.Down));
+            chevron.SetValue(System.Windows.Shapes.Shape.StretchProperty, Stretch.Uniform);
+            chevron.SetValue(System.Windows.Shapes.Shape.StrokeThicknessProperty, 1.6);
+            chevron.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Muted");
+            chevron.SetValue(FrameworkElement.WidthProperty, 9.0);
+            chevron.SetValue(FrameworkElement.HeightProperty, 5.0);
+            chevron.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
+            chevron.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            chevron.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 10, 0));
+            faceBorder.AppendChild(chevron);
+            face.VisualTree = faceBorder;
+            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Focus"), "face"));
+            face.Triggers.Add(hover);
+            toggle.SetValue(Control.TemplateProperty, face);
+            root.AppendChild(toggle);
+
+            var content = new FrameworkElementFactory(typeof(ContentPresenter));
+            content.SetValue(UIElement.IsHitTestVisibleProperty, false);
+            content.SetValue(ContentPresenter.ContentProperty, new TemplateBindingExtension(ComboBox.SelectionBoxItemProperty));
+            content.SetValue(ContentPresenter.ContentTemplateProperty, new TemplateBindingExtension(ComboBox.SelectionBoxItemTemplateProperty));
+            content.SetValue(FrameworkElement.MarginProperty, new Thickness(8, 0, 26, 0));
+            content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            content.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+            root.AppendChild(content);
+
+            var popup = new FrameworkElementFactory(typeof(Popup), "PART_Popup");
+            popup.SetValue(Popup.PlacementProperty, PlacementMode.Bottom);
+            popup.SetValue(Popup.AllowsTransparencyProperty, true);
+            popup.SetValue(Popup.FocusableProperty, false);
+            popup.SetValue(Popup.PopupAnimationProperty, PopupAnimation.None);
+            popup.SetBinding(Popup.IsOpenProperty, new System.Windows.Data.Binding("IsDropDownOpen") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            var drop = new FrameworkElementFactory(typeof(Border));
+            drop.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
+            drop.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+            drop.SetValue(Border.MarginProperty, new Thickness(0, 2, 0, 0));
+            drop.SetValue(Border.PaddingProperty, new Thickness(2));
+            drop.SetResourceReference(Border.BackgroundProperty, "Card");
+            drop.SetResourceReference(Border.BorderBrushProperty, "Bd");
+            drop.SetBinding(FrameworkElement.MinWidthProperty, new System.Windows.Data.Binding("ActualWidth") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            drop.SetBinding(FrameworkElement.MaxHeightProperty, new System.Windows.Data.Binding("MaxDropDownHeight") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            var scroll = new FrameworkElementFactory(typeof(ScrollViewer));
+            scroll.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
+            var items = new FrameworkElementFactory(typeof(ItemsPresenter));
+            scroll.AppendChild(items);
+            drop.AppendChild(scroll);
+            popup.AppendChild(drop);
+            root.AppendChild(popup);
+
+            t.VisualTree = root;
+            var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            disabled.Setters.Add(new Setter(UIElement.OpacityProperty, 0.55));
+            t.Triggers.Add(disabled);
+            _pick = t;
+            return t;
         }
 
         /// <summary>A row of mutually exclusive choices drawn as one segmented control.</summary>
