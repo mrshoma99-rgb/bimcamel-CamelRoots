@@ -78,7 +78,7 @@ namespace CamelRoots.Tools
             // left, the search filling the rest up to the list's right edge.
             var kind = Ui.Combo(Kinds, Kinds[0], v => { _kind = Array.IndexOf(Kinds, v); Refilter(); }, 170);
             System.Windows.Automation.AutomationProperties.SetName(kind, "Show");
-            var left = Widgets.Row(Ui.Text("Show", Ui.Small, "Muted"), kind);
+            var left = Widgets.Row(Ui.Label("Show"), kind);
             CheckBox? unplaced = null;
             if (showUnplaced)
             {

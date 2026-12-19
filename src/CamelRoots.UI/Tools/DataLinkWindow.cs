@@ -88,7 +88,7 @@ namespace CamelRoots.Tools
 
             var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
             _scopeSegments = scope;
-            var perLabel = Ui.Text("One row per", Ui.Small, "Muted");
+            var perLabel = Ui.Label("One row per");
             perLabel.Margin = new Thickness(24, 0, 8, 0);
             var per = Ui.Segments(new[] { "Element", "Type" }, 0, i => { _perType = i == 1; Status(_perType ? "One row per type: only type parameters are exported, with how many instances each type has." : ""); });
             // Each control joins exactly one row, built once.
@@ -101,11 +101,11 @@ namespace CamelRoots.Tools
                 names.AddRange(_links.Select(l => l.Instances > 1 ? l.Name + " (" + l.Instances + " instances)" : l.Name));
                 var source = Ui.Combo(names, ThisModel, ChangeSource, 260);
                 _sourceCombo = source;
-                var scopeLabel = Ui.Text("Elements in", Ui.Small, "Muted");
+                var scopeLabel = Ui.Label("Elements in");
                 scopeLabel.Margin = new Thickness(24, 0, 8, 0);
-                scopeRow = Widgets.Row(Ui.Text("Source", Ui.Small, "Muted"), source, scopeLabel, scope, perLabel, per);
+                scopeRow = Widgets.Row(Ui.Label("Source"), source, scopeLabel, scope, perLabel, per);
             }
-            else scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
+            else scopeRow = Widgets.Row(Ui.Label("Elements in"), scope, perLabel, per);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
             var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements");
@@ -246,7 +246,7 @@ namespace CamelRoots.Tools
                 _schedules.Add(new PickRow<ScheduleItem>(s, s.Name, s.Category));
             var list = Widgets.TickList("Schedules", _schedules, ScheduleStatus, out var grid, "", showDetail: true, detailHeader: "Category");
             grid.SelectionChanged += (s, e) => { if (grid.SelectedItem is PickRow<ScheduleItem> r) PreviewSchedule(r.Item); };
-            var modeLabel = Ui.Text("Export", Ui.Small, "Muted");
+            var modeLabel = Ui.Label("Export");
             var mode = Ui.Segments(new[] { "As laid out in Revit", "Editable, one row per element" }, 0, i => { _scheduleEditable = i == 1; ScheduleStatus(); });
             var modeRow = Widgets.Row(modeLabel, mode);
             modeRow.Margin = new Thickness(0, 0, 0, 8);

@@ -124,7 +124,7 @@ namespace CamelRoots.Tools
             options.Children.Add(Ui.Eyebrow("Order"));
             var order = Ui.Combo(OrderNames, OrderNames[_s.Order], v => { _s.Order = Array.IndexOf(OrderNames, v); Preview(); });
             options.Children.Add(order);
-            if (_s.Path != null) options.Children.Add(Spaced(Ui.Muted("A line with " + _s.Path.Count + " points is picked.")));
+            if (_s.Path != null) options.Children.Add(Spaced(Ui.Muted(Tr.F("A line with {0} points is picked.", _s.Path.Count))));
             options.Children.Add(Spaced(Ui.Check("Restart at each level", _s.PerLevel, v => { _s.PerLevel = v; Preview(); }, "Number each level as its own run. Use {group} in the prefix for the level name.")));
 
             return ToolWindow.DataWithOptions(data, options);

@@ -54,6 +54,9 @@ and either put it in `%AppData%\BIMCamel\CamelRoots\lang\` or send it as a pull
 request. Text without a translation stays in English. `python3 tools/extract-strings.py --check it`
 lists what a language still lacks.
 
+Shipped: English and Italian (`it.txt`). Tool names stay in English in every
+language, as on the ribbon.
+
 ## Why CamelRoots
 
 - **Free and open source, for good.** MIT licensed; every tool, no premium tier.

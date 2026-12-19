@@ -30,7 +30,7 @@ namespace CamelRoots.UI
             _compact = compact;
             var match = Ui.Segments(new[] { "All conditions", "Any condition" }, 0, i => { Rules.MatchAll = i == 0; Changed?.Invoke(); });
             _match.AddRange(((Panel)match).Children.OfType<RadioButton>());
-            MatchRow = Widgets.Row(Ui.Text("Match", Ui.Small, "Muted"), match);
+            MatchRow = Widgets.Row(Ui.Label("Match"), match);
 
             var add = Ui.Button(addLabel, () => Add(new Condition("", Op.Equals, "")), Weight.Quiet, Glyphs.Add);
             add.HorizontalAlignment = HorizontalAlignment.Left;

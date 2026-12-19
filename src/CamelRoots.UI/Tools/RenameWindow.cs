@@ -72,7 +72,7 @@ namespace CamelRoots.Tools
             var kinds = Ui.Segments(Kinds, 0, i => { _kind = i; Load(); });
             _categoryCombo = Ui.Combo(new[] { AllCategories }, AllCategories, v => { _categoryFilter = v; Refilter(); }, 220);
             var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search names", 240);
-            var top = Widgets.Row(Ui.Text("Rename", Ui.Small, "Muted"), kinds, _categoryCombo, search);
+            var top = Widgets.Row(Ui.Label("Rename"), kinds, _categoryCombo, search);
             top.Margin = new Thickness(0, 0, 0, 10);
 
             var grid = Ui.Grid(readOnly: false);

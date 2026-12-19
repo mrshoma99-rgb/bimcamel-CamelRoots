@@ -24,7 +24,13 @@ CALLS = [
     r'base\(\s*' + STR + r'\s*,\s*' + STR,
     r'Ui\.Search\([^;]*?,\s*' + STR,
     r'tip:\s*' + STR,
+    r'Ui\.Label\(\s*' + STR,
+    r'Tr\.[TF]\(\s*' + STR,
 ]
+# Segment captions are arrays of strings: every string in the array is a caption.
+SEGMENTS = re.compile(r'Ui\.Segments\(\s*new\[\]\s*\{([^}]*)\}')
+# Rule operators are described in the engine and translated where they are shown.
+OPS = os.path.join(ROOT, "src", "CamelRoots.Core", "Filtering", "Rules.cs")
 
 
 def strings():
@@ -38,8 +44,17 @@ def strings():
                 for m in re.finditer(pattern, text):
                     for g in m.groups():
                         s = g.encode().decode("unicode_escape") if "\\" in g else g
-                        if s.strip() and s not in found and not s.startswith("{"):
+                        # A string that ends in a space is the start of a sentence built by
+                        # concatenation; it can't be translated as a whole, so it isn't listed.
+                        if s.strip() and s not in found and not s.startswith("{") and not s.endswith(" "):
                             found.append(s)
+            for m in SEGMENTS.finditer(text):
+                for g in re.findall(STR, m.group(1)):
+                    if g.strip() and g not in found:
+                        found.append(g)
+    for m in re.finditer(r'Op\.\w+ => ' + STR, open(OPS, encoding="utf-8").read()):
+        if m.group(1) not in found:
+            found.append(m.group(1))
     return found
 
 

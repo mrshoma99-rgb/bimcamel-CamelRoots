@@ -13,7 +13,30 @@
 - `tools/check-manifest.py` keeps the bundle manifest, installer and workflows
   in step on the supported years. `tools/check-branding.py` guards names.
 
-## In Revit (main versions: 2023 and 2027)
+## First pass in Revit: 2023 and 2027 (about an hour each)
+
+Run this short list first, on a copy of a real project, in both years. It touches
+every part that CI can't reach: the ribbon, transactions, the Revit API calls
+that differ between years, and the dark theme. The full list follows.
+
+1. [ ] **Load.** The BIMCamel tab shows the four CamelRoots panels; icons are sharp; Settings and About opens.
+2. [ ] **Theme.** 2027 in dark theme: the windows open dark with "Match Revit". 2023 (no dark theme): they open light; the moon switch turns them dark.
+3. [ ] **Language.** Settings > Language > Italiano, Save, open Data Link: tabs, buttons and labels are in Italian.
+4. [ ] **Data Link.** Export doors with Mark and a type parameter; change two values in Excel; Import shows two changes; write; Undo once reverts both.
+5. [ ] **Linked model.** With a link loaded, pick it as Source, export its walls. Import of that workbook is refused.
+6. [ ] **Bulk Edit.** Comments on doors only where Level equals a level name: the review lists only those doors.
+7. [ ] **Smart Filter.** Colour by value in a plan, then Reset colours.
+8. [ ] **Renumber.** Rooms along a picked line.
+9. [ ] **Sheet Maker.** Three sheets from a pasted list, two placeholder sheets, then one revision added to three sheets.
+10. [ ] **View Maker.** Plans for two levels; dependents by scope box.
+11. [ ] **Batch Export.** Two sheets to PDF (separate and combined) and DWG; pick a print set.
+12. [ ] **Model Audit.** Counts look right against Purge Unused and Warnings; purge one unused family; Undo brings it back.
+13. [ ] **Points.** Export coordinates of columns; place three points from a pasted list.
+14. [ ] **Family Editor.** Change a type parameter in two door families; both reload with the new value.
+
+Note anything slow (over 5 seconds) with the model size.
+
+## In Revit, full list (main versions: 2023 and 2027)
 
 Install from the release (or build Debug, which deploys to
 `%APPDATA%\Autodesk\ApplicationPlugins\CamelRoots.bundle`). Use a copy of a

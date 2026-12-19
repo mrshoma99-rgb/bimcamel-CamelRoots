@@ -68,7 +68,7 @@ namespace CamelRoots.Tools
         private UIElement Build()
         {
             var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
-            var scopeRow = Widgets.Row(Ui.Text("Search in", Ui.Small, "Muted"), scope);
+            var scopeRow = Widgets.Row(Ui.Label("Search in"), scope);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
             var cats = Widgets.TickList("Categories", _categories, () => { RefreshParamNames(); Find(); }, out _, "Elements");
@@ -118,7 +118,7 @@ namespace CamelRoots.Tools
 
             _colourBy = Ui.Combo(Array.Empty<string>(), width: 200);
             _colourBy.IsEditable = false;
-            var colourRow = Widgets.Row(Ui.Text("Colour by", Ui.Small, "Muted"), _colourBy);
+            var colourRow = Widgets.Row(Ui.Label("Colour by"), _colourBy);
             DockPanel.SetDock(colourRow, Dock.Right);
             var resultsHead = ToolWindow.ListHeader("Results", _hitCount, colourRow);
 

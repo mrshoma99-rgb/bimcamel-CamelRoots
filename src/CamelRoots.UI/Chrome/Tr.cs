@@ -23,6 +23,10 @@ namespace CamelRoots.UI
 
         public static string T(string english) => _current.Translate(english);
 
+        /// <summary>Translate a text with {0}-style holes, then fill them: the holes move with the words.</summary>
+        public static string F(string english, params object[] args) =>
+            string.Format(CultureInfo.CurrentCulture, _current.Translate(english), args);
+
         /// <summary>Pick the language from settings or Windows. Called once per window.</summary>
         public static void UseSettings(UserSettings settings)
         {

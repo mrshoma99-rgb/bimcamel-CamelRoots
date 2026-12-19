@@ -74,7 +74,7 @@ namespace CamelRoots.UI
             var none = Ui.Button("None", () => SetAll(false), Weight.Quiet, tip: "Untick every row shown");
             var header = ToolWindow.ListHeader(title, count, all, none);
 
-            var search = Ui.Search(q => Lists.Filter(rows, q), "Search " + title.ToLowerInvariant());
+            var search = Ui.Search(q => Lists.Filter(rows, q), Tr.F("Search {0}", Tr.T(title).ToLower(System.Globalization.CultureInfo.CurrentCulture)));
             search.Margin = new Thickness(0, 0, 0, 6);
 
             var dock = new DockPanel { LastChildFill = true };

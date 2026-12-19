@@ -482,6 +482,9 @@ namespace CamelRoots.UI
         }
 
         /// <summary>A row of mutually exclusive choices drawn as one segmented control.</summary>
+        /// <summary>A field label: small, muted and translated.</summary>
+        public static TextBlock Label(string text) => Text(Tr.T(text), Small, "Muted");
+
         public static FrameworkElement Segments(IReadOnlyList<string> options, int selected, Action<int> changed)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -491,7 +494,7 @@ namespace CamelRoots.UI
                 int at = i;
                 var rb = new RadioButton
                 {
-                    Content = options[i],
+                    Content = Tr.T(options[i]),
                     GroupName = group,
                     IsChecked = i == selected,
                     FontSize = Small,

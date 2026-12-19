@@ -35,6 +35,7 @@ namespace CamelRoots.UI
         {
             _family = family;
             var settings = Core.Text.UserSettings.Load();
+            if (LanguageOverride != null) settings.Language = LanguageOverride;
             Tr.UseSettings(settings);
             title = Tr.T(title);
             purpose = Tr.T(purpose);
@@ -138,6 +139,9 @@ namespace CamelRoots.UI
         /// null where Revit has no theme. Used when the user's choice is Match Revit.
         /// </summary>
         public static Func<bool?>? HostIsDark { get; set; }
+
+        /// <summary>A language code that wins over the user's setting; the Studio uses it to photograph translations.</summary>
+        public static string? LanguageOverride { get; set; }
 
         /// <summary>The sun / moon button on the title strip: switches theme and remembers it.</summary>
         private FrameworkElement ThemeToggle()

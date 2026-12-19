@@ -54,6 +54,9 @@ namespace CamelRoots.Studio
             ("family-editor", "Family Editor", FamilyEditor),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
+            ("it-data-link", "In Italian: Data Link", () => Italian(DataLink)),
+            ("it-bulk-edit-where", "In Italian: Bulk Edit", () => Italian(BulkEditWhere)),
+            ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(SheetMakerRevisions)),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
         };
@@ -65,6 +68,13 @@ namespace CamelRoots.Studio
             CamelRoots.UI.ToolWindow.HostIsDark = () => true;
             try { return open(); }
             finally { CamelRoots.UI.ToolWindow.HostIsDark = before; }
+        }
+
+        private static Window Italian(Func<Window> open)
+        {
+            CamelRoots.UI.ToolWindow.LanguageOverride = "it";
+            try { return open(); }
+            finally { CamelRoots.UI.ToolWindow.LanguageOverride = null; }
         }
 
         [STAThread]
