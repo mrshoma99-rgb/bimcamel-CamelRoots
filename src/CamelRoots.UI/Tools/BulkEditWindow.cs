@@ -73,7 +73,7 @@ namespace CamelRoots.Tools
             DockPanel.SetDock(legend, Dock.Bottom);
 
             var lists = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, paramWithLegend);
-            return Widgets.Fill(ToolWindow.DataWithOptions(lists, Options(), 320), scopeRow);
+            return Widgets.Fill(ToolWindow.DataWithOptions(lists, Options()), scopeRow);
         }
 
         private TokenBuilder? _formula;

@@ -311,7 +311,10 @@ namespace CamelRoots.UI
         }
 
         /// <summary>Two columns: the data on the left, a fixed-width options panel on the right.</summary>
-        public static Grid DataWithOptions(UIElement data, UIElement options, double optionsWidth = 300)
+        /// <summary>The options column's width: the same in every tool, so the layout does not jump between them.</summary>
+        public const double OptionsWidth = 320;
+
+        public static Grid DataWithOptions(UIElement data, UIElement options, double optionsWidth = OptionsWidth)
         {
             var g = new Grid();
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 240 });

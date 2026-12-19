@@ -94,7 +94,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Eyebrow("In the ticked views"));
             o.Children.Add(Ui.Segments(new[] { "Hide", "Show again" }, 0, i => { _hide = i == 0; Status(HideStatus()); }));
             o.Children.Add(Ui.Muted("Hides the elements themselves (Hide in View > Elements), so templates and filters are left alone."));
-            return ToolWindow.DataWithOptions(_hideList.Build("Views", showTemplate: true, showSheet: true), o, 280);
+            return ToolWindow.DataWithOptions(_hideList.Build("Views", showTemplate: true, showSheet: true), o);
         }
 
         private string HideStatus()

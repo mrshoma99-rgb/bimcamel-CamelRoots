@@ -106,7 +106,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Spaced(listPanel));
             o.Children.Add(seriesPanel);
 
-            return ToolWindow.DataWithOptions(data, o, 340);
+            return ToolWindow.DataWithOptions(data, o);
         }
 
         private static UIElement Spaced(FrameworkElement e)

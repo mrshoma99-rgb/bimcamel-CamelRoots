@@ -110,7 +110,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Combo(TemplateNames(true), "None", v => _planTemplate = TemplateId(v)));
 
             var lists = Widgets.ColumnsSized(14, new[] { new GridLength(0.8, GridUnitType.Star), new GridLength(0.9, GridUnitType.Star), new GridLength(1.8, GridUnitType.Star) }, levels, types, preview);
-            return ToolWindow.DataWithOptions(lists, o, 280);
+            return ToolWindow.DataWithOptions(lists, o);
         }
 
         private void PreviewPlans()
@@ -175,7 +175,7 @@ namespace CamelRoots.Tools
             copies.TextChanged += (s, e) => { _copies = int.TryParse(copies.Text, out var c) ? Math.Max(1, Math.Min(20, c)) : 1; Status(DupStatus()); };
             copies.Margin = new Thickness(0, 10, 0, 0);
             o.Children.Add(Ui.Labelled("Copies of each", copies, 110));
-            return ToolWindow.DataWithOptions(_dupList.Build("Views to duplicate", showUnplaced: true), o, 280);
+            return ToolWindow.DataWithOptions(_dupList.Build("Views to duplicate", showUnplaced: true), o);
         }
 
         private List<KeyValuePair<long, string>> DupNames(out int skipped)
@@ -226,7 +226,7 @@ namespace CamelRoots.Tools
             _template = _templates.Count > 0 ? _templates[0].Value : -1;
             o.Children.Add(Ui.Combo(names, names.Count > 1 ? names[1] : names[0], v => _template = TemplateId(v)));
             o.Children.Add(Ui.Muted("Revit only applies a template to views of a kind the template is made for. Other views are reported, not changed."));
-            return ToolWindow.DataWithOptions(_tplList.Build("Views", showUnplaced: true), o, 280);
+            return ToolWindow.DataWithOptions(_tplList.Build("Views", showUnplaced: true), o);
         }
 
         private void ApplyTemplate()
@@ -259,7 +259,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Muted("Each ticked view gets one dependent per ticked scope box, cropped to the box. Annotation stays with the parent."));
             var lists = Widgets.ColumnsSized(14, new[] { new GridLength(2, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, _scopeList.Build("Parent views", showUnplaced: true, showSheet: false), boxes);
-            return ToolWindow.DataWithOptions(lists, o, 280);
+            return ToolWindow.DataWithOptions(lists, o);
         }
 
         private List<(long View, long ScopeBox, string Name)> ScopeItems()

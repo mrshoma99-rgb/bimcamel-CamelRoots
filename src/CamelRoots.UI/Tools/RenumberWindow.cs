@@ -127,7 +127,7 @@ namespace CamelRoots.Tools
             if (_s.Path != null) options.Children.Add(Spaced(Ui.Muted("A line with " + _s.Path.Count + " points is picked.")));
             options.Children.Add(Spaced(Ui.Check("Restart at each level", _s.PerLevel, v => { _s.PerLevel = v; Preview(); }, "Number each level as its own run. Use {group} in the prefix for the level name.")));
 
-            return ToolWindow.DataWithOptions(data, options, 300);
+            return ToolWindow.DataWithOptions(data, options);
         }
 
         private TextBox Bind(TextBox tb, Action<string> set)

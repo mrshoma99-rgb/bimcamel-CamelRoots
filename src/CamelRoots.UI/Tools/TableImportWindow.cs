@@ -92,7 +92,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Labelled("Name", _viewName, 80));
             o.Children.Add(Ui.Labelled("Text type", Ui.Combo(_textTypes.Select(t => t.Key), _textTypes.FirstOrDefault().Key, v => { PickType(_textTypes.FirstOrDefault(t => t.Key == v).Value); Refresh(); }), 80));
             o.Children.Add(Ui.Muted("Columns are sized to the longest text in each, for the text type's size. Empty trailing columns are dropped. The table is drawn at paper size, so it prints the same on any sheet."));
-            return ToolWindow.DataWithOptions(data, o, 330);
+            return ToolWindow.DataWithOptions(data, o);
         }
 
         private void PickType(long id)

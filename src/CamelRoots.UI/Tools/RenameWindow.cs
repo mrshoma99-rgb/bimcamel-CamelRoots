@@ -104,7 +104,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Labelled("Remove last", Field("0", v => _removeLast = Int(v)), 90));
             o.Children.Add(Ui.Check("Trim and collapse spaces", false, v => { _tidy = v; Preview(); }));
 
-            return Widgets.Fill(ToolWindow.DataWithOptions(data, o, 300), top);
+            return Widgets.Fill(ToolWindow.DataWithOptions(data, o), top);
         }
 
         private TextBox Field(string text, Action<string> set)

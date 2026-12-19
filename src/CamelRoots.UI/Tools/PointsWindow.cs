@@ -120,7 +120,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Muted("Coordinates are the shared (survey) coordinates Revit reports at the survey point: east, north and elevation. Points come from each element's insertion point, the middle of a line-based element, or the centre of its box."));
             var lists = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, preview);
-            return ToolWindow.DataWithOptions(lists, o, 260);
+            return ToolWindow.DataWithOptions(lists, o);
         }
 
         private void Collect()
@@ -187,8 +187,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Labelled("Place", Ui.Combo(markers.Select(m => m.Key), markers.FirstOrDefault().Key, v => _marker = markers.FirstOrDefault(m => m.Key == v).Value), 90));
             o.Children.Add(Ui.Labelled("Name into", Ui.Combo(new[] { "Mark", "Comments" }, _nameParam, v => _nameParam = v), 90));
             o.Children.Add(Ui.Muted("Any point-based family can mark a point. Coordinates are read as shared (survey) coordinates."));
-            var scroll = new ScrollViewer { Content = o, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            return ToolWindow.DataWithOptions(preview, scroll, 330);
+            return ToolWindow.DataWithOptions(preview, o);
         }
 
         private void OpenCsv()
@@ -256,7 +255,7 @@ namespace CamelRoots.Tools
             link.HorizontalAlignment = HorizontalAlignment.Left;
             o.Children.Add(link);
             o.Children.Add(_linkNotes);
-            return ToolWindow.DataWithOptions(list, o, 280);
+            return ToolWindow.DataWithOptions(list, o);
         }
 
         private void LoadClouds()

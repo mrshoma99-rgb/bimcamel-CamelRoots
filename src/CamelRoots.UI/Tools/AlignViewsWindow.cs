@@ -96,7 +96,7 @@ namespace CamelRoots.Tools
             frame.SetResourceReference(Border.BackgroundProperty, "Card");
             o.Children.Add(frame);
             o.Children.Add(Ui.Muted("Reference in colour, each ticked viewport outlined where it will land."));
-            return ToolWindow.DataWithOptions(list, o, 320);
+            return ToolWindow.DataWithOptions(list, o);
         }
 
         private void Load()

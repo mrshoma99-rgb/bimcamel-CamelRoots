@@ -191,8 +191,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Eyebrow("Image size"));
             o.Children.Add(Ui.Segments(new[] { "2000 px", "3000 px", "5000 px" }, 1, i => _job.ImagePixels = new[] { 2000, 3000, 5000 }[i]));
 
-            var scroll = new ScrollViewer { Content = o, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-            return ToolWindow.DataWithOptions(_list.Build("Sheets and views", showUnplaced: false, showTemplate: false, showPaper: true), scroll, 330);
+            return ToolWindow.DataWithOptions(_list.Build("Sheets and views", showUnplaced: false, showTemplate: false, showPaper: true), o);
         }
 
         private void Browse()

@@ -154,7 +154,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Muted("Parameters already in the project are skipped. Categories that cannot take parameters are not listed."));
 
             var lists = Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, defs, cats);
-            return Widgets.Fill(ToolWindow.DataWithOptions(lists, o, 260), fileRow);
+            return Widgets.Fill(ToolWindow.DataWithOptions(lists, o), fileRow);
         }
 
         private void Browse()
@@ -223,7 +223,7 @@ namespace CamelRoots.Tools
             group.TextChanged += (s, e) => { _newGroup = group.Text.Trim().Length == 0 ? "General" : group.Text.Trim(); PreviewNew(); };
             o.Children.Add(Ui.Labelled("Default group", group, 100));
             o.Children.Add(Ui.Muted("Written to the shared parameter file chosen on the previous tab. Add them to categories there afterwards."));
-            return ToolWindow.DataWithOptions(data, o, 340);
+            return ToolWindow.DataWithOptions(data, o);
         }
 
         private void PreviewNew()
