@@ -107,6 +107,8 @@ namespace CamelRoots.UI
             var check = new Style(typeof(System.Windows.Controls.CheckBox));
             check.Setters.Add(new Setter(System.Windows.Controls.Control.TemplateProperty, Ui.CheckTemplate()));
             d[typeof(System.Windows.Controls.CheckBox)] = check;
+            d[typeof(System.Windows.Controls.RadioButton)] = Themed.Radio();
+            d[typeof(System.Windows.Controls.Primitives.ScrollBar)] = Themed.ScrollBar();
             return d;
         }
 

@@ -118,7 +118,7 @@ namespace CamelRoots.Tools
             };
 
             _colourBy = Ui.Combo(Array.Empty<string>(), width: 200);
-            _colourBy.IsEditable = true;
+            _colourBy.IsEditable = false;
             var colourRow = Widgets.Row(Ui.Text("Colour by", Ui.Small, "Muted"), _colourBy);
             DockPanel.SetDock(colourRow, Dock.Right);
             var resultsHead = ToolWindow.ListHeader("Results", _hitCount, colourRow);
@@ -152,18 +152,18 @@ namespace CamelRoots.Tools
             foreach (var child in _ruleRows.Children.OfType<FrameworkElement>())
                 if (child.Tag is ComboBox combo)
                 {
-                    var text = combo.Text;
+                    var text = combo.SelectedItem as string ?? combo.Text;
                     combo.ItemsSource = null;
                     combo.ItemsSource = _paramNames;
-                    combo.Text = text;
+                    combo.SelectedItem = _paramNames.Contains(text) ? text : null;
                 }
 
             if (_colourBy != null)
             {
-                var keep = _colourBy.Text;
+                var keep = _colourBy.SelectedItem as string;
                 _colourBy.ItemsSource = null;
                 _colourBy.ItemsSource = _paramNames;
-                _colourBy.Text = string.IsNullOrEmpty(keep) ? Pseudo.Type : keep;
+                _colourBy.SelectedItem = !string.IsNullOrEmpty(keep) && _paramNames.Contains(keep!) ? keep : Pseudo.Type;
             }
         }
 
@@ -173,8 +173,7 @@ namespace CamelRoots.Tools
         {
             _rules.Conditions.Add(c);
 
-            var param = Ui.Dress(new ComboBox { IsEditable = true, Width = 200, ItemsSource = _paramNames, Text = c.Parameter, Margin = new Thickness(0, 0, 8, 0) });
-            param.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((s, e) => c.Parameter = param.Text));
+            var param = Ui.Dress(new ComboBox { IsEditable = false, IsTextSearchEnabled = true, Width = 200, ItemsSource = _paramNames, SelectedItem = c.Parameter, Margin = new Thickness(0, 0, 8, 0) });
             param.SelectionChanged += (s, e) => { if (param.SelectedItem is string v) c.Parameter = v; };
 
             var op = Ui.Dress(new ComboBox { Width = 150, Margin = new Thickness(0, 0, 8, 0) });
@@ -254,7 +253,7 @@ namespace CamelRoots.Tools
 
         private void ColourByValue()
         {
-            var param = _colourBy?.Text;
+            var param = _colourBy?.SelectedItem as string;
             if (string.IsNullOrWhiteSpace(param)) { Status("Choose a parameter to colour by.", Tone.Warn); return; }
             if (_hits.Count == 0) { Status("Nothing to colour.", Tone.Warn); return; }
 

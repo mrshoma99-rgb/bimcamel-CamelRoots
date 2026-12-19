@@ -45,8 +45,8 @@ namespace CamelRoots.Tools
             _model = model;
             _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
 
-            AddTab("Model categories", () => { _annotation = false; return Main(); });
-            AddTab("Annotation categories", () => { _annotation = true; return Main(); });
+            AddTab("Model categories", Main);
+            AddTab("Annotation categories", Main);
             AddTab("Schedules", SchedulesTab);
 
             AddAction(Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit"), 0, 1);
@@ -59,13 +59,17 @@ namespace CamelRoots.Tools
         protected override void OnTabShown(int index)
         {
             if (index == 2) { ScheduleStatus(); return; }
+            // The list holds whichever kind was loaded last; reload when the tab asks for the other.
             bool wantAnnotation = index == 1;
-            if (_annotation != wantAnnotation || _categories.Count == 0)
+            if (_loadedAnnotation != wantAnnotation)
             {
                 _annotation = wantAnnotation;
                 LoadCategories();
+                _loadedAnnotation = wantAnnotation;
             }
         }
+
+        private bool? _loadedAnnotation;
 
         // The two tabs share one surface; switching reloads the category list.
         private UIElement Main()
@@ -74,7 +78,7 @@ namespace CamelRoots.Tools
 
             var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
             var perLabel = Ui.Text("One row per", Ui.Small, "Muted");
-            perLabel.Margin = new Thickness(24, 0, 0, 0);
+            perLabel.Margin = new Thickness(24, 0, 8, 0);
             var per = Ui.Segments(new[] { "Element", "Type" }, 0, i => { _perType = i == 1; Status(_perType ? "One row per type: only type parameters are exported, with how many instances each type has." : ""); });
             var scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);

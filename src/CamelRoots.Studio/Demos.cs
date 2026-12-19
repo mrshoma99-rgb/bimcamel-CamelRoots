@@ -47,7 +47,7 @@ namespace CamelRoots.Tools
             _ruleRows.Children.Clear();
             _rules.MatchAll = matchAll;
             foreach (var c in conditions) AddCondition(c);
-            if (_colourBy != null) _colourBy.Text = colourBy;
+            if (_colourBy != null) _colourBy.SelectedItem = colourBy;
             Find();
         }
     }
