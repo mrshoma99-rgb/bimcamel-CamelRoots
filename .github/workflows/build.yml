@@ -1,0 +1,80 @@
+name: build
+
+# Gate for every pull request and every push to main.
+#
+#   linux    unit tests for the Revit-free engine, the branding guard and the
+#            bundle manifest check. Seconds on the cheap runner, and it runs
+#            first so a broken test stops the Windows job before it starts.
+#   windows  the add-in for every supported Revit year against that year's
+#            reference assemblies (restored from NuGet, no Revit needed), then
+#            the installer. One job, years built in sequence: eight parallel
+#            Windows jobs would pay the runner start-up cost eight times.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Engine tests and guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Branding guard
+        run: python3 tools/check-branding.py
+
+      - name: Bundle manifest lists every supported year
+        run: python3 tools/check-manifest.py
+
+      - name: Setup .NET SDK 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Unit tests
+        run: dotnet test tests/CamelRoots.Core.Tests/CamelRoots.Core.Tests.csproj -c Release --nologo -v q
+
+  windows:
+    name: Revit 2020-2027 and installer
+    needs: linux
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 2020-2024 build net48, 2025-2026 net8.0-windows, 2027 net10.0-windows.
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build the add-in for each Revit year
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($year in 2020..2027) {
+            Write-Host "::group::Revit $year"
+            dotnet build src/CamelRoots.Revit/CamelRoots.Revit.csproj -c Release -p:RevitYear=$year --nologo -v q
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $out = "src/CamelRoots.Revit/bin/$year/Release"
+            foreach ($file in 'CamelRoots.dll', 'CamelRoots.addin') {
+              if (-not (Test-Path "$out/$file")) { Write-Host "::error::Revit ${year}: missing $file"; exit 1 }
+            }
+            [xml]$addin = Get-Content "$out/CamelRoots.addin" -Raw
+            if ($addin.RevitAddIns.AddIn.FullClassName -ne 'CamelRoots.App') {
+              Write-Host "::error::Revit ${year}: CamelRoots.addin does not point at CamelRoots.App"; exit 1
+            }
+            Write-Host "::endgroup::"
+          }
+
+      # Payload-less compile check; the release workflow embeds the real bundle.
+      - name: Build installer
+        run: dotnet build src/CamelRoots.Installer/CamelRoots.Installer.csproj -c Release --nologo -v q

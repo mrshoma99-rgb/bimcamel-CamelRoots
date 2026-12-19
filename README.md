@@ -1,0 +1,106 @@
+# BIMCamel CamelRoots
+
+Free, open-source productivity tools for **Autodesk Revit 2020 – 2027**, by
+[BIMCamel](https://bimcamel.com).
+
+CamelRoots puts the everyday data and documentation chores of a Revit project
+into one ribbon tab: push parameters out to Excel and back, filter and colour
+elements by rules, renumber and rename in bulk, make sheets from a list, and
+box a selection in 3D. Every tool shares one window layout and one design
+system with the other BIMCamel plug-ins, and every change to the model is
+reviewed before it is written and goes in as a single undo step.
+
+> More free BIM tools: **[bimcamel.com](https://bimcamel.com)** ·
+> Licence: [MIT](LICENSE) · Part of the BIMCamel tool family.
+
+---
+
+## Tools (v0.1)
+
+All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
+
+| Tool | What it does |
+|---|---|
+| **Data Link** | Export element and type parameters of any categories (whole model, active view or selection) to `.xlsx`, edit them in Excel, and import them back. The import diffs the workbook against the live model and shows every change, warning and refusal before anything is written. Columns are colour coded: instance, type, read-only. You can also edit in a grid without leaving Revit. |
+| **Smart Filter** | Find elements by rules on any parameter (equals, contains, greater than, between, missing, …) with match all or match any. Select, isolate or colour the results by value in the active view. Rules save as presets. |
+| **Renumber** | Number elements with prefix, start, step, padding and suffix, in reading order, along a picked line, by axis, or in selection order. Restart per level. Clashes with existing numbers are flagged before writing. |
+| **Rename** | Rename families, types, views and sheets with a rule chain: find/replace (regex), prefix/suffix with counters, case changes, tidy spaces, trim. A live preview flags duplicates and characters Revit refuses; swaps are written safely. |
+| **Sheet Maker** | Create sheets from a pasted list (Excel, CSV or tab separated) or a numbered series, with a title block, after checking for duplicates. |
+| **Section Box** | Fit a 3D section box around the selection with a margin, in the active 3D view or a dedicated one. |
+
+## Why CamelRoots
+
+- **Free and open source, for good.** MIT licensed; every tool, no premium tier.
+- **Real Excel round trip.** Native `.xlsx` read and write with no Excel install
+  and no online service.
+- **Review before write.** Imports and bulk edits show a change list first;
+  nothing touches the model until you confirm, and it is one undo step.
+- **Fast on big models.** Streaming spreadsheet writer and reader, type values
+  read once per type, results grids virtualised, previews computed from
+  cached data rather than re-querying Revit on every keystroke.
+- **One suite, one look.** Shared chrome and colour language across
+  every tool and across BIMCamel's Navisworks and IFC plug-ins.
+- **Revit 2020 – 2027 in one installer.** Each year gets a DLL built against
+  that year's API.
+
+## Install
+
+Download **CamelRootsSetup.exe** from the latest
+[release](https://github.com/mrshoma99-rgb/bimcamel-CamelRoots/releases) and run it.
+It installs per user (no admin rights) for every supported Revit it finds.
+The release also carries the plain bundle zip and a SHA-256 checksum.
+
+## Repository layout
+
+```
+src/CamelRoots.Core/        Revit-free engine: xlsx, diff, rules, numbering, renaming, sheets
+src/CamelRoots.Revit/       the add-in: ribbon, design system (UI/), Revit access (Host/), tools
+src/CamelRoots.Installer/   per-user WPF installer with the bundle embedded
+tests/CamelRoots.Core.Tests xunit tests for the engine, run on Linux in CI
+dist/                       RELEASE_VERSION and the bundle's PackageContents.xml
+tools/                      CI guards (branding, manifest consistency)
+docs/                       user guide, testing checklist, roadmap
+```
+
+The engine is compiled into the add-in, so the add-in ships as a single
+`CamelRoots.dll` per Revit year with no extra dependencies.
+
+## Build
+
+Requires the .NET 8 and .NET 10 SDKs. No Revit install is needed: the API
+reference assemblies come from NuGet (`Autodesk.Revit.Sdk.Refs.<year>`).
+
+```bash
+dotnet test tests/CamelRoots.Core.Tests                               # engine tests
+dotnet build src/CamelRoots.Revit -c Release -p:RevitYear=2027         # one Revit year
+dotnet build src/CamelRoots.Installer -c Release                       # installer, no payload
+```
+
+`RevitYear` selects the API and runtime: 2020–2024 build `net48`, 2025–2026
+`net8.0-windows`, 2027 `net10.0-windows`. Output goes to
+`src/CamelRoots.Revit/bin/<year>/Release/`. A Debug build copies the add-in
+into `%APPDATA%\Autodesk\ApplicationPlugins\CamelRoots.bundle` for quick testing.
+
+## CI and releases
+
+- `build.yml` runs on every pull request and push to `main`: engine tests and
+  guards on Linux, then all eight Revit years and the installer on Windows.
+- `release.yml` runs when `dist/RELEASE_VERSION` changes on `main` (or by manual
+  dispatch). It builds and stages each year, checks the year folders hold
+  distinct builds, stamps the version, embeds the bundle in the installer, and
+  publishes `CamelRootsSetup.exe`, `CamelRoots-bundle-<tag>.zip` and the
+  checksum to a GitHub Release.
+
+To release: bump `dist/RELEASE_VERSION` (for example `v0.2.0`) and merge to `main`.
+
+## Contributing
+
+Issues and pull requests are welcome. Keep Revit calls in `Host/` and the
+tools thin; put logic in `CamelRoots.Core` with tests so it can be checked
+without Revit. See [docs/TESTING.md](docs/TESTING.md) for the in-Revit checklist and
+[docs/ROADMAP.md](docs/ROADMAP.md) for what is next.
+
+## Licence
+
+[MIT](LICENSE) © 2026 BIMCamel. Revit is a trademark of Autodesk, Inc.
+CamelRoots is an independent project and is not affiliated with Autodesk.

@@ -1,0 +1,194 @@
+name: release
+
+# Publishes a GitHub Release with CamelRootsSetup.exe and the plain bundle.
+# Same shape as the other BIMCamel plug-ins. Two ways to run it:
+#
+#   * commit a new tag name (e.g. v0.2.0) to dist/RELEASE_VERSION and push to
+#     main. The release and its tag are created server-side by gh.
+#   * manual dispatch (Actions > release > Run workflow), optionally with a
+#     version that overrides dist/RELEASE_VERSION.
+#
+# A rebuild of a version that already has a release updates it in place
+# (assets replaced with --clobber). It never deletes first: a failed create
+# after a delete would leave no release at all.
+#
+# Asset names are a contract with the BIMCamel website, which picks them by
+# pattern: CamelRootsSetup.exe, CamelRoots-bundle-<tag>.zip and
+# CamelRootsSetup.exe.sha256.
+
+on:
+  push:
+    branches: [main]
+    paths: ['dist/RELEASE_VERSION']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v0.2.0). Empty = dist/RELEASE_VERSION"
+        required: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guards
+        run: |
+          python3 tools/check-branding.py
+          python3 tools/check-manifest.py
+
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Unit tests
+        run: dotnet test tests/CamelRoots.Core.Tests/CamelRoots.Core.Tests.csproj -c Release --nologo -v q
+
+      - name: Work out the version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = '${{ github.event.inputs.version }}'
+          if (-not $tag) { $tag = (Get-Content dist/RELEASE_VERSION -Raw).Trim() }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { Write-Host "::error::Bad version '$tag'"; exit 1 }
+          Add-Content -Path $env:GITHUB_ENV -Value "TAG=$tag"
+          Add-Content -Path $env:GITHUB_ENV -Value "VERSION=$($tag.TrimStart('v'))"
+
+      # Each year has its own bin/<year> and obj/<year> folders, so one build
+      # can never overwrite another. Staged straight after each build anyway.
+      # The file list is a whitelist: everything here loads into Revit.
+      - name: Build and stage each Revit year
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = 'staging/CamelRoots.bundle'
+          New-Item -ItemType Directory -Force -Path $bundle | Out-Null
+          Copy-Item 'dist/CamelRoots.bundle/PackageContents.xml' $bundle
+          foreach ($year in 2020..2027) {
+            dotnet build src/CamelRoots.Revit/CamelRoots.Revit.csproj -c Release -p:RevitYear=$year -p:Version=$env:VERSION --nologo -v q
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $src = "src/CamelRoots.Revit/bin/$year/Release"
+            $dst = "$bundle/Contents/$year"
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            foreach ($file in 'CamelRoots.dll', 'CamelRoots.pdb', 'CamelRoots.addin', 'CamelRoots.deps.json') {
+              if (Test-Path "$src/$file") { Copy-Item "$src/$file" $dst }
+            }
+            foreach ($required in 'CamelRoots.dll', 'CamelRoots.addin') {
+              if (-not (Test-Path "$dst/$required")) { Write-Host "::error::Bundle is missing $year/$required"; exit 1 }
+            }
+          }
+
+      # Two years compiled against different reference assemblies can never be
+      # byte-identical. Identical DLLs mean one build was shipped twice, which
+      # shows up in Revit as MissingMethodException.
+      - name: Verify year folders hold distinct builds
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hashes = @{}
+          foreach ($year in 2020..2027) {
+            $h = (Get-FileHash "staging/CamelRoots.bundle/Contents/$year/CamelRoots.dll").Hash
+            if ($hashes.ContainsKey($h)) {
+              Write-Host "::error::Contents/$year and Contents/$($hashes[$h]) hold the same DLL"; exit 1
+            }
+            $hashes[$h] = $year
+          }
+          Write-Host "OK - eight distinct per-year builds"
+
+      # Through the XML DOM: a string edit can corrupt the declaration, and
+      # Revit ignores a malformed PackageContents.xml without a word.
+      - name: Stamp the bundle version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parts = $env:VERSION.Split('.')
+          while ($parts.Count -lt 4) { $parts += '0' }
+          $version = ($parts[0..3]) -join '.'
+          $path = (Resolve-Path 'staging/CamelRoots.bundle/PackageContents.xml').Path
+          [xml]$doc = Get-Content $path -Raw
+          $doc.ApplicationPackage.SetAttribute('Version', $version)
+          $doc.Save($path)
+          Write-Host "Bundle version $version"
+
+      - name: Build installer with payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Compress-Archive -Path 'staging/CamelRoots.bundle' -DestinationPath 'staging/payload.zip' -Force
+          $payload = (Resolve-Path 'staging/payload.zip').Path
+          dotnet build src/CamelRoots.Installer/CamelRoots.Installer.csproj -c Release -p:BundlePayload="$payload" -p:Version=$env:VERSION --nologo -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify the payload is embedded
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'src/CamelRoots.Installer/bin/Release/net48/CamelRootsSetup.exe'
+          $asm = [System.Reflection.Assembly]::LoadFrom((Resolve-Path $exe).Path)
+          if ($asm.GetManifestResourceNames() -notcontains 'CamelRoots.Installer.payload.zip') {
+            Write-Host "::error::Installer carries no embedded bundle."; exit 1
+          }
+          Write-Host "OK - payload embedded, $([math]::Round((Get-Item $exe).Length / 1KB)) KB"
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:TAG
+          $exe = 'src/CamelRoots.Installer/bin/Release/net48/CamelRootsSetup.exe'
+          $zip = "staging/CamelRoots-bundle-$tag.zip"
+          Compress-Archive -Path 'staging/CamelRoots.bundle' -DestinationPath $zip -Force
+
+          # The installer is not code-signed yet, so publish a checksum made by
+          # the same run, in the format sha256sum -c expects.
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          $sum = 'staging/CamelRootsSetup.exe.sha256'
+          "$hash  CamelRootsSetup.exe" | Set-Content -Path $sum -NoNewline
+          Write-Host "SHA-256 $hash"
+
+          $notes = @"
+          BIMCamel CamelRoots $tag: free, open-source productivity tools for Revit 2020-2027.
+
+          Tools: Data Link (Excel round trip), Smart Filter, Renumber, Rename, Sheet Maker, Section Box.
+
+          **CamelRootsSetup.exe**: per-user install, no admin rights, every installed Revit version at once.
+
+          **CamelRoots-bundle-$tag.zip**: the same payload as a plain folder. Copy it into ``%APPDATA%\Autodesk\ApplicationPlugins\``.
+
+          **CamelRootsSetup.exe.sha256**: the installer checksum. The installer is not code-signed yet, so Windows will warn about an unknown publisher. Check the download with ``Get-FileHash CamelRootsSetup.exe -Algorithm SHA256``.
+          "@
+          $assets = @($exe, $zip, $sum)
+          $title = "CamelRoots $tag"
+
+          function Invoke-WithRetry([scriptblock]$Action, [string]$What) {
+            foreach ($attempt in 1..4) {
+              & $Action
+              if ($LASTEXITCODE -eq 0) { return }
+              if ($attempt -eq 4) { throw "$What failed after 4 attempts (exit $LASTEXITCODE)." }
+              $wait = [math]::Pow(2, $attempt) * 5
+              Write-Host "::warning::$What failed; retrying in $wait s"
+              Start-Sleep -Seconds $wait
+            }
+          }
+
+          gh release view $tag --json tagName *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag exists: updating it in place."
+            Invoke-WithRetry { gh release edit $tag --title $title --notes $notes --latest } 'release edit'
+            Invoke-WithRetry { gh release upload $tag @assets --clobber } 'asset upload'
+          } else {
+            Write-Host "Creating release $tag."
+            Invoke-WithRetry { gh release create $tag @assets --title $title --notes $notes --target $env:GITHUB_SHA --latest } 'release create'
+          }

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Autodesk application bundle manifest (template). The release workflow stamps
+  Version through the XML DOM and stages this file at the bundle root. Do not
+  string-edit it: a malformed file makes Revit ignore the whole bundle silently.
+
+  ModuleName points at the .addin manifest. SeriesMin must match the release
+  exactly, so each supported year has its own Components block. Each year folder
+  holds a DLL built against that release's API (2020-2024 .NET Framework 4.8,
+  2025-2026 .NET 8, 2027 ..NET 10). The folders are not interchangeable.
+
+  Keep this list in step with SupportedYears in the installer and the year
+  matrix in .github/workflows/build.yml and release.yml.
+-->
+<ApplicationPackage SchemaVersion="1.0" Version="0.1.0.0"
+    ProductCode="{8a28a16a-3c9a-48e4-98d6-a488991aff45}"
+    UpgradeCode="{d8f5706d-04bb-4939-9fb7-d41745765c95}"
+    Name="CamelRoots"
+    Author="BIMCamel"
+    AutodeskProduct="Revit"
+    ProductType="Application"
+    Description="Free, open-source productivity tools for Revit 2020-2027 by BIMCamel: Data Link, Smart Filter, Renumber, Rename, Sheet Maker and Section Box.">
+
+  <CompanyDetails Name="BIMCamel" Url="https://bimcamel.com" />
+
+  <!-- Revit 2027 - .NET 10 -->
+  <Components Description="2027">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2027" SeriesMax="R2027" />
+    <ComponentEntry AppName="CamelRoots for Revit 2027"
+                    ModuleName="./Contents/2027/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2026 - .NET 8 -->
+  <Components Description="2026">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2026" SeriesMax="R2026" />
+    <ComponentEntry AppName="CamelRoots for Revit 2026"
+                    ModuleName="./Contents/2026/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2025 - .NET 8 -->
+  <Components Description="2025">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2025" SeriesMax="R2025" />
+    <ComponentEntry AppName="CamelRoots for Revit 2025"
+                    ModuleName="./Contents/2025/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2024 - .NET Framework 4.8 -->
+  <Components Description="2024">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2024" SeriesMax="R2024" />
+    <ComponentEntry AppName="CamelRoots for Revit 2024"
+                    ModuleName="./Contents/2024/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2023 - .NET Framework 4.8 -->
+  <Components Description="2023">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2023" SeriesMax="R2023" />
+    <ComponentEntry AppName="CamelRoots for Revit 2023"
+                    ModuleName="./Contents/2023/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2022 - .NET Framework 4.8 -->
+  <Components Description="2022">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2022" SeriesMax="R2022" />
+    <ComponentEntry AppName="CamelRoots for Revit 2022"
+                    ModuleName="./Contents/2022/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2021 - .NET Framework 4.8 -->
+  <Components Description="2021">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2021" SeriesMax="R2021" />
+    <ComponentEntry AppName="CamelRoots for Revit 2021"
+                    ModuleName="./Contents/2021/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+  <!-- Revit 2020 - .NET Framework 4.8 -->
+  <Components Description="2020">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2020" SeriesMax="R2020" />
+    <ComponentEntry AppName="CamelRoots for Revit 2020"
+                    ModuleName="./Contents/2020/CamelRoots.addin"
+                    AppDescription="BIMCamel CamelRoots - free, open-source productivity tools" />
+  </Components>
+
+</ApplicationPackage>

@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CamelRootsSetup — the graphical installer for the Revit 2020-2027 bundle.
+    Same installer app (and UI) as the sibling Navisworks exporter, so every
+    BIMCamel desktop tool installs the same way.
+
+    A plain WPF app (black-and-white BIMCamel theme, borderless window) that
+    extracts the application bundle to
+    %APPDATA%\Autodesk\ApplicationPlugins\CamelRoots.bundle, copies itself in
+    for later removal, and registers a per-user Add/Remove Programs entry.
+    Files it writes carry no Mark-of-the-Web, so the PLUGIN_LOAD_02 /
+    0x80131515 blocked-DLL failure cannot happen with this install path.
+
+    PAYLOAD
+    =======
+    The bundle ships as an embedded zip. CI builds it like so:
+
+        dotnet build src/CamelRoots.Installer -c Release -p:BundlePayload=<abs path to payload.zip>
+
+    where payload.zip contains a single root folder "CamelRoots.bundle/".
+    Without the property (plain builds) the exe still compiles; at run time it
+    falls back to a CamelRoots.bundle folder sitting next to the exe (the layout
+    inside the release zip), and reports an error otherwise.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CamelRoots.Installer</RootNamespace>
+    <AssemblyName>CamelRootsSetup</AssemblyName>
+    <ApplicationIcon>Resources\bimcamel.ico</ApplicationIcon>
+    <Description>Installer for BIMCamel CamelRoots — free productivity tools for Revit 2020-2027.</Description>
+    <Company>BIMCamel</Company>
+    <Product>BIMCamel CamelRoots</Product>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <!-- ZipFileExtensions (CreateEntryFromFile / ExtractToFile) -->
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\logo.png" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BundlePayload)' != ''">
+    <EmbeddedResource Include="$(BundlePayload)" Link="payload.zip" LogicalName="CamelRoots.Installer.payload.zip" />
+  </ItemGroup>
+
+
+  <!-- ── Version: one source of truth ──────────────────────────────────────
+       dist/RELEASE_VERSION is what the release workflow tags and publishes, so
+       it is what the binaries should call themselves. Read here rather than
+       passed in, because a version supplied only by CI means every local build
+       claims 1.0.0 — which is exactly what the installer was showing, and what
+       a troubleshooting report from a hand-built add-in would have claimed too.
+       An explicit -p:Version still wins. ── -->
+  <PropertyGroup>
+    <_ReleaseVersionFile>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', 'dist', 'RELEASE_VERSION'))</_ReleaseVersionFile>
+    <Version Condition="'$(Version)' == '' And Exists('$(_ReleaseVersionFile)')">$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(_ReleaseVersionFile)')), '[^0-9.]', ''))</Version>
+  </PropertyGroup>
+
+</Project>
