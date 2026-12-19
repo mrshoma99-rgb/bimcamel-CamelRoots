@@ -211,7 +211,11 @@ namespace CamelRoots.UI
                     var name = AutomationProperties.GetName(o);
                     counts.TryGetValue(kind, out var n);
                     counts[kind] = n + 1;
-                    return prefix + ":" + (string.IsNullOrEmpty(name) ? kind + "#" + n : name + (kind == "Radio" ? "#" + n : ""));
+                    var key = prefix + ":" + (string.IsNullOrEmpty(name) ? kind + "#" + n : name + (kind == "Radio" ? "#" + n : ""));
+                    // The same caption in two groups (two "Create separate files") keeps two keys.
+                    counts.TryGetValue("@" + key, out var dup);
+                    counts["@" + key] = dup + 1;
+                    return dup == 0 ? key : key + "~" + dup;
                 }
                 switch (o)
                 {
@@ -454,13 +458,13 @@ namespace CamelRoots.UI
             return w.ShowDialog() == true;
         }
 
-        private Window SmallWindow()
+        protected Window SmallWindow(double width = 400)
         {
             var w = new Window
             {
                 Title = Title,
                 Owner = this,
-                Width = 400,
+                Width = width,
                 SizeToContent = SizeToContent.Height,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ResizeMode = ResizeMode.NoResize,
@@ -473,7 +477,7 @@ namespace CamelRoots.UI
             return w;
         }
 
-        private static UIElement SmallBody(Window w, UIElement question, UIElement? field, Button ok)
+        protected static UIElement SmallBody(Window w, UIElement question, UIElement? field, Button ok)
         {
             var cancel = Ui.Button("Cancel", () => w.DialogResult = false);
             cancel.IsCancel = true;

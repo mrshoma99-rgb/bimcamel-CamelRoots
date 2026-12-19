@@ -47,6 +47,12 @@ namespace CamelRoots.Studio
             ("align-views", "Align Views", AlignViews),
             ("batch-export", "Batch Export", BatchExport),
             ("batch-export-print-set", "Batch Export: from a print set", BatchExportPrintSet),
+            ("batch-export-format", "Batch Export: PDF settings", () => BatchExportAt(1, null)),
+            ("batch-export-dwg", "Batch Export: DWG settings", () => BatchExportAt(1, CamelRoots.Core.Export.ExportKind.Dwg)),
+            ("batch-export-ifc", "Batch Export: IFC settings", () => BatchExportAt(1, CamelRoots.Core.Export.ExportKind.Ifc)),
+            ("batch-export-nwc", "Batch Export: NWC settings", () => BatchExportAt(1, CamelRoots.Core.Export.ExportKind.Nwc)),
+            ("batch-export-img", "Batch Export: image settings", () => BatchExportAt(1, CamelRoots.Core.Export.ExportKind.Img)),
+            ("batch-export-create", "Batch Export: the queue", () => BatchExportAt(2, null)),
             ("table-import", "Table Import", TableImport),
             ("points", "Points: export coordinates", PointsExport),
             ("points-place", "Points: place points", PointsPlace),
@@ -309,11 +315,12 @@ namespace CamelRoots.Studio
             return w;
         }
 
-        private static Window BatchExport()
+        private static Window BatchExport() => BatchExportAt(0, null);
+
+        private static Window BatchExportAt(int tab, CamelRoots.Core.Export.ExportKind? show)
         {
             var w = new BatchExportWindow(NoSelection(), IntPtr.Zero);
-            w.Demo(ExportFormat.Pdf | ExportFormat.Dwg);
-            Set(w, "File name", "{number} - {name} - {Current Revision}");
+            w.Demo(tab, new[] { CamelRoots.Core.Export.ExportKind.Pdf, CamelRoots.Core.Export.ExportKind.Dwg, CamelRoots.Core.Export.ExportKind.Ifc }, 6, show);
             return w;
         }
 

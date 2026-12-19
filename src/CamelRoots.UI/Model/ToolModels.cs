@@ -71,6 +71,10 @@ namespace CamelRoots.Model
         public bool CanPrint;
         /// <summary>For a sheet, its paper from the title block ("A1", "ANSI D"), empty when unknown.</summary>
         public string Paper = "";
+        /// <summary>For a sheet, "Landscape" or "Portrait" from its title block.</summary>
+        public string Orientation = "";
+        /// <summary>For a sheet, its current revision.</summary>
+        public string Revision = "";
     }
 
     internal enum DuplicateMode { Plain = 0, WithDetailing = 1, AsDependent = 2 }
@@ -139,26 +143,113 @@ namespace CamelRoots.Model
     [Flags]
     internal enum ExportFormat { None = 0, Pdf = 1, Dwg = 2, Ifc = 4, Image = 8, Nwc = 16, Dwf = 32, Dgn = 64 }
 
+    // PDF settings follow Revit's own PDF export (2022 and later).
+    internal sealed class PdfSettings
+    {
+        public bool Center = true;
+        /// <summary>Offset from the lower-left corner, in millimetres, when not centred.</summary>
+        public double OffsetX, OffsetY;
+        public bool FitToPage = true;
+        public int ZoomPercent = 100;
+        public bool Vector = true;
+        /// <summary>0 Low, 1 Medium, 2 High, 3 Presentation.</summary>
+        public int RasterQuality = 2;
+        /// <summary>0 Color, 1 Black lines, 2 Grayscale.</summary>
+        public int Colors;
+        public bool LinksInBlue, HideRefPlanes = true, HideUnreferencedTags = true, HideScopeBoxes = true, HideCropBoundaries = true, ReplaceHalftone, MaskCoincident = true;
+        /// <summary>Keep each sheet's own paper size and orientation (from its title block).</summary>
+        public bool KeepPaper = true;
+    }
+
+    internal sealed class CadSettings
+    {
+        public string Setup = "";
+        /// <summary>Views on sheets and links as external references (otherwise merged into one file).</summary>
+        public bool AsXrefs = true;
+    }
+
+    internal sealed class DwfSettings
+    {
+        public bool CropBoxVisible;
+        /// <summary>0 Lossless, 1 JPEG.</summary>
+        public int ImageFormat;
+        /// <summary>0 Default, 1 Low, 2 Medium, 3 High.</summary>
+        public int ImageQuality;
+        public bool ElementProperties = true, RoomsAndAreas, Textures = true;
+    }
+
+    internal sealed class NwcSettings
+    {
+        public bool Parts, ElementIds = true, ElementProperties, Links, RoomAsAttribute = true, Urls = true, Shared = true, DivideIntoLevels = true, RoomGeometry = true, FindMaterials = true, LinkedCad = true, Lights;
+        /// <summary>0 None, 1 Elements, 2 All.</summary>
+        public int Parameters = 2;
+        public double Faceting = 1;
+    }
+
+    internal sealed class IfcSettings
+    {
+        /// <summary>Index into <see cref="Versions"/>.</summary>
+        public int Version;
+        public static readonly string[] Versions = { "IFC 2x3 Coordination View 2.0", "IFC 4 Reference View", "IFC 4 Design Transfer View", "IFC 2x3 Basic FM Handover View", "IFC 2x3 COBie 2.4 Design Deliverable" };
+        /// <summary>0 None, 1 1st level, 2 2nd level.</summary>
+        public int SpaceBoundaries;
+        public bool SplitByLevel, VisibleOnly = true, Plan2D, LinkedAsSeparate, RevitPsets, CommonPsets = true, BaseQuantities, PartsAsElements, BoundingBox, FamilyAndTypeName, Room2D, SiteElevation, StoreGuid;
+    }
+
+    internal sealed class ImageSettings
+    {
+        public bool FitTo = true;
+        public int Pixels = 2048;
+        public bool Horizontal = true;
+        public int ZoomPercent = 50;
+        public static readonly string[] Types = { "PNG", "JPEG", "BMP", "TIFF", "TARGA" };
+        public int Shaded, NonShaded;
+        public static readonly int[] Dpis = { 72, 150, 300, 600 };
+        public int Dpi = 2;
+    }
+
+    /// <summary>One file Revit writes. A combined PDF or DWF lists all its sheets.</summary>
+    internal sealed class ExportFile
+    {
+        public Core.Export.ExportKind Format;
+        public string Path = "";
+        public List<long> Ids = new List<long>();
+        /// <summary>Paper name ("ISO A1"), or Default for the title block's own.</summary>
+        public string Size = Core.Export.ExportPlan.DefaultSize;
+        public string Orientation = "";
+        /// <summary>Set by the export: empty on success, otherwise the reason it failed.</summary>
+        public string Error = "";
+    }
+
     internal sealed class ExportJob
     {
-        public string Folder = "";
-        public ExportFormat Formats;
-        public List<KeyValuePair<long, string>> Items = new List<KeyValuePair<long, string>>();
-        public bool CombinePdf;
-        public string CombinedName = "";
-        public string DwgSetup = "";
-        public int ImagePixels = 3000;
+        public List<ExportFile> Files = new List<ExportFile>();
+        public PdfSettings Pdf = new PdfSettings();
+        public CadSettings Dwg = new CadSettings();
+        public CadSettings Dgn = new CadSettings();
+        public DwfSettings Dwf = new DwfSettings();
+        public PdfSettings DwfPaper = new PdfSettings();
+        public bool Dwfx;
+        public NwcSettings Nwc = new NwcSettings();
+        public IfcSettings Ifc = new IfcSettings();
+        public ImageSettings Image = new ImageSettings();
     }
 
     internal interface IExportModel
     {
         ExportFormat Available { get; }
         List<string> DwgSetups();
+        List<string> DgnSetups();
+        /// <summary>The paper sizes PDF export can use, by name.</summary>
+        List<string> PaperSizes();
         /// <summary>The view's or sheet's own parameters by name, as text, for file names.</summary>
         Dictionary<string, string> ParameterValues(long id);
-        WriteResult Export(ExportJob job, Action<double, string>? progress = null);
+        /// <summary>Write every file in the job. <paramref name="progress"/> gets the index of the file starting.</summary>
+        WriteResult Export(ExportJob job, Action<int, double>? progress = null);
         /// <summary>Revit's saved print sets ("View/Sheet Sets"), each with the ids of its views and sheets.</summary>
         List<KeyValuePair<string, List<long>>> PrintSets();
+        /// <summary>Save the sheets and views as a print set, replacing one of the same name.</summary>
+        WriteResult SavePrintSet(string name, List<long> ids);
     }
 
     // ── Model Audit ──

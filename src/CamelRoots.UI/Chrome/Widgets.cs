@@ -337,6 +337,39 @@ namespace CamelRoots.UI
             public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
         }
 
+        /// <summary>A titled box of settings, as the export formats lay theirs out.</summary>
+        public static Border Group(string title, params UIElement[] children)
+        {
+            var stack = new StackPanel();
+            var head = Ui.Text(Tr.T(title), Ui.Small, "Text", FontWeights.SemiBold);
+            head.Margin = new Thickness(0, 0, 0, 8);
+            stack.Children.Add(head);
+            foreach (var c in children)
+            {
+                if (c is FrameworkElement fe && fe.Margin == default(Thickness)) fe.Margin = new Thickness(0, 0, 0, 6);
+                stack.Children.Add(c);
+            }
+            var b = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 8), Margin = new Thickness(0, 0, 12, 12), Child = stack };
+            b.SetResourceReference(Border.BorderBrushProperty, "Bd");
+            b.SetResourceReference(Border.BackgroundProperty, "Card");
+            return b;
+        }
+
+        /// <summary>Columns of groups that start at the top, side by side.</summary>
+        public static Grid GroupColumns(params UIElement[][] columns)
+        {
+            var g = new Grid();
+            for (int i = 0; i < columns.Length; i++)
+            {
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 260 });
+                var st = new StackPanel();
+                foreach (var c in columns[i]) st.Children.Add(c);
+                Grid.SetColumn(st, i);
+                g.Children.Add(st);
+            }
+            return g;
+        }
+
         /// <summary>The row of buttons above a grid: tools on the left, the search at the right.</summary>
         public static DockPanel Toolbar(FrameworkElement? search, params UIElement[] buttons)
         {

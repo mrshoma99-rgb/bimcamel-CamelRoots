@@ -56,6 +56,7 @@ namespace CamelRoots.Host
 
             // Paper per sheet from its title block's own width and height, in one pass.
             var paper = new Dictionary<long, string>();
+            var orientation = new Dictionary<long, string>();
             foreach (var tb in new FilteredElementCollector(_doc).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType())
             {
                 var w = tb.get_Parameter(BuiltInParameter.SHEET_WIDTH);
@@ -63,7 +64,10 @@ namespace CamelRoots.Host
                 if (w == null || h == null) continue;
                 long owner = tb.OwnerViewId.Value();
                 if (!paper.ContainsKey(owner))
+                {
                     paper[owner] = Core.Text.PaperSizes.Name(w.AsDouble() * 304.8, h.AsDouble() * 304.8);
+                    orientation[owner] = Core.Export.ExportPlan.OrientationOf(w.AsDouble(), h.AsDouble());
+                }
             }
 
             var names = new Dictionary<long, string>();
@@ -85,6 +89,8 @@ namespace CamelRoots.Host
                 {
                     item.Sheet = sheet.SheetNumber;
                     item.Paper = paper.TryGetValue(item.Id, out var pp) ? pp : "";
+                    item.Orientation = orientation.TryGetValue(item.Id, out var po) ? po : "";
+                    item.Revision = sheet.get_Parameter(BuiltInParameter.SHEET_CURRENT_REVISION)?.AsString() ?? "";
                 }
                 else
                 {

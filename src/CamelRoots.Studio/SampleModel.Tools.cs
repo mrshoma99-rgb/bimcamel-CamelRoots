@@ -130,7 +130,7 @@ namespace CamelRoots.Studio
             foreach (var t in new[] { ("Arch Plan 1:100", "Floor Plan"), ("Arch Furniture 1:50", "Floor Plan"), ("Arch RCP 1:100", "Ceiling Plan"), ("Arch Section 1:50", "Section"), ("Coordination 3D", "3D View") })
                 list.Add(new ViewItem { Id = id++, Name = t.Item1, Kind = t.Item2, IsTemplate = true });
             foreach (var s in _sheets)
-                list.Add(new ViewItem { Id = s.Id, Name = s.Name, Kind = "Sheet", Sheet = s.Category, IsSheet = true, CanPrint = true, Paper = list.Count % 5 == 0 ? "A0" : list.Count % 3 == 0 ? "A3" : "A1" });
+                list.Add(new ViewItem { Id = s.Id, Name = s.Name, Kind = "Sheet", Sheet = s.Category, IsSheet = true, CanPrint = true, Paper = list.Count % 5 == 0 ? "A0" : list.Count % 3 == 0 ? "A3" : "A1", Orientation = "Landscape", Revision = "P0" + (s.Id % 4 + 1) });
             _viewItems = list;
             return list;
         }
@@ -274,15 +274,21 @@ namespace CamelRoots.Studio
             ["Approved By"] = "",
         };
 
-        public WriteResult Export(ExportJob job, Action<double, string>? progress = null)
+        public List<string> DgnSetups() => new List<string> { "<in-session export setup>", "BIMCamel - V8 seed" };
+
+        public List<string> PaperSizes() => new List<string> { "Default", "ISO A0", "ISO A1", "ISO A2", "ISO A3", "ISO A4", "ANSI D", "ARCH E1" };
+
+        public WriteResult SavePrintSet(string name, List<long> ids) => new WriteResult { Written = ids.Count };
+
+        public WriteResult Export(ExportJob job, Action<int, double>? progress = null)
         {
-            int n = 0;
-            foreach (var item in job.Items)
+            for (int i = 0; i < job.Files.Count; i++)
             {
-                progress?.Invoke((double)n++ / job.Items.Count, item.Value);
+                progress?.Invoke(i, (double)i / job.Files.Count);
                 System.Threading.Thread.Sleep(5);
             }
-            return new WriteResult { Written = job.Items.Count };
+            progress?.Invoke(job.Files.Count, 1);
+            return new WriteResult { Written = job.Files.Count };
         }
 
         // ── Table Import ──

@@ -130,9 +130,17 @@ namespace CamelRoots.Tools
 
     internal sealed partial class BatchExportWindow
     {
-        internal void Demo(ExportFormat formats)
+        /// <summary>Tick some sheets and formats, then open a tab (and a format's settings).</summary>
+        internal void Demo(int tab, Core.Export.ExportKind[] formats, int sheets, Core.Export.ExportKind? show = null)
         {
-            foreach (var (f, box) in _formatBoxes) box.IsChecked = (formats & f) != 0;
+            _formats.Clear();
+            foreach (var f in formats) _formats.Add(f);
+            int n = 0;
+            foreach (var r in _all) if (r.View.IsSheet && n++ < sheets) r.On = true;
+            var view3d = _all.FirstOrDefault(r => r.View.Kind == "3D View");
+            if (view3d != null && formats.Contains(Core.Export.ExportKind.Ifc)) view3d.On = true;
+            ShowTab(tab);
+            if (show != null) ShowFormat(show.Value);
         }
     }
 

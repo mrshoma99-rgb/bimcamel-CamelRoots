@@ -486,9 +486,9 @@ namespace CamelRoots.UI
         /// <summary>A field label: small, muted and translated.</summary>
         public static TextBlock Label(string text) => Text(Tr.T(text), Small, "Muted");
 
-        public static FrameworkElement Segments(IReadOnlyList<string> options, int selected, Action<int> changed)
+        public static FrameworkElement Segments(IReadOnlyList<string> options, int selected, Action<int> changed, bool vertical = false)
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            var row = new StackPanel { Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal };
             var group = "seg" + Guid.NewGuid().ToString("N");
             for (int i = 0; i < options.Count; i++)
             {
@@ -499,9 +499,10 @@ namespace CamelRoots.UI
                     GroupName = group,
                     IsChecked = i == selected,
                     FontSize = Small,
-                    Margin = new Thickness(0, 0, 14, 0),
+                    Margin = vertical ? new Thickness(0, 2, 0, 4) : new Thickness(0, 0, 14, 0),
                     VerticalContentAlignment = VerticalAlignment.Center,
                 };
+                System.Windows.Automation.AutomationProperties.SetName(rb, options[i]);
                 rb.SetResourceReference(Control.ForegroundProperty, "Text");
                 rb.Checked += (s, e) => changed(at);
                 row.Children.Add(rb);
