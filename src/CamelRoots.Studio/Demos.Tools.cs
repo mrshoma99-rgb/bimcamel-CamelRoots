@@ -271,6 +271,8 @@ namespace CamelRoots.Tools
         internal void DemoWorksets()
         {
             ShowTab(3);
+            foreach (var c in _wsCats.Where(c => c.Name == "Doors" || c.Name == "Furniture")) c.On = true;
+            LoadWsRows();
             var first = _wsAll.Take(3).ToList();
             foreach (var r in first) { r.On = true; if (_wsNames.Count > 1) r.Workset = _wsNames[1]; }
             CountWs();

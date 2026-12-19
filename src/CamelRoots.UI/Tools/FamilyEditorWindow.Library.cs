@@ -84,25 +84,32 @@ namespace CamelRoots.Tools
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = _exportRows;
             g.Columns.Add(Ui.CheckColumn("On"));
-            g.Columns.Add(ReadOnlyCol("Family Name", nameof(ExportRow.Name), star: true, min: 160));
+            g.Columns.Add(ReadOnlyCol("Family Name", nameof(ExportRow.Name), star: true, min: 150));
             g.Columns.Add(ReadOnlyCol("Category", nameof(ExportRow.Category), 140));
-            if (true) g.Columns.Add(ReadOnlyCol("Linked file name", nameof(ExportRow.Link), 130));
+            var linkCol = ReadOnlyCol("Linked File", nameof(ExportRow.Link), 110);
+            linkCol.Visibility = _withLinks ? Visibility.Visible : Visibility.Collapsed;
+            _linkColumn = linkCol;
+            g.Columns.Add(linkCol);
             g.Columns.Add(new DataGridComboBoxColumn
             {
                 Header = Tr.T("Repository Name"),
                 ItemsSource = _repoNames,
                 SelectedItemBinding = new System.Windows.Data.Binding(nameof(ExportRow.Repository)) { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged },
-                Width = 150,
+                Width = 170,
                 ElementStyle = Ui.CenteredCombo(),
             });
-            g.Columns.Add(ReadOnlyCol("Location", nameof(ExportRow.Location), star: true, min: 200));
-            g.Columns.Add(ReadOnlyCol("", nameof(ExportRow.LocationNote), 100));
+            g.Columns.Add(ReadOnlyCol("Location", nameof(ExportRow.Location), star: true, min: 220));
+            var noteCol = ReadOnlyCol("", nameof(ExportRow.LocationNote), 110);
+            noteCol.Visibility = Visibility.Collapsed;
+            _noteColumn = noteCol;
+            g.Columns.Add(noteCol);
             g.CellEditEnding += (s, e) => Dispatcher.BeginInvoke(new Action(() => PlanExport()), System.Windows.Threading.DispatcherPriority.Background);
             var right = Widgets.Fill(g, ToolWindow.ListHeader("Families", _exportCount));
             return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, cats, right), top);
         }
 
         private readonly TextBlock _exportCount = Ui.Text("", Ui.Small, "Faint");
+        private DataGridColumn? _linkColumn, _noteColumn;
 
         private static DataGridTextColumn ReadOnlyCol(string header, string binding, double width = 0, bool star = false, double min = 0)
         {
@@ -163,6 +170,8 @@ namespace CamelRoots.Tools
                 r.Location = r.Repository.Length == 0 ? Tr.T("Add a repository first") : Path.GetDirectoryName(targets[i].Path) ?? "";
                 r.TooLong = targets[i].TooLong;
             }
+            if (_noteColumn != null) _noteColumn.Visibility = _exportRows.Any(r => r.TooLong) ? Visibility.Visible : Visibility.Collapsed;
+            if (_linkColumn != null) _linkColumn.Visibility = _withLinks ? Visibility.Visible : Visibility.Collapsed;
             CountExport();
             return targets;
         }

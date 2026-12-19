@@ -78,7 +78,7 @@ namespace CamelRoots.Tools
         private int _findAt = -1;
 
         public ProjectStandardsWindow(IModel model, IntPtr owner)
-            : base("Project Standards", "Copy families, types and templates between open projects", "Fam.Model", Glyphs.Copy, owner, 1080, 760)
+            : base("Project Standards", "Copy standards between open projects", "Fam.Model", Glyphs.Copy, owner, 1080, 760)
         {
             _model = model;
             _projects = model.OpenProjects();

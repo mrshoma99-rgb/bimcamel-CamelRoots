@@ -1273,3 +1273,6 @@ Tick the elements first. = Spunta prima gli elementi.
 Highlight the elements first. = Evidenzia prima gli elementi.
 Skip = Salta
 Manual = Manuale
+
+Linked File = File collegato
+Copy standards between open projects = Copia gli standard tra progetti aperti
