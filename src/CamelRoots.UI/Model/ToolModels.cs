@@ -190,7 +190,7 @@ namespace CamelRoots.Model
     {
         /// <summary>Index into <see cref="Versions"/>.</summary>
         public int Version;
-        public static readonly string[] Versions = { "IFC 2x3 Coordination View 2.0", "IFC 4 Reference View", "IFC 4 Design Transfer View", "IFC 2x3 Basic FM Handover View", "IFC 2x3 COBie 2.4 Design Deliverable" };
+        public static readonly string[] Versions = { "IFC 2x3 CV 2.0", "IFC 4 Reference View", "IFC 4 Design Transfer", "IFC 2x3 Basic FM", "IFC 2x3 COBie 2.4" };
         /// <summary>0 None, 1 1st level, 2 2nd level.</summary>
         public int SpaceBoundaries;
         public bool SplitByLevel, VisibleOnly = true, Plan2D, LinkedAsSeparate, RevitPsets, CommonPsets = true, BaseQuantities, PartsAsElements, BoundingBox, FamilyAndTypeName, Room2D, SiteElevation, StoreGuid;

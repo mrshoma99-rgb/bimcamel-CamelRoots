@@ -91,7 +91,7 @@ namespace CamelRoots.Tools
         private ComboBox? _setPick;
 
         public BatchExportWindow(IModel model, IntPtr owner)
-            : base("Batch Export", "Sheets and views to PDF, DWG, DGN, DWF, NWC, IFC and images", "Fam.Views", Glyphs.BatchExport, owner, 1180, 760)
+            : base("Batch Export", "Sheets and views to PDF, CAD, NWC, IFC and images", "Fam.Views", Glyphs.BatchExport, owner, 1180, 760)
         {
             _model = model;
             _folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CamelRoots Export");
@@ -343,7 +343,9 @@ namespace CamelRoots.Tools
             var report = Ui.Combo(new[] { "Don't save report", "Save report as Excel" }, "Don't save report", v => _report = v == "Don't save report" ? 0 : 1, 200);
             System.Windows.Automation.AutomationProperties.SetName(report, "Report");
             report.HorizontalAlignment = HorizontalAlignment.Left;
-            var rules = Widgets.Group("Folder Selection", folderRow, Ui.Muted("Supports environment variables, such as %USERPROFILE%\\Desktop."), split, Ui.Labelled("Report", report, 60));
+            var where = Widgets.Stack(folderRow, Ui.Muted("Supports environment variables, such as %USERPROFILE%\\Desktop."));
+            var how = Widgets.Stack(split, Ui.Labelled("Report", report, 60));
+            var rules = Widgets.Group("Folder Selection", Widgets.ColumnsSized(24, new[] { new GridLength(3, GridUnitType.Star), new GridLength(2, GridUnitType.Star) }, where, how));
             rules.Margin = new Thickness(0, 0, 0, 10);
 
             var sizes = _model.PaperSizes();
@@ -359,8 +361,9 @@ namespace CamelRoots.Tools
             excluded.VerticalAlignment = VerticalAlignment.Center;
             excluded.Margin = new Thickness(0, 0, 12, 0);
             var search = Ui.Search(q => { _queueSearch = SearchQuery.Parse(q); RefilterQueue(); }, "Search the queue");
-            var right = Widgets.Row(excluded, search);
             search.Width = 220;
+            var right = Widgets.Row(excluded, search);
+            right.Width = 420;
             var bar = Widgets.Toolbar(right, setSize, setOrient, formatPick);
 
             _queueGrid = Ui.Grid();

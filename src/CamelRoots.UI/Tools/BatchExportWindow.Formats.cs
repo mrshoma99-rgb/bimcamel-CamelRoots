@@ -79,7 +79,7 @@ namespace CamelRoots.Tools
             var fold = new System.Windows.Shapes.Path { Data = Geometry.Parse("M24,0.5 L24,10 L33.5,10 Z"), StrokeThickness = 1, Width = 34, Height = 44 };
             fold.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Bd");
             fold.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Bd");
-            var text = Ui.Text(label, Ui.Caption, "Fam.Views", FontWeights.Bold);
+            var text = Ui.Text(label, Ui.Caption, "Accent", FontWeights.Bold);
             text.HorizontalAlignment = HorizontalAlignment.Center;
             text.VerticalAlignment = VerticalAlignment.Bottom;
             text.Margin = new Thickness(0, 0, 0, 7);
