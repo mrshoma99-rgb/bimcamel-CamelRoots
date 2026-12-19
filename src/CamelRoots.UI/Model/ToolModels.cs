@@ -190,6 +190,8 @@ namespace CamelRoots.Model
         public double? OriginX, OriginY;
         /// <summary>The view scale (100 for 1:100), 0 when unknown.</summary>
         public int Scale;
+        /// <summary>The view's scope box name, empty when none.</summary>
+        public string ScopeBox = "";
     }
 
     internal sealed class SheetItem
@@ -204,6 +206,31 @@ namespace CamelRoots.Model
     {
         List<SheetItem> Sheets();
         WriteResult MoveViewports(IReadOnlyList<(long Viewport, double DX, double DY)> moves);
+        /// <summary>
+        /// Give each target viewport's view the reference view's scope box, and/or the reference
+        /// viewport's type and title offset and line length (titles need Revit 2022 or later).
+        /// </summary>
+        WriteResult MatchReference(long reference, IReadOnlyList<long> viewports, bool scopeBox, bool titles);
+        /// <summary>True when this Revit can place view titles (2022 or later).</summary>
+        bool CanAlignTitles { get; }
+    }
+
+    // ── Section Box ──
+
+    internal interface ISectionBoxModel
+    {
+        /// <summary>The project's 3D views (not templates), name to id.</summary>
+        List<KeyValuePair<string, long>> ThreeDViews();
+        /// <summary>The project's length unit: "mm", "cm", "m", "ft" or "in".</summary>
+        string LengthUnit { get; }
+        /// <summary>True when every selected element is inside a linked model.</summary>
+        bool SelectionIsOnlyLinks { get; }
+        /// <summary>
+        /// Box the selection's combined extent, grown by the offset, in the 3D view, or in a
+        /// copy of it when a name is given; optionally isolate the selection there. The view
+        /// opens when the window closes.
+        /// </summary>
+        WriteResult SectionBox(long view, double offsetMm, string duplicateName, bool isolate);
     }
 
     // ── Batch Export ──

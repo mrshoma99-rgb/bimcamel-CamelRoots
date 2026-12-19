@@ -304,6 +304,12 @@ namespace CamelRoots.Host
                         Box = new Box2(o.MinimumPoint.X * MmPerFoot, o.MinimumPoint.Y * MmPerFoot, o.MaximumPoint.X * MmPerFoot, o.MaximumPoint.Y * MmPerFoot),
                     };
                     ModelOrigin(vp, v, item2);
+                    try
+                    {
+                        var box = v.get_Parameter(BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP)?.AsElementId();
+                        if (box != null && box != ElementId.InvalidElementId) item2.ScopeBox = _doc.GetElement(box)?.Name ?? "";
+                    }
+                    catch (Exception) { }
                     item.Viewports.Add(item2);
                 }
                 list.Add(item);
@@ -330,6 +336,45 @@ namespace CamelRoots.Host
                 item.OriginY = (centre.Y + d.DotProduct(v.UpDirection) / v.Scale) * MmPerFoot;
             }
             catch (Exception) { }
+        }
+
+#if REVIT2022_OR_GREATER
+        public bool CanAlignTitles => true;
+#else
+        public bool CanAlignTitles => false;
+#endif
+
+        public WriteResult MatchReference(long reference, IReadOnlyList<long> viewports, bool scopeBox, bool titles)
+        {
+            var r = new WriteResult();
+            if (!(_doc.GetElement(Compat.Id(reference)) is Viewport refVp) || !(_doc.GetElement(refVp.ViewId) is View refView)) { r.Failures.Add("The reference viewport is gone."); return r; }
+            var box = refView.get_Parameter(BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP)?.AsElementId() ?? ElementId.InvalidElementId;
+            var t = Quiet("CamelRoots match reference");
+            foreach (var id in viewports)
+            {
+                if (!(_doc.GetElement(Compat.Id(id)) is Viewport vp) || !(_doc.GetElement(vp.ViewId) is View v)) continue;
+                try
+                {
+                    if (scopeBox && box != ElementId.InvalidElementId)
+                    {
+                        var p = v.get_Parameter(BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP);
+                        if (p == null || p.IsReadOnly) r.Failures.Add(v.Name + ": the scope box can't be set (a template may control it).");
+                        else p.Set(box);
+                    }
+#if REVIT2022_OR_GREATER
+                    if (titles)
+                    {
+                        if (vp.GetTypeId() != refVp.GetTypeId()) vp.ChangeTypeId(refVp.GetTypeId());
+                        vp.LabelOffset = refVp.LabelOffset;
+                        vp.LabelLineLength = refVp.LabelLineLength;
+                    }
+#endif
+                    r.Written++;
+                }
+                catch (Exception ex) { r.Failures.Add(v.Name + ": " + ex.Message); }
+            }
+            Finish(t, r);
+            return r;
         }
 
         public WriteResult MoveViewports(IReadOnlyList<(long Viewport, double DX, double DY)> moves)

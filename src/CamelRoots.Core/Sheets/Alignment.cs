@@ -52,5 +52,21 @@ namespace CamelRoots.Core.Sheets
         public const double Tolerance = 1e-6;
 
         public static bool IsNoMove((double DX, double DY) m) => Math.Abs(m.DX) < Tolerance && Math.Abs(m.DY) < Tolerance;
+        private static readonly HashSet<string> Plans = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Floor Plan", "Ceiling Plan", "Structural Plan", "Area Plan" };
+
+        public static bool IsPlan(string kind) => Plans.Contains(kind);
+
+        /// <summary>
+        /// Views that line up like the reference: the same kind (all plan kinds count as one) at
+        /// the same scale. Drafting views match whatever their scale. A scale of 0 is unknown and
+        /// matches any scale.
+        /// </summary>
+        public static bool IsSimilar(string refKind, int refScale, string kind, int scale)
+        {
+            bool sameKind = string.Equals(refKind, kind, StringComparison.OrdinalIgnoreCase) || (IsPlan(refKind) && IsPlan(kind));
+            if (!sameKind) return false;
+            if (string.Equals(kind, "Drafting", StringComparison.OrdinalIgnoreCase)) return true;
+            return refScale == 0 || scale == 0 || refScale == scale;
+        }
     }
 }

@@ -318,7 +318,17 @@ namespace CamelRoots.UI
             tick.SetValue(System.Windows.Shapes.Shape.StrokeLineJoinProperty, PenLineJoin.Round);
             tick.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
             tick.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Card");
-            box.AppendChild(tick);
+            // A short bar for "some of the rows under this one", as the sheet rows of a tree show.
+            var dash = new FrameworkElementFactory(typeof(Border), "dash");
+            dash.SetValue(FrameworkElement.WidthProperty, 8.0);
+            dash.SetValue(FrameworkElement.HeightProperty, 2.0);
+            dash.SetValue(Border.CornerRadiusProperty, new CornerRadius(1));
+            dash.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+            dash.SetResourceReference(Border.BackgroundProperty, "Card");
+            var marks = new FrameworkElementFactory(typeof(Grid));
+            marks.AppendChild(tick);
+            marks.AppendChild(dash);
+            box.AppendChild(marks);
             row.AppendChild(box);
             var content = new FrameworkElementFactory(typeof(ContentPresenter), "content");
             content.SetValue(FrameworkElement.MarginProperty, new Thickness(7, 0, 0, 0));
@@ -332,6 +342,11 @@ namespace CamelRoots.UI
             on.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("Accent"), "box"));
             on.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Accent"), "box"));
             t.Triggers.Add(on);
+            var some = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = null };
+            some.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "dash"));
+            some.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("Accent"), "box"));
+            some.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Accent"), "box"));
+            t.Triggers.Add(some);
             var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
             hover.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Accent"), "box"));
             t.Triggers.Add(hover);

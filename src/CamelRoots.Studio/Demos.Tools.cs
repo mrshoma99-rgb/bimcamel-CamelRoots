@@ -127,29 +127,25 @@ namespace CamelRoots.Tools
     {
         internal void DemoRooms(int count)
         {
-            ShowTab(4);
-            foreach (var r in _rooms.Take(count)) r.On = true;
-            Status(RoomStatus());
+            ShowTab(0);
+            int n = 0;
+            DemoRooms(r => n++ < count);
         }
 
         internal void DemoPlans(string[] levels, string[] types)
         {
+            ShowTab(1);
             foreach (var l in _levels) l.On = levels.Contains(l.Name);
             foreach (var t in _types) t.On = types.Contains(t.Name);
         }
 
         internal void DemoScope(Func<ViewItem, bool> which)
         {
-            ShowTab(3);
+            ShowTab(2);
             _scopeList?.Tick(which);
             foreach (var b in _boxes) b.On = true;
         }
 
-        internal void DemoDuplicate(Func<ViewItem, bool> which)
-        {
-            ShowTab(1);
-            _dupList.Tick(which);
-        }
     }
 
     internal sealed partial class ViewManagerWindow
@@ -188,11 +184,10 @@ namespace CamelRoots.Tools
     {
         internal void Demo(string referenceSheet)
         {
-            var r = _rows.FirstOrDefault(x => x.Sheet.Number == referenceSheet);
-            if (r == null) return;
-            if (_grid != null) _grid.SelectedItem = r;
-            SetReference(r);
-            TickMatching();
+            var s = _sheets.FirstOrDefault(x => x.Number == referenceSheet);
+            if (s == null) return;
+            PickSheet(s);
+            DemoTick(v => true);
         }
     }
 

@@ -129,6 +129,16 @@ namespace CamelRoots.Studio
             foreach (var (n, k, sh) in new[] { ("{3D}", "3D View", ""), ("Coordination 3D", "3D View", ""), ("North Elevation", "Elevation", "A-201"), ("South Elevation", "Elevation", "A-201"), ("East Elevation", "Elevation", "A-201"), ("West Elevation", "Elevation", "A-201"),
                 ("Section 1", "Section", "A-301"), ("Section 2", "Section", "A-301"), ("Stair Detail", "Detail", ""), ("Door Schedule", "Schedule", "A-601"), ("Room Schedule", "Schedule", ""), ("Window Schedule", "Schedule", ""), ("Wall Types Legend", "Legend", ""), ("Typical Details", "Drafting", "") })
                 list.Add(new ViewItem { Id = id++, Name = n, Kind = k, Sheet = sh, CanHaveDependents = k != "Schedule" && k != "Legend" && k != "Drafting" && k != "3D View", CanHide = k != "Schedule", CanPrint = true });
+            // Views an earlier run of Room Views made, so the status columns have something to show.
+            var made = Rooms().Take(3).ToList();
+            for (int r = 0; r < made.Count; r++)
+            {
+                string stem = made[r].Number + " " + made[r].Name;
+                foreach (var side in r == 0 ? new[] { "A", "B", "C", "D" } : r == 1 ? new[] { "A", "B" } : new string[0])
+                    list.Add(new ViewItem { Id = id++, Name = stem + " - Elevation " + side, Kind = "Elevation", Level = made[r].Level, CanHide = true, CanPrint = true });
+                if (r == 0) list.Add(new ViewItem { Id = id++, Name = stem + " - Plan", Kind = "Floor Plan", Level = made[r].Level, CanHide = true, CanPrint = true });
+                if (r == 2) list.Add(new ViewItem { Id = id++, Name = stem + " - 3D", Kind = "3D View", CanHide = true, CanPrint = true });
+            }
             foreach (var t in new[] { ("Arch Plan 1:100", "Floor Plan"), ("Arch Furniture 1:50", "Floor Plan"), ("Arch RCP 1:100", "Ceiling Plan"), ("Arch Section 1:50", "Section"), ("Coordination 3D", "3D View") })
                 list.Add(new ViewItem { Id = id++, Name = t.Item1, Kind = t.Item2, IsTemplate = true });
             foreach (var s in _sheets)
@@ -314,7 +324,7 @@ namespace CamelRoots.Studio
                 // Plans sit at slightly different places on each sheet, as they do on a real project.
                 double dx = ((i * 37) % 11 - 5) * 6, dy = ((i * 23) % 9 - 4) * 7;
                 if (s.Name.Contains("Plan"))
-                    item.Viewports.Add(new ViewportItem { Id = vp++, View = (s.Name.StartsWith("Ground") ? "Level 0" : s.Name.StartsWith("First") ? "Level 1" : s.Name.StartsWith("Second") ? "Level 2" : "Level 3"), Kind = "Floor Plan", Box = new Box2(60 + dx, 80 + dy, 560 + dx, 520 + dy), OriginX = 120 + dx + i * 3, OriginY = 140 + dy - i * 2, Scale = 100 });
+                    item.Viewports.Add(new ViewportItem { Id = vp++, View = (s.Name.StartsWith("Ground") ? "Level 0" : s.Name.StartsWith("First") ? "Level 1" : s.Name.StartsWith("Second") ? "Level 2" : "Level 3"), Kind = "Floor Plan", Box = new Box2(60 + dx, 80 + dy, 560 + dx, 520 + dy), OriginX = 120 + dx + i * 3, OriginY = 140 + dy - i * 2, Scale = 100, ScopeBox = "Scope Box - Building" });
                 else if (s.Name.Contains("Elevations"))
                 {
                     item.Viewports.Add(new ViewportItem { Id = vp++, View = "North Elevation", Kind = "Elevation", Box = new Box2(40, 320, 400, 520) });
@@ -331,6 +341,10 @@ namespace CamelRoots.Studio
             return _sheetItems;
         }
 
+        public bool CanAlignTitles => true;
+
+        public WriteResult MatchReference(long reference, IReadOnlyList<long> viewports, bool scopeBox, bool titles) => new WriteResult { Written = viewports.Count };
+
         public WriteResult MoveViewports(IReadOnlyList<(long Viewport, double DX, double DY)> moves)
         {
             int n = 0;
@@ -345,6 +359,17 @@ namespace CamelRoots.Studio
                         }
             return new WriteResult { Written = n };
         }
+
+        // ── Section Box ──
+
+        public List<KeyValuePair<string, long>> ThreeDViews() =>
+            Views().Where(v => v.Kind == "3D View" && !v.IsTemplate).Select(v => new KeyValuePair<string, long>(v.Name, v.Id)).ToList();
+
+        public string LengthUnit => "mm";
+
+        public bool SelectionIsOnlyLinks => false;
+
+        public WriteResult SectionBox(long view, double offsetMm, string duplicateName, bool isolate) => new WriteResult { Written = 1 };
 
         // ── Batch Export ──
 

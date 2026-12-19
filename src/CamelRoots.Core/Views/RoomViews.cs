@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using CamelRoots.Core.Text;
@@ -56,6 +57,25 @@ namespace CamelRoots.Core.Views
                     list.Add(new RoomViewName(r.Id, RoomViewKinds.ThreeD, -1, NamePattern.Unique(name + " - 3D", Taken("3D View"))));
             }
             return list;
+        }
+
+        /// <summary>
+        /// How many of a room's views of one kind already exist under the names this tool gives
+        /// them: 0 none, the full count all (4 for elevations, 1 otherwise).
+        /// </summary>
+        public static int Existing(RoomRef r, string pattern, RoomViewKinds kind, IDictionary<string, HashSet<string>> taken, int position)
+        {
+            var name = NamePattern.Format(pattern, new Dictionary<string, string> { ["number"] = r.Number, ["name"] = r.Name, ["level"] = r.Level }, position).Trim();
+            if (name.Length == 0) name = (r.Number + " " + r.Name).Trim();
+            if (name.Length == 0) name = "Room";
+            bool Has(string k, string n) => taken.TryGetValue(k, out var set) && set.Contains(n);
+            switch (kind)
+            {
+                case RoomViewKinds.Elevations: return Sides.Count(s => Has("Elevation", name + " - Elevation " + s));
+                case RoomViewKinds.Callout: return Has("Floor Plan", name + " - Plan") ? 1 : 0;
+                case RoomViewKinds.ThreeD: return Has("3D View", name + " - 3D") ? 1 : 0;
+                default: return 0;
+            }
         }
     }
 }

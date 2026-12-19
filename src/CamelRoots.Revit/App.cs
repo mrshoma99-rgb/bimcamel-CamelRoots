@@ -76,7 +76,7 @@ namespace CamelRoots
                     "elements can be selected in Revit, and the results saved as an Excel report.");
                 Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Inspect",
                     "Box the selection in a 3D view.",
-                    "Uses the active 3D view, or a 'CamelRoots Section Box' view made once per project.");
+                    "Pick the 3D view and the offset; the view can be copied first and the selection isolated in it.");
 
                 var views = application.CreateRibbonPanel(TabName, "CamelRoots · Views and Sheets");
                 Add(views, "SheetMaker", "Sheet\nMaker", typeof(Commands.SheetMakerCommand), Glyphs.SheetMaker, "Fam.Views",

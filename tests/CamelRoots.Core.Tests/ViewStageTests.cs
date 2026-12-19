@@ -74,3 +74,23 @@ namespace CamelRoots.Core.Tests
         }
     }
 }
+
+namespace CamelRoots.Core.Tests
+{
+    public class RoomViewStatusTests
+    {
+        [Fact]
+        public void Existing_counts_views_by_their_names()
+        {
+            var room = new Views.RoomRef(1, "101", "Office", "Level 1");
+            var taken = new Dictionary<string, HashSet<string>>
+            {
+                ["Elevation"] = new HashSet<string> { "101 Office - Elevation A", "101 Office - Elevation B" },
+                ["Floor Plan"] = new HashSet<string> { "101 Office - Plan" },
+            };
+            Assert.Equal(2, Views.RoomViews.Existing(room, "{number} {name}", Views.RoomViewKinds.Elevations, taken, 1));
+            Assert.Equal(1, Views.RoomViews.Existing(room, "{number} {name}", Views.RoomViewKinds.Callout, taken, 1));
+            Assert.Equal(0, Views.RoomViews.Existing(room, "{number} {name}", Views.RoomViewKinds.ThreeD, taken, 1));
+        }
+    }
+}

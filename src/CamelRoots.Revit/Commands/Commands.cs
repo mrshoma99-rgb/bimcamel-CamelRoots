@@ -202,72 +202,10 @@ namespace CamelRoots.Commands
         }
     }
 
-    /// <summary>
-    /// Section Box: a 3D view boxed around the selection, with a margin. Uses the active 3D view,
-    /// or a "CamelRoots Section Box" view created once per project.
-    /// </summary>
     [Transaction(TransactionMode.Manual)]
     public sealed class SectionBoxCommand : ToolCommand
     {
-        private const string ViewName = "CamelRoots Section Box";
-        private const double Margin = 1.0; // feet, about 300 mm
-
-        protected override Result Run(UIDocument uidoc, IntPtr owner)
-        {
-            var doc = uidoc.Document;
-            var ids = uidoc.Selection.GetElementIds();
-            if (ids.Count == 0)
-            {
-                TaskDialog.Show("CamelRoots Section Box", "Select the elements to box first.");
-                return Result.Cancelled;
-            }
-
-            XYZ? min = null, max = null;
-            foreach (var id in ids)
-            {
-                var bb = doc.GetElement(id)?.get_BoundingBox(null);
-                if (bb == null) continue;
-                var lo = bb.Transform.OfPoint(bb.Min);
-                var hi = bb.Transform.OfPoint(bb.Max);
-                min = min == null ? Lo(lo, hi) : Lo(min, Lo(lo, hi));
-                max = max == null ? Hi(lo, hi) : Hi(max, Hi(lo, hi));
-            }
-            if (min == null || max == null)
-            {
-                TaskDialog.Show("CamelRoots Section Box", "The selection has no 3D extent.");
-                return Result.Cancelled;
-            }
-
-            var box = new BoundingBoxXYZ
-            {
-                Min = new XYZ(min.X - Margin, min.Y - Margin, min.Z - Margin),
-                Max = new XYZ(max.X + Margin, max.Y + Margin, max.Z + Margin),
-            };
-
-            View3D? view = doc.ActiveView as View3D;
-            if (view == null || view.IsTemplate || view.IsPerspective)
-                view = new FilteredElementCollector(doc).OfClass(typeof(View3D)).Cast<View3D>().FirstOrDefault(v => !v.IsTemplate && v.Name == ViewName);
-
-            using (var t = new Transaction(doc, "CamelRoots section box"))
-            {
-                t.Start();
-                if (view == null)
-                {
-                    var type = new FilteredElementCollector(doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().First(v => v.ViewFamily == ViewFamily.ThreeDimensional);
-                    view = View3D.CreateIsometric(doc, type.Id);
-                    try { view.Name = ViewName; } catch (Autodesk.Revit.Exceptions.ArgumentException) { }
-                }
-                view.IsSectionBoxActive = true;
-                view.SetSectionBox(box);
-                t.Commit();
-            }
-            if (uidoc.ActiveView.Id != view.Id) uidoc.ActiveView = view;
-            uidoc.ShowElements(ids);
-            return Result.Succeeded;
-        }
-
-        private static XYZ Lo(XYZ a, XYZ b) => new XYZ(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Min(a.Z, b.Z));
-        private static XYZ Hi(XYZ a, XYZ b) => new XYZ(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), Math.Max(a.Z, b.Z));
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new SectionBoxWindow(m, owner));
     }
 
     [Transaction(TransactionMode.ReadOnly)]

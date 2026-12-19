@@ -45,7 +45,6 @@ namespace CamelRoots.Studio
             ("parameter-manager-add", "Parameter Manager: categories", ParamsAdd),
             ("parameter-manager-create", "Parameter Manager: shared editor", ParamsCreate),
             ("view-maker", "View Maker: plans per level", ViewMaker),
-            ("view-maker-duplicate", "View Maker: duplicate views", ViewMakerDuplicate),
             ("view-manager", "View Manager: views", () => ViewManagerAt(0)),
             ("view-manager-templates", "View Manager: view templates", () => ViewManagerAt(1)),
             ("view-manager-transfer", "View Manager: template transfer", () => ViewManagerAt(2)),
@@ -78,6 +77,7 @@ namespace CamelRoots.Studio
             ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(() => SheetMakerAt(2))),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
             ("view-maker-rooms", "View Maker: views per room", ViewMakerRooms),
+            ("section-box", "Section Box", SectionBox),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
         };
 
@@ -306,13 +306,6 @@ namespace CamelRoots.Studio
             return w;
         }
 
-        private static Window ViewMakerDuplicate()
-        {
-            var w = new ViewMakerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoDuplicate(v => v.Kind == "Floor Plan" && !v.Name.Contains("Furniture"));
-            return w;
-        }
-
         private static Window ViewManagerAt(int tab)
         {
             var w = new ViewManagerWindow(NoSelection(), IntPtr.Zero);
@@ -445,6 +438,13 @@ namespace CamelRoots.Studio
         {
             var w = new ViewMakerWindow(NoSelection(), IntPtr.Zero);
             w.DemoRooms(6);
+            return w;
+        }
+
+        private static Window SectionBox()
+        {
+            var w = new SectionBoxWindow(new SampleModel(), IntPtr.Zero);
+            w.DemoCopy();
             return w;
         }
 

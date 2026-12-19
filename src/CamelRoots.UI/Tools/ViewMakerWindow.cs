@@ -11,9 +11,9 @@ using CamelRoots.UI;
 namespace CamelRoots.Tools
 {
     /// <summary>
-    /// View Maker: plan views for many levels at once, duplicates of many views at once (plain,
-    /// with detailing, or as dependents), and a view template applied to many views at once.
-    /// Every new name is checked against the project before anything is made.
+    /// View Maker: callouts, interior elevations and 3D views for many rooms at once, with a
+    /// status per room; plan views for many levels; dependents by scope box; and a template on
+    /// many views. Every new name is checked against the project before anything is made.
     /// </summary>
     internal sealed partial class ViewMakerWindow : ToolWindow
     {
@@ -36,44 +36,36 @@ namespace CamelRoots.Tools
         private long _planTemplate = -1;
         private List<PlanRequest> _plans = new List<PlanRequest>();
 
-        // Duplicate
-        private readonly ViewList _dupList;
-        private DuplicateMode _mode = DuplicateMode.Plain;
-        private string _dupPattern = "{name} - Copy";
-        private int _copies = 1;
-
         // Templates
         private readonly ViewList _tplList;
         private long _template = -1;
         private readonly List<KeyValuePair<string, long>> _templates;
 
         public ViewMakerWindow(IModel model, IntPtr owner)
-            : base("View Maker", "Plans, duplicates and templates in bulk", "Fam.Views", Glyphs.ViewMaker, owner)
+            : base("View Maker", "Room views, plans and dependents in bulk", "Fam.Views", Glyphs.ViewMaker, owner)
         {
             _model = model;
             _views = model.Views();
             _templates = model.Templates().OrderBy(t => t.Key, NaturalComparer.Instance).ToList();
-            _dupList = new ViewList(v => !v.IsSheet && !v.IsTemplate && v.Kind != "Schedule", () => Status(DupStatus()));
             _tplList = new ViewList(v => !v.IsSheet && !v.IsTemplate && v.Kind != "Schedule");
 
-            AddTab("Plans per level", PlansTab);
-            AddTab("Duplicate views", DuplicateTab);
-            AddTab("Apply a template", TemplateTab);
-            AddTab("Dependents by scope box", ScopeTab);
-            AddTab("Views per room", RoomTab);
-            AddAction(Ui.Button("Create views", CreatePlans, Weight.Primary, Glyphs.Add), 0);
-            AddAction(Ui.Button("Duplicate", Duplicate, Weight.Primary, Glyphs.Copy), 1);
-            AddAction(Ui.Button("Apply template", ApplyTemplate, Weight.Primary, Glyphs.Tick), 2);
-            AddAction(Ui.Button("Create dependents", CreateDependents, Weight.Primary, Glyphs.Add), 3);
-            AddAction(Ui.Button("Create room views", CreateRoomViews, Weight.Primary, Glyphs.Add), 4);
+            AddTab("Room Views", RoomTab);
+            AddTab("Plans per Level", PlansTab);
+            AddTab("Dependents by Scope Box", ScopeTab);
+            AddTab("Apply a Template", TemplateTab);
+            AddAction(Ui.Button("Update", UpdateRoomViews, Weight.Secondary, Glyphs.Undo, "Delete the ticked rooms' views of the ticked kinds and make them again"), 0);
+            AddAction(Ui.Button("Create", CreateRoomViews, Weight.Primary, Glyphs.Add, "Make the chosen views for every ticked room"), 0);
+            AddAction(Ui.Button("Create views", CreatePlans, Weight.Primary, Glyphs.Add), 1);
+            AddAction(Ui.Button("Create dependents", CreateDependents, Weight.Primary, Glyphs.Add), 2);
+            AddAction(Ui.Button("Apply template", ApplyTemplate, Weight.Primary, Glyphs.Tick), 3);
         }
 
         protected override void OnTabShown(int index)
         {
-            if (index == 0) PreviewPlans();
-            if (index == 1) Status(DupStatus());
-            if (index == 2) Status("Tick the views, then pick the template.");
-            if (index == 3) Status(ScopeStatus());
+            if (index == 0) Status(RoomStatus());
+            if (index == 1) PreviewPlans();
+            if (index == 2) Status(ScopeStatus());
+            if (index == 3) Status("Tick the views, then pick the template.");
         }
 
         private List<string> TemplateNames(bool none)
@@ -150,71 +142,6 @@ namespace CamelRoots.Tools
             _views = _model.Views();
             Done(r, "Created", "views");
             PreviewPlans();
-        }
-
-        // ── Duplicate ──
-
-        private UIElement DuplicateTab()
-        {
-            _dupList.Load(_views);
-            var o = new StackPanel();
-            o.Children.Add(Ui.Eyebrow("Duplicate as"));
-            var modes = new[] { "Duplicate", "With detailing", "As dependent" };
-            foreach (var (m, i) in modes.Select((m, i) => (m, i)))
-            {
-                var rb = new RadioButton { Content = m, IsChecked = i == 0, Margin = new Thickness(0, 0, 0, 6), GroupName = "dup", FontSize = Ui.Small };
-                rb.SetResourceReference(ForegroundProperty, "Text");
-                rb.Checked += (s, e) => { _mode = (DuplicateMode)i; Status(DupStatus()); };
-                o.Children.Add(rb);
-            }
-            o.Children.Add(Ui.Muted("With detailing copies dimensions, tags and detail lines. Dependents follow the parent's crop and annotation."));
-            o.Children.Add(Ui.Divider());
-            o.Children.Add(Ui.Eyebrow("Name"));
-            var pattern = new TokenBuilder(_dupPattern, new[] { ("name", "Original name"), ("n", "Copy number") }, "Copy name");
-            pattern.SampleFrom(new Dictionary<string, string> { ["name"] = "Level 01 - Floor Plan" });
-            pattern.Changed += p => { _dupPattern = p; Status(DupStatus()); };
-            o.Children.Add(pattern);
-            var copies = Ui.Field("1");
-            copies.TextChanged += (s, e) => { _copies = int.TryParse(copies.Text, out var c) ? Math.Max(1, Math.Min(20, c)) : 1; Status(DupStatus()); };
-            copies.Margin = new Thickness(0, 10, 0, 0);
-            o.Children.Add(Ui.Labelled("Copies of each", copies, 110));
-            return ToolWindow.DataWithOptions(_dupList.Build("Views to duplicate", showUnplaced: true), o);
-        }
-
-        private List<KeyValuePair<long, string>> DupNames(out int skipped)
-        {
-            skipped = 0;
-            var result = new List<KeyValuePair<long, string>>();
-            var taken = _views.GroupBy(v => v.Kind).ToDictionary(g => g.Key, g => new HashSet<string>(g.Select(v => v.Name), StringComparer.OrdinalIgnoreCase));
-            foreach (var v in _dupList.Ticked)
-            {
-                if (_mode == DuplicateMode.AsDependent && !v.CanHaveDependents) { skipped++; continue; }
-                if (!taken.TryGetValue(v.Kind, out var set)) taken[v.Kind] = set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                for (int i = 1; i <= _copies; i++)
-                {
-                    var name = NamePattern.Format(_dupPattern, new Dictionary<string, string> { ["name"] = v.Name, ["level"] = v.Level }, i).Trim();
-                    if (name.Length == 0) name = v.Name;
-                    result.Add(new KeyValuePair<long, string>(v.Id, NamePattern.Unique(name, set)));
-                }
-            }
-            return result;
-        }
-
-        private string DupStatus()
-        {
-            var names = DupNames(out int skipped);
-            if (names.Count == 0 && skipped == 0) return "Tick the views to duplicate.";
-            return (skipped > 0 ? Tr.F("{0} new views; {1} cannot have dependents and will be skipped.", names.Count, skipped) : Tr.F("{0} new views.", names.Count)) + " " + Tr.T("Clashing names get (2), (3)…");
-        }
-
-        private void Duplicate()
-        {
-            var names = DupNames(out _);
-            if (names.Count == 0) { Status("Tick the views to duplicate.", Tone.Warn); return; }
-            var r = _model.Duplicate(names, _mode);
-            _views = _model.Views();
-            _dupList.Load(_views);
-            Done(r, "Made", "views");
         }
 
         // ── Apply a template ──
@@ -295,71 +222,6 @@ namespace CamelRoots.Tools
             _views = _model.Views();
             _scopeList?.Load(_views);
             Done(r, "Made", "dependent views");
-        }
-
-        // ── Views per room ──
-
-        private readonly ObservableCollection<PickRow<Core.Views.RoomRef>> _rooms = new ObservableCollection<PickRow<Core.Views.RoomRef>>();
-        private Core.Views.RoomViewKinds _roomKinds = Core.Views.RoomViewKinds.Elevations;
-        private string _roomPattern = "{number} {name}";
-        private double _roomOffset = 300;
-        private long _roomTemplate = -1;
-
-        private UIElement RoomTab()
-        {
-            foreach (var r in _model.Rooms().OrderBy(r => r.Level, NaturalComparer.Instance).ThenBy(r => r.Number, NaturalComparer.Instance))
-                _rooms.Add(new PickRow<Core.Views.RoomRef>(r, (r.Number + " " + r.Name).Trim(), r.Level));
-            var list = Widgets.TickList("Rooms", _rooms, () => Status(RoomStatus()), out _, "", showDetail: true, detailHeader: "Level");
-
-            var o = new StackPanel();
-            o.Children.Add(Ui.Eyebrow("Make for each room"));
-            foreach (var (caption, kind) in new[] { ("Interior elevations (four)", Core.Views.RoomViewKinds.Elevations), ("A plan callout", Core.Views.RoomViewKinds.Callout), ("A 3D view boxed to the room", Core.Views.RoomViewKinds.ThreeD) })
-            {
-                var k = kind;
-                var c = Ui.Check(caption, (_roomKinds & k) != 0, on => { _roomKinds = on ? _roomKinds | k : _roomKinds & ~k; Status(RoomStatus()); });
-                c.Margin = new Thickness(0, 4, 0, 2);
-                o.Children.Add(c);
-            }
-            o.Children.Add(Ui.Divider());
-            o.Children.Add(Ui.Eyebrow("Name"));
-            var pattern = new TokenBuilder(_roomPattern, new[] { ("number", "Room number"), ("name", "Room name"), ("level", "Level") }, "Room view name");
-            pattern.SampleFrom(new Dictionary<string, string> { ["number"] = "101", ["name"] = "Office", ["level"] = "Level 1" });
-            pattern.Changed += p => { _roomPattern = p; Status(RoomStatus()); };
-            o.Children.Add(pattern);
-            o.Children.Add(Ui.Muted("Each view adds what it is: \u201c - Elevation A\u201d to \u201cD\u201d, \u201c - Plan\u201d, \u201c - 3D\u201d."));
-            o.Children.Add(Ui.Divider());
-            var offset = Ui.Field(_roomOffset.ToString(System.Globalization.CultureInfo.CurrentCulture));
-            offset.TextChanged += (s, e) => _roomOffset = double.TryParse(offset.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var v) && v >= 0 ? v : 300;
-            o.Children.Add(Ui.Labelled("Offset (mm)", offset, 110));
-            var names = TemplateNames(true);
-            o.Children.Add(Ui.Labelled("View template", Ui.Combo(names, names[0], v => _roomTemplate = TemplateId(v)), 110));
-            o.Children.Add(Ui.Muted("Elevations and callouts are drawn from the room's floor plan, cropped to the room plus the offset. The template goes on elevations and callouts that accept it."));
-            return ToolWindow.DataWithOptions(list, o);
-        }
-
-        private List<Core.Views.RoomViewName> RoomPlan()
-        {
-            var rooms = _rooms.Where(r => r.On).Select(r => r.Item).ToList();
-            var taken = _views.GroupBy(v => v.Kind).ToDictionary(g => g.Key, g => new HashSet<string>(g.Select(v => v.Name), StringComparer.OrdinalIgnoreCase));
-            return Core.Views.RoomViews.Plan(rooms, _roomPattern, _roomKinds, taken);
-        }
-
-        private string RoomStatus()
-        {
-            if (_rooms.Count == 0) return "The project has no placed rooms.";
-            int rooms = _rooms.Count(r => r.On);
-            if (rooms == 0) return "Tick the rooms.";
-            if (_roomKinds == Core.Views.RoomViewKinds.None) return "Tick at least one kind of view.";
-            return Tr.F("{0} views for {1} rooms will be made.", RoomPlan().Count, rooms);
-        }
-
-        private void CreateRoomViews()
-        {
-            var plan = RoomPlan();
-            if (plan.Count == 0) { Status(RoomStatus(), Tone.Warn); return; }
-            var r = _model.ViewsPerRoom(plan, _roomOffset, _roomTemplate);
-            _views = _model.Views();
-            Done(r, "Made", "views");
         }
 
         private void Done(WriteResult r, string verb, string what)
