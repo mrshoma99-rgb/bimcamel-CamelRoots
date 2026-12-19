@@ -35,6 +35,8 @@ namespace CamelRoots.Tools
 
         private readonly IModel _model;
         private readonly ViewList _list;
+        private ComboBox? _printSet;
+        private const string ByHand = "None: tick by hand";
         private readonly ExportJob _job = new ExportJob { Formats = ExportFormat.Pdf };
         private string _pattern = "{number} - {name}";
         private readonly TextBlock _example = Ui.Text("", Ui.Small, "Muted", wrap: true);
@@ -131,6 +133,27 @@ namespace CamelRoots.Tools
             var o = new StackPanel();
             o.Children.Add(Ui.Eyebrow("Setup"));
             o.Children.Add(SetupRow());
+            var sets = _model.PrintSets();
+            if (sets.Count > 0)
+            {
+                // Revit's own View/Sheet Sets: picking one ticks exactly its sheets and views.
+                o.Children.Add(Ui.Divider());
+                o.Children.Add(Ui.Eyebrow("Print set"));
+                var names = new List<string> { ByHand };
+                names.AddRange(sets.Select(x => x.Key));
+                _printSet = Ui.Combo(names, ByHand, v =>
+                {
+                    var hit = sets.FirstOrDefault(x => x.Key == v);
+                    if (hit.Key == null) return;
+                    var ids = new HashSet<long>(hit.Value);
+                    _list.Tick(view => ids.Contains(view.Id));
+                    int missing = ids.Count - _list.Ticked.Count;
+                    Status(v + ": " + _list.Ticked.Count + " sheets and views ticked." + (missing > 0 ? " " + missing + " in the set can't be printed and were left out." : ""));
+                });
+                System.Windows.Automation.AutomationProperties.SetName(_printSet, "Print set");
+                o.Children.Add(_printSet);
+                o.Children.Add(Ui.Muted("Picking a set ticks its sheets and views. Tick more or fewer by hand afterwards if you need to."));
+            }
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Formats"));
             var available = _model.Available;

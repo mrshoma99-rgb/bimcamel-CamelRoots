@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Globalization;
 using CamelRoots.Core.Sheets;
 using CamelRoots.Model;
 using CamelRoots.UI;
@@ -14,8 +15,9 @@ using TextBox = System.Windows.Controls.TextBox;
 namespace CamelRoots.Tools
 {
     /// <summary>
-    /// Sheet Maker: create many sheets at once, from a list pasted from Excel or as a numbered
-    /// series, on a chosen title block. Every number is checked against the project first.
+    /// Sheet Maker: create many sheets (or placeholder sheets) at once, from a list pasted from
+    /// Excel or as a numbered series, on a chosen title block, with every number checked against
+    /// the project first. A second tab adds or removes revisions on many sheets at once.
     /// </summary>
     internal sealed partial class SheetMakerWindow : ToolWindow
     {
@@ -37,6 +39,10 @@ namespace CamelRoots.Tools
         private string _pasted = "";
         private string _first = "A-101", _pattern = "Sheet {n}";
         private int _seriesCount = 10;
+        private bool _placeholders;
+        private ComboBox? _titleBlockCombo;
+        private Button? _createButton;
+        private UIElement? _createTab;
 
         public SheetMakerWindow(IModel model, IntPtr owner)
             : base("Sheet Maker", "Many sheets at once, checked before they are made", "Fam.Views", Glyphs.SheetMaker, owner, 1000, 660)
@@ -46,9 +52,18 @@ namespace CamelRoots.Tools
             if (_titleBlocks.Count > 0) _titleBlock = _titleBlocks[0].Value;
             _existing = new HashSet<string>(model.SheetNumbers(), StringComparer.OrdinalIgnoreCase);
 
-            SetBody(Build());
+            AddTab("Create sheets", () => _createTab ??= Build());
+            AddTab("Revisions on sheets", () => _revisionTab ??= BuildRevisions());
+            _createButton = AddAction(Ui.Button("Create sheets", Create, Weight.Primary, Glyphs.Add), 0);
+            AddAction(Ui.Button("Remove from ticked sheets", () => ChangeRevisions(false), glyph: Glyphs.Close, tip: "Take the ticked revisions off the ticked sheets. Revisions shown because of a cloud stay."), 1);
+            AddAction(Ui.Button("Add to ticked sheets", () => ChangeRevisions(true), Weight.Primary, Glyphs.Add), 1);
             Preview();
-            AddAction(Ui.Button("Create sheets", Create, Weight.Primary, Glyphs.Add));
+        }
+
+        protected override void OnTabShown(int index)
+        {
+            if (index == 1) LoadRevisions();
+            else Preview();
         }
 
         private UIElement Build()
@@ -61,14 +76,27 @@ namespace CamelRoots.Tools
             var data = Widgets.Fill(grid, ToolWindow.ListHeader("Sheets to create", _count));
 
             var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Create as"));
+            var placeholderNote = Ui.Muted("Placeholder sheets hold a number and name for the drawing list, with no title block or views. They show in sheet lists and schedules.");
+            placeholderNote.Visibility = Visibility.Collapsed;
+            o.Children.Add(Ui.Segments(new[] { "Sheets", "Placeholder sheets" }, 0, i =>
+            {
+                _placeholders = i == 1;
+                if (_titleBlockCombo != null) _titleBlockCombo.IsEnabled = !_placeholders;
+                placeholderNote.Visibility = _placeholders ? Visibility.Visible : Visibility.Collapsed;
+                if (_createButton != null) Ui.SetCaption(_createButton, _placeholders ? "Create placeholders" : "Create sheets");
+            }));
+            o.Children.Add(placeholderNote);
+            o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Title block"));
             var names = new List<string> { "None" };
             names.AddRange(_titleBlocks.Select(t => t.Key));
-            o.Children.Add(Ui.Combo(names, names.Count > 1 ? names[1] : names[0], v =>
+            _titleBlockCombo = Ui.Combo(names, names.Count > 1 ? names[1] : names[0], v =>
             {
                 var hit = _titleBlocks.FirstOrDefault(t => t.Key == v);
                 _titleBlock = hit.Key == null ? -1 : hit.Value;
-            }));
+            });
+            o.Children.Add(_titleBlockCombo);
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Sheets from"));
 
@@ -130,11 +158,82 @@ namespace CamelRoots.Tools
             var good = _entries.Where(e => e.Problem == null).ToList();
             if (good.Count == 0) { Status("Nothing to create.", Tone.Warn); return; }
 
-            int made = _model.CreateSheets(good, _titleBlock, f => Progress(f));
+            int made = _model.CreateSheets(good, _titleBlock, _placeholders, f => Progress(f));
             foreach (var e in good) _existing.Add(e.Number);
             Progress(-1);
-            Status("Created " + made + " sheets.", Tone.Good);
+            Status("Created " + made + (_placeholders ? " placeholder sheets." : " sheets."), Tone.Good);
             Preview();
+        }
+
+        // ── Revisions on sheets ──
+
+        private readonly ObservableCollection<PickRow<SheetRevisions>> _sheets = new ObservableCollection<PickRow<SheetRevisions>>();
+        private readonly ObservableCollection<PickRow<RevisionItem>> _revisions = new ObservableCollection<PickRow<RevisionItem>>();
+        private Dictionary<long, RevisionItem> _revisionById = new Dictionary<long, RevisionItem>();
+        private UIElement? _revisionTab;
+
+        private UIElement BuildRevisions()
+        {
+            var sheets = Widgets.TickList("Sheets", _sheets, null, out var sheetGrid, "", showDetail: true, detailHeader: "Revisions on sheet");
+            ((DataGridTextColumn)sheetGrid.Columns[sheetGrid.Columns.Count - 1]).Width = new DataGridLength(220);
+
+            var revisions = Widgets.TickList("Revisions", _revisions, null, out _, "", showDetail: true, detailHeader: "Date");
+            var note = Ui.Muted("Added revisions show in the sheet's revision schedule like clouded ones. Revisions a sheet shows because of a cloud on it can't be removed here: delete or change the cloud.");
+            note.Margin = new Thickness(0, 8, 0, 0);
+            var right = Widgets.Fill(revisions);
+            DockPanel.SetDock(note, Dock.Bottom);
+            ((DockPanel)right).Children.Insert(0, note);
+            return Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(420) }, sheets, right);
+        }
+
+        private void LoadRevisions()
+        {
+            var keepSheets = new HashSet<long>(_sheets.Where(s => s.On).Select(s => s.Item.Id));
+            var keepRevisions = new HashSet<long>(_revisions.Where(s => s.On).Select(s => s.Item.Id));
+            var all = _model.Revisions();
+            _revisionById = all.ToDictionary(r => r.Id);
+            _revisions.Clear();
+            foreach (var r in all)
+            {
+                var name = (r.Number.Length > 0 ? r.Number + " - " : "") + (r.Description.Length > 0 ? r.Description : "Revision " + r.Sequence.ToString(CultureInfo.CurrentCulture));
+                _revisions.Add(new PickRow<RevisionItem>(r, name, r.Date + (r.Issued ? "  ·  issued" : "")) { On = keepRevisions.Contains(r.Id) });
+            }
+            _sheets.Clear();
+            foreach (var s in _model.SheetRevisions().OrderBy(s => s.Number, Core.Text.NaturalComparer.Instance))
+                _sheets.Add(new PickRow<SheetRevisions>(s, s.Number + " - " + s.Name + (s.IsPlaceholder ? "  (placeholder)" : ""), Summary(s)) { On = keepSheets.Contains(s.Id) });
+            Status(all.Count == 0 ? "The project has no revisions yet. Add them in Sheet Issues/Revisions first." : _sheets.Count + " sheets, " + all.Count + " revisions.", all.Count == 0 ? Tone.Warn : Tone.Neutral);
+        }
+
+        private string Summary(SheetRevisions s)
+        {
+            string Name(long id) => _revisionById.TryGetValue(id, out var r) ? (r.Number.Length > 0 ? r.Number : r.Sequence.ToString(CultureInfo.CurrentCulture)) : "?";
+            var parts = s.Additional.Select(Name).ToList();
+            parts.AddRange(s.FromClouds.Select(id => Name(id) + " (cloud)"));
+            return string.Join(", ", parts);
+        }
+
+        private void ChangeRevisions(bool add)
+        {
+            var sheets = _sheets.Where(s => s.On).Select(s => s.Item).ToList();
+            var revisions = _revisions.Where(r => r.On).Select(r => r.Item.Id).ToList();
+            if (sheets.Count == 0 || revisions.Count == 0) { Status("Tick at least one sheet and one revision.", Tone.Warn); return; }
+
+            var current = sheets.ToDictionary(s => s.Id, s => (IReadOnlyCollection<long>)s.Additional);
+            var order = _revisionById.Values.OrderBy(r => r.Sequence).Select(r => r.Id).ToList();
+            var plan = RevisionPlan.Plan(current, sheets.Select(s => s.Id), revisions, order, add);
+            if (plan.Count == 0)
+            {
+                Status(add ? "Every ticked sheet already has those revisions." : "None of the ticked sheets has those revisions added. Clouded ones can't be removed here.", Tone.Warn);
+                return;
+            }
+            var result = _model.SetSheetRevisions(plan);
+            LoadRevisions();
+            if (result.Failures.Count == 0) Status((add ? "Added to " : "Removed from ") + result.Written + (result.Written == 1 ? " sheet." : " sheets."), Tone.Good);
+            else
+            {
+                Status("Changed " + result.Written + " sheets; " + result.Failures.Count + " could not be changed.", Tone.Warn);
+                _model.Report("CamelRoots Sheet Maker", string.Join("\n", result.Failures.Take(40)));
+            }
         }
     }
 }

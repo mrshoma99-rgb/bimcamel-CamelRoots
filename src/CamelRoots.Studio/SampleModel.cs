@@ -394,7 +394,7 @@ namespace CamelRoots.Studio
 
         public HashSet<string> SheetNumbers() => new HashSet<string>(_sheetNumbers, StringComparer.OrdinalIgnoreCase);
 
-        public int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, Action<double>? progress = null)
+        public int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null)
         {
             foreach (var e in entries)
             {

@@ -457,5 +457,55 @@ namespace CamelRoots.Studio
             }
             return table;
         }
+
+        // ── Sheet Maker: revisions ──
+
+        private static readonly RevisionItem[] SampleRevisions =
+        {
+            new RevisionItem { Id = 800001, Sequence = 1, Number = "P01", Date = "2026-10-02", Description = "Issued for comment", Issued = true },
+            new RevisionItem { Id = 800002, Sequence = 2, Number = "P02", Date = "2026-11-13", Description = "Client comments", Issued = true },
+            new RevisionItem { Id = 800003, Sequence = 3, Number = "C01", Date = "2026-12-18", Description = "Issued for construction" },
+            new RevisionItem { Id = 800004, Sequence = 4, Number = "C02", Date = "", Description = "Structural coordination" },
+        };
+
+        private readonly Dictionary<long, List<long>> _sheetRevisions = new Dictionary<long, List<long>>();
+
+        public List<RevisionItem> Revisions() => SampleRevisions.ToList();
+
+        public List<SheetRevisions> SheetRevisions()
+        {
+            var result = new List<SheetRevisions>();
+            int i = 0;
+            foreach (var s in _sheets)
+            {
+                if (!_sheetRevisions.TryGetValue(s.Id, out var extra))
+                    _sheetRevisions[s.Id] = extra = i % 3 == 0 ? new List<long> { 800001, 800002 } : new List<long> { 800001 };
+                var item = new SheetRevisions { Id = s.Id, Number = s.Category, Name = s.Name, Additional = extra.ToList() };
+                if (i % 4 == 1) item.FromClouds.Add(800003);
+                result.Add(item);
+                i++;
+            }
+            return result;
+        }
+
+        public WriteResult SetSheetRevisions(IReadOnlyDictionary<long, List<long>> additional)
+        {
+            var r = new WriteResult();
+            foreach (var kv in additional) { _sheetRevisions[kv.Key] = kv.Value.ToList(); r.Written++; }
+            return r;
+        }
+
+        // ── Batch Export: print sets ──
+
+        public List<KeyValuePair<string, List<long>>> PrintSets()
+        {
+            var sheets = _sheets.Select(s => s.Id).ToList();
+            return new List<KeyValuePair<string, List<long>>>
+            {
+                new KeyValuePair<string, List<long>>("Planning set", sheets.Take(4).ToList()),
+                new KeyValuePair<string, List<long>>("Stage 4 issue", sheets.Skip(1).Take(5).ToList()),
+                new KeyValuePair<string, List<long>>("Sections and elevations", sheets.Skip(4).Take(2).ToList()),
+            };
+        }
     }
 }

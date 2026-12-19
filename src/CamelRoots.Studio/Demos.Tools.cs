@@ -40,6 +40,16 @@ namespace CamelRoots.Tools
         }
     }
 
+    internal sealed partial class SheetMakerWindow
+    {
+        internal void DemoRevisions(string[] sheetNumbers, string[] revisionNumbers)
+        {
+            ShowTab(1);
+            foreach (var s in _sheets) s.On = sheetNumbers.Contains(s.Item.Number);
+            foreach (var r in _revisions) r.On = revisionNumbers.Contains(r.Item.Number);
+        }
+    }
+
     internal sealed partial class ViewMakerWindow
     {
         internal void DemoPlans(string[] levels, string[] types)

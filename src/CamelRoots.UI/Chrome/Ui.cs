@@ -118,6 +118,18 @@ namespace CamelRoots.UI
             return b;
         }
 
+        /// <summary>Change a button's caption, keeping its glyph and look.</summary>
+        public static void SetCaption(Button b, string caption)
+        {
+            caption = Tr.T(caption);
+            // A glyph button's caption is the text after its glyph.
+            if (b.Content is StackPanel row)
+            {
+                if (row.Children.Count > 1 && row.Children[row.Children.Count - 1] is TextBlock t) t.Text = caption;
+            }
+            else b.Content = caption;
+        }
+
         private static readonly Dictionary<Weight, ControlTemplate> Templates = new Dictionary<Weight, ControlTemplate>();
 
         private static ControlTemplate ButtonTemplate(Weight weight)

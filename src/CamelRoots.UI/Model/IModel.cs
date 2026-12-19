@@ -142,7 +142,7 @@ namespace CamelRoots.Model
     /// Calls happen on the UI thread while a tool window is modal over Revit, which is Revit's
     /// API thread, so the Revit implementation can read and write directly.
     /// </summary>
-    internal interface IModel : IParameterModel, IViewModel, IAlignModel, IExportModel, ITableModel, IPointModel, IScheduleModel, IFamilyModel
+    internal interface IModel : IParameterModel, IViewModel, IAlignModel, IExportModel, ITableModel, IPointModel, IScheduleModel, IFamilyModel, ISheetModel
     {
         /// <summary>The document's title, without extension.</summary>
         string Title { get; }
@@ -197,6 +197,7 @@ namespace CamelRoots.Model
         // ── Sheet Maker ──
         List<KeyValuePair<string, long>> TitleBlocks();
         HashSet<string> SheetNumbers();
-        int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, Action<double>? progress = null);
+        /// <summary>Create the sheets; with <paramref name="placeholders"/> they are placeholder sheets, with no title block.</summary>
+        int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null);
     }
 }

@@ -326,7 +326,7 @@ namespace CamelRoots.Host
         public HashSet<string> SheetNumbers() =>
             new HashSet<string>(new FilteredElementCollector(_doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().Select(s => s.SheetNumber), StringComparer.OrdinalIgnoreCase);
 
-        public int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, Action<double>? progress = null)
+        public int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null)
         {
             int made = 0;
             var block = titleBlockId < 0 ? ElementId.InvalidElementId : Compat.Id(titleBlockId);
@@ -335,7 +335,7 @@ namespace CamelRoots.Host
                 t.Start();
                 foreach (var e in entries)
                 {
-                    var sheet = ViewSheet.Create(_doc, block);
+                    var sheet = placeholders ? ViewSheet.CreatePlaceholder(_doc) : ViewSheet.Create(_doc, block);
                     sheet.SheetNumber = e.Number;
                     if (e.Name.Length > 0) sheet.Name = e.Name;
                     made++;

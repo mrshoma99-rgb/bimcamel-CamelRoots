@@ -91,8 +91,9 @@ namespace CamelRoots.Tools
             var perLabel = Ui.Text("One row per", Ui.Small, "Muted");
             perLabel.Margin = new Thickness(24, 0, 8, 0);
             var per = Ui.Segments(new[] { "Element", "Type" }, 0, i => { _perType = i == 1; Status(_perType ? "One row per type: only type parameters are exported, with how many instances each type has." : ""); });
-            var scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
+            // Each control joins exactly one row, built once.
             _links = _host.Links();
+            FrameworkElement scopeRow;
             if (_links.Count > 0)
             {
                 // Links are read like the open model; their values can be exported, never written.
@@ -100,11 +101,11 @@ namespace CamelRoots.Tools
                 names.AddRange(_links.Select(l => l.Instances > 1 ? l.Name + " (" + l.Instances + " instances)" : l.Name));
                 var source = Ui.Combo(names, ThisModel, ChangeSource, 260);
                 _sourceCombo = source;
-                var sourceLabel = Ui.Text("Source", Ui.Small, "Muted");
-                var gap = Ui.Text("", Ui.Small, "Muted");
-                gap.Margin = new Thickness(24, 0, 0, 0);
-                scopeRow = Widgets.Row(sourceLabel, source, gap, Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
+                var scopeLabel = Ui.Text("Elements in", Ui.Small, "Muted");
+                scopeLabel.Margin = new Thickness(24, 0, 8, 0);
+                scopeRow = Widgets.Row(Ui.Text("Source", Ui.Small, "Muted"), source, scopeLabel, scope, perLabel, per);
             }
+            else scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
             var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements");

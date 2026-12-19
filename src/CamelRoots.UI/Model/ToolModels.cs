@@ -153,6 +153,41 @@ namespace CamelRoots.Model
         /// <summary>The view's or sheet's own parameters by name, as text, for file names.</summary>
         Dictionary<string, string> ParameterValues(long id);
         WriteResult Export(ExportJob job, Action<double, string>? progress = null);
+        /// <summary>Revit's saved print sets ("View/Sheet Sets"), each with the ids of its views and sheets.</summary>
+        List<KeyValuePair<string, List<long>>> PrintSets();
+    }
+
+    // ── Sheet Maker: revisions ──
+
+    internal sealed class RevisionItem
+    {
+        public long Id;
+        public int Sequence;
+        public string Number = "";
+        public string Date = "";
+        public string Description = "";
+        public bool Issued;
+    }
+
+    internal sealed class SheetRevisions
+    {
+        public long Id;
+        public string Number = "";
+        public string Name = "";
+        public bool IsPlaceholder;
+        /// <summary>Revisions added to the sheet by hand ("Revisions on Sheet").</summary>
+        public List<long> Additional = new List<long>();
+        /// <summary>Revisions the sheet shows because a cloud on it carries them; these can't be removed here.</summary>
+        public List<long> FromClouds = new List<long>();
+    }
+
+    internal interface ISheetModel
+    {
+        /// <summary>Every revision, in sequence order.</summary>
+        List<RevisionItem> Revisions();
+        List<SheetRevisions> SheetRevisions();
+        /// <summary>Set each sheet's additional revisions, in one transaction.</summary>
+        WriteResult SetSheetRevisions(IReadOnlyDictionary<long, List<long>> additional);
     }
 
     // ── Table Import ──

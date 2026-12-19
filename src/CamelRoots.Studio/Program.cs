@@ -32,6 +32,7 @@ namespace CamelRoots.Studio
             ("renumber", "Renumber", Renumber),
             ("rename", "Rename", Rename),
             ("sheet-maker", "Sheet Maker", SheetMaker),
+            ("sheet-maker-revisions", "Sheet Maker: revisions on sheets", SheetMakerRevisions),
             ("data-link-schedules", "Data Link: schedules", DataLinkSchedules),
             ("bulk-edit", "Bulk Edit", BulkEdit),
             ("bulk-edit-where", "Bulk Edit: only where conditions match", BulkEditWhere),
@@ -45,6 +46,7 @@ namespace CamelRoots.Studio
             ("view-manager-hide", "View Manager: hide elements in views", ViewManagerHide),
             ("align-views", "Align Views", AlignViews),
             ("batch-export", "Batch Export", BatchExport),
+            ("batch-export-print-set", "Batch Export: from a print set", BatchExportPrintSet),
             ("table-import", "Table Import", TableImport),
             ("points", "Points: export coordinates", PointsExport),
             ("points-place", "Points: place points", PointsPlace),
@@ -166,6 +168,20 @@ namespace CamelRoots.Studio
             Set(w, "Find", "-");
             Set(w, "Replace", " ");
             Set(w, "Prefix", "BC_");
+            return w;
+        }
+
+        private static Window SheetMakerRevisions()
+        {
+            var w = new SheetMakerWindow(new SampleModel(), IntPtr.Zero);
+            w.DemoRevisions(new[] { "A-101", "A-102", "A-103" }, new[] { "C01" });
+            return w;
+        }
+
+        private static Window BatchExportPrintSet()
+        {
+            var w = (BatchExportWindow)BatchExport();
+            Set(w, "Print set", "Stage 4 issue");
             return w;
         }
 

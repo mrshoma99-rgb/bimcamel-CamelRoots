@@ -52,6 +52,10 @@ real project.
 
 **Sheet Maker**
 - [ ] Paste a list from Excel; create with a title block. Duplicates are refused.
+- [ ] Switch to "Placeholder sheets": the title block is greyed and the button reads "Create placeholders". The new sheets show in the Project Browser's placeholder list and in a sheet list schedule.
+- [ ] Revisions on sheets: tick three sheets and one revision, Add. Each sheet's revision schedule shows it; one undo step. Remove takes it off again.
+- [ ] A sheet with a revision cloud lists that revision as "(cloud)", and Remove leaves it.
+- [ ] Adding an issued revision: if Revit refuses it, the failure is listed per sheet and the rest are written.
 
 **Section Box**
 - [ ] With a selection, fits the box in the active 3D view; from a plan, uses the CamelRoots 3D view.
@@ -88,6 +92,7 @@ real project.
 - [ ] A name pattern with {Current Revision} gives the right file names. Save a setup, reopen the tool, load it.
 - [ ] The Paper column shows A1 / A3 etc. for sheets with different title blocks; the PDFs come out on those sizes.
 - [ ] DWF and DGN from three sheets open in Design Review / MicroStation (or a viewer).
+- [ ] Print sets: with two View/Sheet Sets saved in Revit, the Print set picker lists them; picking one ticks exactly its sheets and views.
 - [ ] Token builder: add tokens by click and by drag, reorder by drag, drag one back to the list to remove it, "Edit as text" round trip.
 
 **Table Import**
