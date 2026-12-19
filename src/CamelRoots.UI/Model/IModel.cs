@@ -9,6 +9,13 @@ using CamelRoots.UI;
 namespace CamelRoots.Model
 {
     /// <summary>Which elements a tool works on.</summary>
+    internal sealed class SheetsMade
+    {
+        public int Made;
+        public int Placed;
+        public List<string> Failures = new List<string>();
+    }
+
     internal enum Scope
     {
         WholeModel = 0,
@@ -199,6 +206,7 @@ namespace CamelRoots.Model
         List<KeyValuePair<string, long>> TitleBlocks();
         HashSet<string> SheetNumbers();
         /// <summary>Create the sheets; with <paramref name="placeholders"/> they are placeholder sheets, with no title block.</summary>
-        int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null);
+        /// <summary>Create the sheets in one transaction, placing each entry's view (ViewId) at the sheet's centre.</summary>
+        SheetsMade CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null);
     }
 }

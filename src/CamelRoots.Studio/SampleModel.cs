@@ -394,14 +394,14 @@ namespace CamelRoots.Studio
 
         public HashSet<string> SheetNumbers() => new HashSet<string>(_sheetNumbers, StringComparer.OrdinalIgnoreCase);
 
-        public int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null)
+        public SheetsMade CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null)
         {
             foreach (var e in entries)
             {
                 _sheetNumbers.Add(e.Number);
                 _sheets.Add(new NamedItem(_next++, e.Name, "sheet|" + e.Number, e.Number));
             }
-            return entries.Count;
+            return new SheetsMade { Made = entries.Count, Placed = entries.Count(e => e.ViewId > 0 && !placeholders) };
         }
     }
 }

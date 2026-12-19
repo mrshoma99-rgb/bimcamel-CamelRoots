@@ -25,8 +25,11 @@ namespace CamelRoots.Tools
         {
             public string Number { get; set; } = "";
             public string Name { get; set; } = "";
+            public string View { get; set; } = "";
             public string Problem { get; set; } = "";
         }
+
+        private readonly List<SheetView> _views;
 
         private readonly IModel _model;
         private readonly ObservableCollection<Line> _lines = new ObservableCollection<Line>();
@@ -51,6 +54,8 @@ namespace CamelRoots.Tools
             _titleBlocks = model.TitleBlocks().OrderBy(t => t.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
             if (_titleBlocks.Count > 0) _titleBlock = _titleBlocks[0].Value;
             _existing = new HashSet<string>(model.SheetNumbers(), StringComparer.OrdinalIgnoreCase);
+            _views = model.Views().Where(v => !v.IsSheet && !v.IsTemplate)
+                .Select(v => new SheetView(v.Id, v.Name, v.Kind, v.Sheet, v.Kind == "Schedule" || v.Kind == "Legend")).ToList();
 
             AddTab("Create sheets", () => _createTab ??= Build());
             AddTab("Revisions on sheets", () => _revisionTab ??= BuildRevisions());
@@ -71,6 +76,7 @@ namespace CamelRoots.Tools
             var grid = Ui.Grid();
             grid.Columns.Add(Ui.Column("Number", "Number", 140));
             grid.Columns.Add(Ui.Column("Name", "Name", 1, star: true));
+            grid.Columns.Add(Ui.Column("View to place", "View", 1, star: true));
             grid.Columns.Add(Ui.Column("", "Problem", 260));
             grid.ItemsSource = _lines;
             var data = Widgets.Fill(grid, ToolWindow.ListHeader("Sheets to create", _count));
@@ -109,7 +115,7 @@ namespace CamelRoots.Tools
             paste.VerticalContentAlignment = VerticalAlignment.Top;
             paste.FontFamily = new System.Windows.Media.FontFamily("Consolas");
             paste.TextChanged += (s, e) => { _pasted = paste.Text; Preview(); };
-            listPanel.Children.Add(Ui.Muted("Paste two columns from Excel (number, name), or type one sheet per line: A-101, Ground Floor"));
+            listPanel.Children.Add(Ui.Muted("Paste columns from Excel (number, name, and a view to place), or type one sheet per line: A-101; Ground Floor; Level 0. The view goes in the middle of the sheet; when two views share a name, write the kind first: Floor Plan: Level 0."));
             listPanel.Children.Add(Spaced(paste));
 
             var seriesPanel = new StackPanel { Visibility = System.Windows.Visibility.Collapsed };
@@ -146,9 +152,9 @@ namespace CamelRoots.Tools
         private void Preview()
         {
             _entries = _mode == 0 ? SheetList.Parse(_pasted) : SheetList.Series(_first, _seriesCount, _pattern, _existing);
-            int ok = SheetList.Validate(_entries, _existing);
+            int ok = SheetList.Validate(_entries, _existing, _views);
             _lines.Clear();
-            foreach (var e in _entries) _lines.Add(new Line { Number = e.Number, Name = e.Name, Problem = e.Problem ?? "" });
+            foreach (var e in _entries) _lines.Add(new Line { Number = e.Number, Name = e.Name, View = e.View, Problem = e.Problem ?? "" });
             _count.Text = Tr.F("{0} of {1} can be created", ok, _entries.Count);
             Status(_entries.Count == 0 ? "Paste a list or switch to a numbered series." : ok == _entries.Count ? "" : (_entries.Count - ok == 1 ? Tr.T("1 line has a problem and will be skipped.") : Tr.F("{0} lines have a problem and will be skipped.", _entries.Count - ok)), ok == _entries.Count ? Tone.Neutral : Tone.Warn);
         }
@@ -158,10 +164,21 @@ namespace CamelRoots.Tools
             var good = _entries.Where(e => e.Problem == null).ToList();
             if (good.Count == 0) { Status("Nothing to create.", Tone.Warn); return; }
 
-            int made = _model.CreateSheets(good, _titleBlock, _placeholders, f => Progress(f));
+            var r = _model.CreateSheets(good, _titleBlock, _placeholders, f => Progress(f));
             foreach (var e in good) _existing.Add(e.Number);
+            // A placed view is now on a sheet: refresh what can still be placed.
+            var placed = new HashSet<long>(good.Where(e => e.ViewId > 0).Select(e => e.ViewId));
+            for (int i = 0; i < _views.Count; i++)
+                if (placed.Contains(_views[i].Id) && !_views[i].Repeatable) _views[i] = new SheetView(_views[i].Id, _views[i].Name, _views[i].Kind, "new", false);
             Progress(-1);
-            Status(Tr.F(_placeholders ? "Created {0} placeholder sheets." : "Created {0} sheets.", made), Tone.Good);
+            var made = Tr.F(_placeholders ? "Created {0} placeholder sheets." : "Created {0} sheets.", r.Made);
+            if (r.Placed > 0) made += " " + Tr.F("Placed {0} views.", r.Placed);
+            if (r.Failures.Count == 0) Status(made, Tone.Good);
+            else
+            {
+                Status(made + " " + Tr.F("{0} views could not be placed.", r.Failures.Count), Tone.Warn);
+                _model.Report("CamelRoots Sheet Maker", string.Join("\n", r.Failures.Take(40)));
+            }
             Preview();
         }
 

@@ -326,24 +326,48 @@ namespace CamelRoots.Host
         public HashSet<string> SheetNumbers() =>
             new HashSet<string>(new FilteredElementCollector(_doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().Select(s => s.SheetNumber), StringComparer.OrdinalIgnoreCase);
 
-        public int CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null)
+        public SheetsMade CreateSheets(IReadOnlyList<SheetEntry> entries, long titleBlockId, bool placeholders = false, Action<double>? progress = null)
         {
-            int made = 0;
+            var r = new SheetsMade();
             var block = titleBlockId < 0 ? ElementId.InvalidElementId : Compat.Id(titleBlockId);
             using (var t = new Transaction(_doc, "CamelRoots create sheets"))
             {
                 t.Start();
+                var toPlace = new List<(ViewSheet Sheet, SheetEntry Entry)>();
                 foreach (var e in entries)
                 {
                     var sheet = placeholders ? ViewSheet.CreatePlaceholder(_doc) : ViewSheet.Create(_doc, block);
                     sheet.SheetNumber = e.Number;
                     if (e.Name.Length > 0) sheet.Name = e.Name;
-                    made++;
-                    if (progress != null && (made & 15) == 0) progress((double)made / entries.Count);
+                    r.Made++;
+                    if (!placeholders && e.ViewId > 0) toPlace.Add((sheet, e));
+                    if (progress != null && (r.Made & 15) == 0) progress((double)r.Made / entries.Count);
+                }
+                // One regenerate for all sheets, so each outline knows its title block.
+                if (toPlace.Count > 0) _doc.Regenerate();
+                foreach (var (sheet, e) in toPlace)
+                {
+                    try
+                    {
+                        if (Place(sheet, Compat.Id(e.ViewId))) r.Placed++;
+                        else r.Failures.Add(e.Number + ": " + e.View + " can't go on a sheet.");
+                    }
+                    catch (Exception ex) { r.Failures.Add(e.Number + ": " + ex.Message); }
                 }
                 t.Commit();
             }
-            return made;
+            return r;
+        }
+
+        /// <summary>Put a view at the middle of the sheet: a viewport, or for a schedule a schedule instance.</summary>
+        private bool Place(ViewSheet sheet, ElementId viewId)
+        {
+            var o = sheet.Outline;
+            var centre = new XYZ((o.Min.U + o.Max.U) / 2, (o.Min.V + o.Max.V) / 2, 0);
+            if (_doc.GetElement(viewId) is ViewSchedule)
+                return ScheduleSheetInstance.Create(_doc, sheet.Id, viewId, centre) != null;
+            if (!Viewport.CanAddViewToSheet(_doc, sheet.Id, viewId)) return false;
+            return Viewport.Create(_doc, sheet.Id, viewId, centre) != null;
         }
     }
 }

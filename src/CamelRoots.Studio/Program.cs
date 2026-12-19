@@ -205,7 +205,7 @@ namespace CamelRoots.Studio
             var w = new SheetMakerWindow(new SampleModel(), IntPtr.Zero);
             var paste = Find<TextBox>(w, t => t.AcceptsReturn);
             if (paste != null)
-                paste.Text = "A-104\tThird Floor Plan\nA-105\tRoof Plan\nA-101\tGround Floor Plan\nA-202\tElevations - Courtyard\nA-302\tSections - Core\nA-401\tStair Details\nA-402\tToilet Details\nA-501\t\nA-602\tWindow Schedule";
+                paste.Text = "A-104\tThird Floor Plan\tFloor Plan: Level 3\nA-105\tRoof Plan\tFloor Plan: Roof\nA-101\tGround Floor Plan\tLevel 0\nA-111\tFurniture - Level 1\tLevel 1 - Furniture\nA-202\tElevations - Courtyard\nA-302\tSections - Core\nA-401\tStair Details\tStair Detail\nA-402\tToilet Details\nA-501\t\nA-602\tWindow Schedule\tWindow Schedule";
             return w;
         }
 

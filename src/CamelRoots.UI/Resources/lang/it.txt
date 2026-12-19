@@ -595,3 +595,7 @@ Pass = Conforme
 Fail = Non conforme
 Not applicable = Non applicabile
 As the IFC exporter writes them. The IFC class comes from IfcExportAs, or else from the category. Properties come from parameters named like Pset_DoorCommon.FireRating, from the common properties the exporter fills (FireRating, IsExternal…) and from every parameter under its Revit group. Lengths, areas and volumes are in metres, as IDS expects. = Come li scrive l'esportatore IFC. La classe IFC viene da IfcExportAs, altrimenti dalla categoria. Le proprietà vengono dai parametri con nomi come Pset_DoorCommon.FireRating, dalle proprietà comuni che l'esportatore compila (FireRating, IsExternal…) e da ogni parametro sotto il suo gruppo Revit. Lunghezze, aree e volumi sono in metri, come richiede IDS.
+View to place = Vista da posizionare
+Placed {0} views. = Posizionate {0} viste.
+{0} views could not be placed. = {0} viste non posizionabili.
+Paste columns from Excel (number, name, and a view to place), or type one sheet per line: A-101; Ground Floor; Level 0. The view goes in the middle of the sheet; when two views share a name, write the kind first: Floor Plan: Level 0. = Incolla colonne da Excel (numero, nome e una vista da posizionare), o scrivi una tavola per riga: A-101; Piano terra; Level 0. La vista va al centro della tavola; se due viste hanno lo stesso nome, scrivi prima il tipo: Floor Plan: Level 0.

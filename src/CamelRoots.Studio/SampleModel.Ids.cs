@@ -16,6 +16,7 @@ namespace CamelRoots.Studio
             var list = new List<IdsElement>();
             foreach (var e in _elements.Values.OrderBy(x => x.Id))
             {
+                if (e.Category.IsAnnotation) continue;
                 if (scope == Scope.ActiveView && !e.InView) continue;
                 if (scope == Scope.Selection && !SelectionIds.Contains(e.Id)) continue;
                 var (entity, predefined) = IfcMapping.For(e.Category.Name, null);
