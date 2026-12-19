@@ -160,6 +160,16 @@ namespace CamelRoots.Tools
             LoadParams();
             foreach (var p in _params) p.On = parameters.Contains(p.Name);
         }
+
+        internal void DemoRename(string[] families, string find, string with)
+        {
+            foreach (var f in _families) f.On = families.Contains(f.Name);
+            LoadParams();
+            ShowTab(1);
+            if (_findField != null && _withField != null) { _withField.Text = with; _findField.Text = find; }
+            var height = _renames.FirstOrDefault(r => r.Current == "Height");
+            if (height != null) { height.Next = "Leaf Height"; CheckRenames(); }
+        }
     }
 
     internal sealed partial class DataLinkWindow

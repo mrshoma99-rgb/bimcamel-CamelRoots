@@ -52,6 +52,7 @@ namespace CamelRoots.Studio
             ("points-place", "Points: place points", PointsPlace),
             ("point-clouds", "Points: point clouds", PointClouds),
             ("family-editor", "Family Editor", FamilyEditor),
+            ("family-editor-rename", "Family Editor: rename parameters", FamilyEditorRename),
             ("table-import-key", "Table Import: into a key schedule", TableImportKey),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
@@ -400,6 +401,13 @@ namespace CamelRoots.Studio
         {
             var w = new FamilyEditorWindow(NoSelection(), IntPtr.Zero);
             w.Demo(new[] { "Single-Flush", "Single-Flush Vision", "Double-Glass" }, new[] { "Width", "Height", "Fire Rating", "Manufacturer" });
+            return w;
+        }
+
+        private static Window FamilyEditorRename()
+        {
+            var w = new FamilyEditorWindow(NoSelection(), IntPtr.Zero);
+            w.DemoRename(new[] { "Single-Flush", "Single-Flush Vision", "Double-Glass" }, "Width", "Leaf Width");
             return w;
         }
 

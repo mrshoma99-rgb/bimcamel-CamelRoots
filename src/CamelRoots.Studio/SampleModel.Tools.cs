@@ -408,6 +408,9 @@ namespace CamelRoots.Studio
 
         public WriteResult ApplyFamilies(IReadOnlyList<CellChange> changes, Action<double>? progress = null) => new WriteResult { Written = changes.Count };
 
+        public WriteResult RenameFamilyParameters(IReadOnlyList<long> families, IReadOnlyList<KeyValuePair<string, string>> renames, Action<double>? progress = null) =>
+            new WriteResult { Written = renames.Count * families.Count };
+
         // ── Schedules and types ──
 
         public List<ScheduleItem> Schedules() => new List<ScheduleItem>

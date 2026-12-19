@@ -142,6 +142,43 @@ namespace CamelRoots.Host
             }
         }
 
+        public WriteResult RenameFamilyParameters(IReadOnlyList<long> families, IReadOnlyList<KeyValuePair<string, string>> renames, Action<double>? progress = null)
+        {
+            var r = new WriteResult();
+            for (int i = 0; i < families.Count; i++)
+            {
+                progress?.Invoke((double)i / Math.Max(1, families.Count));
+                Document? d;
+                try { d = FamilyDoc(families[i]); } catch (Exception ex) { r.Failures.Add("Family " + families[i] + ": " + ex.Message); continue; }
+                if (d == null) continue;
+                var fm = d.FamilyManager;
+                int renamed = 0;
+                using (var t = new Transaction(d, "CamelRoots rename family parameters"))
+                {
+                    t.Start();
+                    foreach (var kv in renames)
+                    {
+                        var p = fm.get_Parameter(kv.Key);
+                        if (p == null) continue; // this family doesn't have it
+                        var where = d.Title + " / " + kv.Key + ": ";
+                        if (p.IsShared) { r.Failures.Add(where + "a shared parameter keeps the name in its shared parameter file."); continue; }
+                        try { fm.RenameParameter(p, kv.Value); renamed++; }
+                        catch (Exception ex) { r.Failures.Add(where + ex.Message); }
+                    }
+                    if (renamed > 0) t.Commit(); else t.RollBack();
+                }
+                if (renamed == 0) continue;
+                try
+                {
+                    d.LoadFamily(_doc, new Overwrite());
+                    r.Written += renamed;
+                }
+                catch (Exception ex) { r.Failures.Add(d.Title + ": could not load back into the project (" + ex.Message + ")"); }
+            }
+            progress?.Invoke(-1);
+            return r;
+        }
+
         public WriteResult ApplyFamilies(IReadOnlyList<CellChange> changes, Action<double>? progress = null)
         {
             var r = new WriteResult();

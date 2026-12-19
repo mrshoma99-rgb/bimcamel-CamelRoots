@@ -315,5 +315,7 @@ namespace CamelRoots.Model
         ParamTable ReadFamilies(IReadOnlyList<long> families, IReadOnlyList<ParamColumn> columns, Action<double>? progress = null);
         /// <summary>Write the changes into each family and load it back into the project.</summary>
         WriteResult ApplyFamilies(IReadOnlyList<CellChange> changes, Action<double>? progress = null);
+        /// <summary>Rename family parameters (old to new) in every family that has them, then load each back.</summary>
+        WriteResult RenameFamilyParameters(IReadOnlyList<long> families, IReadOnlyList<KeyValuePair<string, string>> renames, Action<double>? progress = null);
     }
 }
