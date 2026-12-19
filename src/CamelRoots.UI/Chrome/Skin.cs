@@ -103,6 +103,10 @@ namespace CamelRoots.UI
                 : new LinearGradientBrush(Color("#0070C0"), Color("#0D83DA"), new Point(0, 0), new Point(1, 0));
             bar.Freeze();
             d["BrandBar"] = bar;
+            // Every tick box in a window draws from the palette.
+            var check = new Style(typeof(System.Windows.Controls.CheckBox));
+            check.Setters.Add(new Setter(System.Windows.Controls.Control.TemplateProperty, Ui.CheckTemplate()));
+            d[typeof(System.Windows.Controls.CheckBox)] = check;
             return d;
         }
 

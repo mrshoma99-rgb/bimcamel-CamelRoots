@@ -274,6 +274,62 @@ namespace CamelRoots.UI
             return grid;
         }
 
+        /// <summary>
+        /// The tick box drawn from the palette, so it follows the theme (the system box stays
+        /// white on a dark pane). A filled accent square with a tick when checked.
+        /// </summary>
+        public static ControlTemplate CheckTemplate()
+        {
+            if (_checkTemplate != null) return _checkTemplate;
+            var t = new ControlTemplate(typeof(CheckBox));
+            var row = new FrameworkElementFactory(typeof(StackPanel));
+            row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+            row.SetValue(Panel.BackgroundProperty, Brushes.Transparent);
+            var box = new FrameworkElementFactory(typeof(Border), "box");
+            box.SetValue(FrameworkElement.WidthProperty, 16.0);
+            box.SetValue(FrameworkElement.HeightProperty, 16.0);
+            box.SetValue(Border.CornerRadiusProperty, new CornerRadius(3));
+            box.SetValue(Border.BorderThicknessProperty, new Thickness(1.2));
+            box.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            box.SetResourceReference(Border.BackgroundProperty, "Field");
+            box.SetResourceReference(Border.BorderBrushProperty, "FieldBd");
+            var tick = new FrameworkElementFactory(typeof(System.Windows.Shapes.Path), "tick");
+            tick.SetValue(System.Windows.Shapes.Path.DataProperty, Geometry.Parse("M3.2,8.2 L6.4,11.2 L12.8,4.6"));
+            tick.SetValue(System.Windows.Shapes.Shape.StrokeThicknessProperty, 2.0);
+            tick.SetValue(System.Windows.Shapes.Shape.StrokeEndLineCapProperty, PenLineCap.Round);
+            tick.SetValue(System.Windows.Shapes.Shape.StrokeStartLineCapProperty, PenLineCap.Round);
+            tick.SetValue(System.Windows.Shapes.Shape.StrokeLineJoinProperty, PenLineJoin.Round);
+            tick.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+            tick.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Card");
+            box.AppendChild(tick);
+            row.AppendChild(box);
+            var content = new FrameworkElementFactory(typeof(ContentPresenter), "content");
+            content.SetValue(FrameworkElement.MarginProperty, new Thickness(7, 0, 0, 0));
+            content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            content.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
+            row.AppendChild(content);
+            t.VisualTree = row;
+
+            var on = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
+            on.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, "tick"));
+            on.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("Accent"), "box"));
+            on.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Accent"), "box"));
+            t.Triggers.Add(on);
+            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("Accent"), "box"));
+            t.Triggers.Add(hover);
+            var empty = new Trigger { Property = ContentControl.HasContentProperty, Value = false };
+            empty.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0), "content"));
+            t.Triggers.Add(empty);
+            var off = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            off.Setters.Add(new Setter(UIElement.OpacityProperty, 0.45));
+            t.Triggers.Add(off);
+            _checkTemplate = t;
+            return t;
+        }
+
+        private static ControlTemplate? _checkTemplate;
+
         public static CheckBox Check(string caption, bool value = false, Action<bool>? changed = null, string? tip = null)
         {
             caption = Tr.T(caption);
@@ -572,6 +628,7 @@ namespace CamelRoots.UI
             // Centred in the row, in both the shown and the editing state, so the box never rides
             // up to the top of a tall row.
             var centred = new Style(typeof(CheckBox));
+            centred.Setters.Add(new Setter(Control.TemplateProperty, CheckTemplate()));
             centred.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
             centred.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center));
             centred.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0)));

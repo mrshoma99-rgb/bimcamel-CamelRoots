@@ -58,6 +58,9 @@ namespace CamelRoots.UI
             _status = Ui.Text(string.Empty, Ui.Small, "Muted");
 
             var root = new DockPanel { LastChildFill = true };
+            // The content carries the page colour too, not only the window: a window's own
+            // background can lag a theme switch, and screenshots render the content alone.
+            root.SetResourceReference(Panel.BackgroundProperty, "Bg");
 
             // ── Title strip: filled with the tool's family colour, marks and text in white ──
             var strip = new DockPanel { Margin = new Thickness(16, 11, 16, 11), LastChildFill = true };
