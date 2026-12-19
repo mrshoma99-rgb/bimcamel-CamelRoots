@@ -131,6 +131,20 @@ namespace CamelRoots.Host
             false;
 #endif
 
+        /// <summary>
+        /// Whether Revit's own UI is dark: Revit 2024 added a dark theme. Null on earlier
+        /// releases, which are always light.
+        /// </summary>
+        public static bool? RevitIsDark()
+        {
+#if REVIT2024_OR_GREATER
+            try { return Autodesk.Revit.UI.UIThemeManager.CurrentTheme == Autodesk.Revit.UI.UITheme.Dark; }
+            catch (System.Exception) { return null; }
+#else
+            return null;
+#endif
+        }
+
         /// <summary>The Revit release this DLL was built for, e.g. "2024".</summary>
         public static string BuiltFor =>
 #if REVIT2027_OR_GREATER

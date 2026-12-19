@@ -70,6 +70,9 @@ namespace CamelRoots.UI
         public const string About = Info;
 
         /// <summary>Render a glyph to a bitmap for the ribbon, in the given colour.</summary>
+        public const string Moon = "M20,14.5 A8,8 0 1 1 9.5,4 A6.5,6.5 0 0 0 20,14.5 Z";
+        public const string Sun = "M12,8 A4,4 0 1 0 12.01,8 Z M12,2 L12,4 M12,20 L12,22 M2,12 L4,12 M20,12 L22,12 M4.9,4.9 L6.3,6.3 M17.7,17.7 L19.1,19.1 M4.9,19.1 L6.3,17.7 M17.7,6.3 L19.1,4.9";
+
         public static BitmapSource Bitmap(string geometry, int size, Color color)
         {
             var stroke = new SolidColorBrush(color);

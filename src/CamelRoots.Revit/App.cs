@@ -29,6 +29,7 @@ namespace CamelRoots
         {
             try
             {
+                CamelRoots.UI.ToolWindow.HostIsDark = Host.Compat.RevitIsDark;
                 try { application.CreateRibbonTab(TabName); }
                 catch (Autodesk.Revit.Exceptions.ArgumentException) { /* another BIMCamel add-in made it */ }
 

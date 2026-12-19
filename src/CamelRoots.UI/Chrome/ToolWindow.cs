@@ -46,6 +46,8 @@ namespace CamelRoots.UI
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+            var settings = Core.Text.UserSettings.Load();
+            Skin.UseDark(Core.Text.UserSettings.IsDark(settings.Theme, HostIsDark?.Invoke()));
             Skin.Apply(this);
             SetResourceReference(BackgroundProperty, "Bg");
             if (owner != IntPtr.Zero) new WindowInteropHelper(this).Owner = owner;
@@ -73,6 +75,10 @@ namespace CamelRoots.UI
             mark.Margin = new Thickness(0, 0, 8, 0);
             DockPanel.SetDock(mark, Dock.Left);
             strip.Children.Add(mark);
+
+            var theme = ThemeToggle();
+            DockPanel.SetDock(theme, Dock.Right);
+            strip.Children.Add(theme);
 
             var brand = Ui.Text("BIMCamel · CamelRoots " + Brand.Version, Ui.Caption, "OnFamFaint");
             DockPanel.SetDock(brand, Dock.Right);
@@ -119,6 +125,55 @@ namespace CamelRoots.UI
             _body.Margin = new Thickness(16, 12, 16, 12);
             root.Children.Add(_body);
             Content = root;
+        }
+
+        /// <summary>
+        /// Whether Revit itself is in its dark theme: set by the add-in (Revit 2024 and later),
+        /// null where Revit has no theme. Used when the user's choice is Match Revit.
+        /// </summary>
+        public static Func<bool?>? HostIsDark { get; set; }
+
+        /// <summary>The sun / moon button on the title strip: switches theme and remembers it.</summary>
+        private FrameworkElement ThemeToggle()
+        {
+            var holder = new ContentControl();
+            var button = new Button
+            {
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(4),
+                Margin = new Thickness(14, 0, 0, 0),
+                Cursor = System.Windows.Input.Cursors.Hand,
+                Focusable = false,
+                VerticalAlignment = VerticalAlignment.Center,
+                Content = holder,
+            };
+            var t = new ControlTemplate(typeof(Button));
+            var bd = new FrameworkElementFactory(typeof(Border));
+            bd.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+            bd.SetValue(Border.PaddingProperty, new Thickness(4));
+            bd.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
+            t.VisualTree = bd;
+            button.Template = t;
+            void Show()
+            {
+                // The icon shows the theme a click switches to.
+                holder.Content = Ui.Glyph(Skin.IsDark ? Glyphs.Sun : Glyphs.Moon, 16, "OnFam");
+                button.ToolTip = Skin.IsDark ? "Switch to the light theme" : "Switch to the dark theme";
+            }
+            button.Click += (s, e) =>
+            {
+                Skin.UseDark(!Skin.IsDark);
+                Skin.Apply(this);
+                var st = Core.Text.UserSettings.Load();
+                st.Theme = Skin.IsDark ? Core.Text.ThemeChoice.Dark : Core.Text.ThemeChoice.Light;
+                st.Save();
+                Show();
+            };
+            System.Windows.Automation.AutomationProperties.SetName(button, "Theme");
+            Show();
+            return button;
         }
 
         /// <summary>Add a mode tab. Its content is built the first time it is shown and then kept.</summary>

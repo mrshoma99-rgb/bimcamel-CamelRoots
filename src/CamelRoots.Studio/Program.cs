@@ -49,7 +49,19 @@ namespace CamelRoots.Studio
             ("point-clouds", "Points: point clouds", PointClouds),
             ("family-editor", "Family Editor", FamilyEditor),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
+            ("dark-data-link", "Dark theme: Data Link", () => Dark(DataLink)),
+            ("dark-batch-export", "Dark theme: Batch Export", () => Dark(BatchExport)),
+            ("dark-bulk-edit", "Dark theme: Bulk Edit", () => Dark(BulkEdit)),
         };
+
+        /// <summary>Open a screen as it looks when Revit is in its dark theme.</summary>
+        private static Window Dark(Func<Window> open)
+        {
+            var before = CamelRoots.UI.ToolWindow.HostIsDark;
+            CamelRoots.UI.ToolWindow.HostIsDark = () => true;
+            try { return open(); }
+            finally { CamelRoots.UI.ToolWindow.HostIsDark = before; }
+        }
 
         [STAThread]
         public static int Main(string[] args)

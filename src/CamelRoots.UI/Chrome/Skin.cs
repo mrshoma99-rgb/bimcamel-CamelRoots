@@ -19,6 +19,9 @@ namespace CamelRoots.UI
             ("Accent", "#0070C0"),
             ("AccentHover", "#005A9C"),
             ("AccentPress", "#004A82"),
+            // The primary button plate carries white text, so it darkens on hover in both themes.
+            ("PlateHover", "#005A9C"),
+            ("PlatePress", "#004A82"),
             ("AccentWash", "#E6F0FA"),
             ("Bg", "#EEF1F5"),
             ("Pane", "#F7F8FA"),
@@ -60,27 +63,58 @@ namespace CamelRoots.UI
             ("OnFamFaint", "#B8FFFFFF"),
         };
 
-        private static ResourceDictionary? _sheet;
-
-        public static ResourceDictionary Sheet
+        // Dark overrides: the IFC Exporter's dark set. Keys not listed keep the light value
+        // (family hues, which carry white text in both themes).
+        private static readonly (string Key, string Hex)[] DarkPalette =
         {
-            get
-            {
-                if (_sheet != null) return _sheet;
-                var d = new ResourceDictionary();
-                foreach (var (key, hex) in Palette) d[key] = Brush(hex);
-                var bar = new LinearGradientBrush(Color("#0070C0"), Color("#0D83DA"), new Point(0, 0), new Point(1, 0));
-                bar.Freeze();
-                d["BrandBar"] = bar;
-                _sheet = d;
-                return d;
-            }
+            ("Accent", "#3AA0F0"), ("AccentHover", "#5BB3F5"), ("AccentPress", "#2A8AD6"), ("AccentWash", "#1F2D3D"),
+            ("PlateHover", "#174F7C"), ("PlatePress", "#123F63"),
+            ("Bg", "#15171B"), ("Pane", "#1C1F24"), ("Card", "#23272E"), ("Card2", "#262B32"),
+            ("Text", "#E7EAEE"), ("Muted", "#9AA3AD"), ("Faint", "#8C95A0"),
+            ("Bd", "#333941"), ("BdStrong", "#3D444D"),
+            ("BtnBg", "#2B3138"), ("BtnBd", "#3D444D"), ("BtnHover", "#343B43"),
+            ("Field", "#2B3138"), ("FieldBd", "#3D444D"), ("Focus", "#5BB3F5"),
+            ("Nav", "#282D34"), ("NavActive", "#1F2D3D"), ("Hover", "#14FFFFFF"), ("Select", "#1F3A55"),
+            ("OkBg", "#12301F"), ("OkBd", "#245638"), ("Ok", "#46C97E"),
+            ("AmberBg", "#3A2F12"), ("AmberBd", "#5C4A1E"), ("AmberTx", "#F0C66A"),
+            ("RedBg", "#3A1D1D"), ("RedBd", "#5C2B2B"), ("RedTx", "#F08C84"),
+            ("BlueBg", "#152836"), ("BlueBd", "#274966"), ("BlueTx", "#7CC0F5"),
+            ("KindInstance", "#46C97E"), ("KindType", "#E0B54A"), ("KindReadOnly", "#F08C84"),
+        };
+
+        private static ResourceDictionary? _light, _dark;
+
+        /// <summary>True while the windows draw in the dark theme.</summary>
+        public static bool IsDark { get; private set; }
+
+        /// <summary>The sheet for the current theme.</summary>
+        public static ResourceDictionary Sheet => IsDark ? DarkSheet : LightSheet;
+
+        private static ResourceDictionary LightSheet => _light ??= Build(false);
+        private static ResourceDictionary DarkSheet => _dark ??= Build(true);
+
+        private static ResourceDictionary Build(bool dark)
+        {
+            var d = new ResourceDictionary();
+            foreach (var (key, hex) in Palette) d[key] = Brush(hex);
+            if (dark) foreach (var (key, hex) in DarkPalette) d[key] = Brush(hex);
+            var bar = dark
+                ? new LinearGradientBrush(Color("#1B5E92"), Color("#2277B8"), new Point(0, 0), new Point(1, 0))
+                : new LinearGradientBrush(Color("#0070C0"), Color("#0D83DA"), new Point(0, 0), new Point(1, 0));
+            bar.Freeze();
+            d["BrandBar"] = bar;
+            return d;
         }
+
+        /// <summary>Pick the theme for windows opened from now on.</summary>
+        public static void UseDark(bool dark) => IsDark = dark;
 
         public static void Apply(FrameworkElement element)
         {
-            if (!element.Resources.MergedDictionaries.Contains(Sheet))
-                element.Resources.MergedDictionaries.Add(Sheet);
+            var md = element.Resources.MergedDictionaries;
+            md.Remove(LightSheet);
+            md.Remove(DarkSheet);
+            md.Add(Sheet);
         }
 
         public static Brush Of(string key) => Sheet[key] as Brush ?? Brushes.Gray;

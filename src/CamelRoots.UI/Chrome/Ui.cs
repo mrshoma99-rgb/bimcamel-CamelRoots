@@ -159,8 +159,8 @@ namespace CamelRoots.UI
             switch (weight)
             {
                 case Weight.Primary:
-                    hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("AccentHover"), "b"));
-                    press.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("AccentPress"), "b"));
+                    hover.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("PlateHover"), "b"));
+                    press.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("PlatePress"), "b"));
                     off.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension("BdStrong"), "b"));
                     break;
                 case Weight.Quiet:
