@@ -51,11 +51,12 @@ namespace CamelRoots.UI
             return t;
         }
 
-        public static TextBlock Muted(string text, bool wrap = true) => Text(text, Small, "Muted", wrap: wrap);
+        public static TextBlock Muted(string text, bool wrap = true) => Text(Tr.T(text), Small, "Muted", wrap: wrap);
 
         /// <summary>The small upper-case label over a group of options.</summary>
         public static TextBlock Eyebrow(string text)
         {
+            text = Tr.T(text);
             var t = Text(text.ToUpperInvariant(), Caption, "Muted", FontWeights.SemiBold);
             t.Margin = new Thickness(0, 0, 0, 6);
             return t;
@@ -83,6 +84,8 @@ namespace CamelRoots.UI
 
         public static Button Button(string caption, Action? onClick = null, Weight weight = Weight.Secondary, string? glyph = null, string? tip = null)
         {
+            caption = Tr.T(caption);
+            if (tip != null) tip = Tr.T(tip);
             var b = new Button
             {
                 Cursor = Cursors.Hand,
@@ -257,6 +260,7 @@ namespace CamelRoots.UI
         /// <summary>A search box: a field with a magnifier, raising <paramref name="changed"/> as the user types.</summary>
         public static FrameworkElement Search(Action<string> changed, string placeholder = "Search", double width = double.NaN)
         {
+            placeholder = Tr.T(placeholder);
             var tb = Field(string.Empty, placeholder);
             tb.Padding = new Thickness(28, 4, 6, 4);
             tb.TextChanged += (s, e) => changed(tb.Text);
@@ -272,6 +276,8 @@ namespace CamelRoots.UI
 
         public static CheckBox Check(string caption, bool value = false, Action<bool>? changed = null, string? tip = null)
         {
+            caption = Tr.T(caption);
+            if (tip != null) tip = Tr.T(tip);
             var c = new CheckBox
             {
                 Content = caption,
@@ -462,6 +468,7 @@ namespace CamelRoots.UI
         /// <summary>A banner line for results and problems.</summary>
         public static Border Banner(string text, Tone tone)
         {
+            text = Tr.T(text);
             string bg = tone switch { Tone.Good => "OkBg", Tone.Warn => "AmberBg", Tone.Bad => "RedBg", _ => "BlueBg" };
             string bd = tone switch { Tone.Good => "OkBd", Tone.Warn => "AmberBd", Tone.Bad => "RedBd", _ => "BlueBd" };
             string tx = tone switch { Tone.Good => "Ok", Tone.Warn => "AmberTx", Tone.Bad => "RedTx", _ => "BlueTx" };
@@ -480,6 +487,7 @@ namespace CamelRoots.UI
 
         public static FrameworkElement Labelled(string label, UIElement control, double labelWidth = 96)
         {
+            label = Tr.T(label);
             var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 8), LastChildFill = true };
             var l = Text(label, Small, "Muted");
             l.Width = labelWidth;
@@ -544,6 +552,7 @@ namespace CamelRoots.UI
 
         public static DataGridTextColumn Column(string header, string binding, double width = double.NaN, bool star = false)
         {
+            header = Tr.T(header);
             var c = new DataGridTextColumn
             {
                 Header = header,

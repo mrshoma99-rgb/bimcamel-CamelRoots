@@ -49,6 +49,7 @@ namespace CamelRoots.Studio
             ("point-clouds", "Points: point clouds", PointClouds),
             ("family-editor", "Family Editor", FamilyEditor),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
+            ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
             ("dark-data-link", "Dark theme: Data Link", () => Dark(DataLink)),
             ("dark-batch-export", "Dark theme: Batch Export", () => Dark(BatchExport)),
             ("dark-bulk-edit", "Dark theme: Bulk Edit", () => Dark(BulkEdit)),

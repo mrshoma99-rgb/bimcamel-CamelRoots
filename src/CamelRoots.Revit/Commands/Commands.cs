@@ -257,19 +257,8 @@ namespace CamelRoots.Commands
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            var d = new TaskDialog("CamelRoots")
-            {
-                MainInstruction = "CamelRoots " + App.ShortVersion,
-                MainContent = "Free, open-source productivity tools for Revit, from BIMCamel.\n\n" +
-                              "Built for Revit " + Compat.BuiltFor + ". MIT licence.",
-                FooterText = "<a href=\"https://bimcamel.com\">bimcamel.com</a>",
-            };
-            d.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, "Source code, issues and releases", "github.com/mrshoma99-rgb/bimcamel-CamelRoots");
-            if (d.Show() == TaskDialogResult.CommandLink1)
-            {
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/mrshoma99-rgb/bimcamel-CamelRoots") { UseShellExecute = true }); }
-                catch (Exception) { }
-            }
+            var w = new CamelRoots.Tools.SettingsWindow(Compat.BuiltFor, commandData.Application.MainWindowHandle);
+            w.ShowDialog();
             return Result.Succeeded;
         }
     }

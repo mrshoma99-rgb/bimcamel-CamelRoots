@@ -93,7 +93,7 @@ namespace CamelRoots
                 Add(site, "Points", "Points", typeof(Commands.PointsCommand), Glyphs.Points, "Fam.Inspect",
                     "Export element coordinates, place setting-out points from a CSV, and show or hide point clouds.",
                     "Coordinates are shared (survey) coordinates, in millimetres, metres or feet.");
-                Add(site, "About", "About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
+                Add(site, "About", "Settings\nand About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
                     "Version and links.", "CamelRoots is free and open source, from BIMCamel.");
 
                 return Result.Succeeded;

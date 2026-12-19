@@ -34,6 +34,10 @@ namespace CamelRoots.UI
         public ToolWindow(string title, string purpose, string family, string glyph, IntPtr owner, double width = 1120, double height = 720)
         {
             _family = family;
+            var settings = Core.Text.UserSettings.Load();
+            Tr.UseSettings(settings);
+            title = Tr.T(title);
+            purpose = Tr.T(purpose);
             Title = title + " · CamelRoots";
             Width = width;
             Height = height;
@@ -46,7 +50,6 @@ namespace CamelRoots.UI
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
-            var settings = Core.Text.UserSettings.Load();
             Skin.UseDark(Core.Text.UserSettings.IsDark(settings.Theme, HostIsDark?.Invoke()));
             Skin.Apply(this);
             SetResourceReference(BackgroundProperty, "Bg");
@@ -179,6 +182,7 @@ namespace CamelRoots.UI
         /// <summary>Add a mode tab. Its content is built the first time it is shown and then kept.</summary>
         protected void AddTab(string caption, Func<UIElement> build)
         {
+            caption = Tr.T(caption);
             int index = _tabList.Count;
             var markBar = new Border { Height = 2, Margin = new Thickness(0, 6, 0, 0), Background = Brushes.Transparent };
             var label = new StackPanel();
@@ -255,7 +259,7 @@ namespace CamelRoots.UI
 
         public void Status(string text, Tone tone = Tone.Neutral)
         {
-            _status.Text = text;
+            _status.Text = Tr.T(text);
             _status.SetResourceReference(TextBlock.ForegroundProperty, tone switch { Tone.Good => "Ok", Tone.Warn => "AmberTx", Tone.Bad => "RedTx", _ => "Muted" });
         }
 
@@ -324,6 +328,7 @@ namespace CamelRoots.UI
         /// <summary>A header row over a list: title and count on the left, verbs on the right.</summary>
         public static DockPanel ListHeader(string title, TextBlock count, params UIElement[] verbs)
         {
+            title = Tr.T(title);
             var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 6), LastChildFill = false };
             var t = Ui.Text(title.ToUpperInvariant(), Ui.Caption, "Muted", FontWeights.SemiBold);
             dp.Children.Add(t);
