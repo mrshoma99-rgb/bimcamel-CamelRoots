@@ -50,9 +50,6 @@ namespace CamelRoots.Studio
             ("family-editor", "Family Editor", FamilyEditor),
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
-            ("dark-data-link", "Dark theme: Data Link", () => Dark(DataLink)),
-            ("dark-batch-export", "Dark theme: Batch Export", () => Dark(BatchExport)),
-            ("dark-bulk-edit", "Dark theme: Bulk Edit", () => Dark(BulkEdit)),
         };
 
         /// <summary>Open a screen as it looks when Revit is in its dark theme.</summary>
@@ -368,33 +365,35 @@ namespace CamelRoots.Studio
             Directory.CreateDirectory(dir);
             var log = new List<string>();
             int failed = 0;
+            // Every screen twice: as it looks in light Revit and in dark Revit (dark-<id>.png).
             foreach (var s in Screens)
-            {
-                if (only != null && !only.Contains(s.Id)) continue;
-                var sw = Stopwatch.StartNew();
-                try
+                foreach (var dark in new[] { false, true })
                 {
-                    var w = s.Open();
-                    w.WindowStartupLocation = WindowStartupLocation.Manual;
-                    w.Left = 0;
-                    w.Top = 0;
-                    w.ShowActivated = false;
-                    w.Show();
-                    for (int i = 0; i < 6; i++) ToolWindow.DoEvents();
-                    w.UpdateLayout();
-                    ToolWindow.DoEvents();
-                    var root = (FrameworkElement)w.Content;
-                    var path = Path.Combine(dir, s.Id + ".png");
-                    Save(root, path);
-                    w.Close();
-                    log.Add("ok    " + s.Id + "  " + sw.ElapsedMilliseconds + " ms  " + (int)root.ActualWidth + "x" + (int)root.ActualHeight);
+                    if (only != null && !only.Contains(s.Id)) continue;
+                    var id = (dark ? "dark-" : "") + s.Id;
+                    var sw = Stopwatch.StartNew();
+                    try
+                    {
+                        var w = dark ? Dark(s.Open) : s.Open();
+                        w.WindowStartupLocation = WindowStartupLocation.Manual;
+                        w.Left = 0;
+                        w.Top = 0;
+                        w.ShowActivated = false;
+                        w.Show();
+                        for (int i = 0; i < 6; i++) ToolWindow.DoEvents();
+                        w.UpdateLayout();
+                        ToolWindow.DoEvents();
+                        var root = (FrameworkElement)w.Content;
+                        Save(root, Path.Combine(dir, id + ".png"));
+                        w.Close();
+                        log.Add("ok    " + id + "  " + sw.ElapsedMilliseconds + " ms  " + (int)root.ActualWidth + "x" + (int)root.ActualHeight);
+                    }
+                    catch (Exception ex)
+                    {
+                        failed++;
+                        log.Add("FAIL  " + id + "  " + ex);
+                    }
                 }
-                catch (Exception ex)
-                {
-                    failed++;
-                    log.Add("FAIL  " + s.Id + "  " + ex);
-                }
-            }
             if (only != null)
                 foreach (var id in only.Where(id => Screens.All(s => s.Id != id)))
                 {
