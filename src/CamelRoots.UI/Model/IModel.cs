@@ -4,6 +4,7 @@ using CamelRoots.Core.Data;
 using CamelRoots.Core.Filtering;
 using CamelRoots.Core.Numbering;
 using CamelRoots.Core.Sheets;
+using CamelRoots.UI;
 
 namespace CamelRoots.Model
 {
@@ -54,10 +55,10 @@ namespace CamelRoots.Model
 
         public string KindLabel => Kind switch
         {
-            ColumnKind.Instance => "Instance",
-            ColumnKind.Type => "Type",
-            ColumnKind.ReadOnly => OnType ? "Type, read-only" : "Read-only",
-            _ => "Identity",
+            ColumnKind.Instance => Tr.T("Instance"),
+            ColumnKind.Type => Tr.T("Type"),
+            ColumnKind.ReadOnly => Tr.T(OnType ? "Type, read-only" : "Read-only"),
+            _ => Tr.T("Identity"),
         };
 
         public ParamColumn ToColumn() => new ParamColumn(Key, Name, Kind, ValueKind);

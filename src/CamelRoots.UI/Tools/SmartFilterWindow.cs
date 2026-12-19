@@ -189,8 +189,8 @@ namespace CamelRoots.Tools
                 }
             }
             foreach (var h in hits) _hits.Add(h);
-            _hitCount.Text = matched.ToString("N0", CultureInfo.CurrentCulture) + " of " + total.ToString("N0", CultureInfo.CurrentCulture);
-            Status(matched == 0 ? "No element matches." : matched.ToString("N0", CultureInfo.CurrentCulture) + " elements match.", matched == 0 ? Tone.Warn : Tone.Neutral);
+            _hitCount.Text = Tr.F("{0} of {1}", matched.ToString("N0", CultureInfo.CurrentCulture), total.ToString("N0", CultureInfo.CurrentCulture));
+            Status(matched == 0 ? "No element matches." : Tr.F("{0} elements match.", matched.ToString("N0", CultureInfo.CurrentCulture)), matched == 0 ? Tone.Warn : Tone.Neutral);
         }
 
         private List<long> HitIds() => _hits.Select(h => h.ElementId).ToList();
@@ -206,7 +206,7 @@ namespace CamelRoots.Tools
         {
             if (_hits.Count == 0) { Status("Nothing to isolate.", Tone.Warn); return; }
             var view = _model.Isolate(HitIds());
-            Status("Isolated " + _hits.Count + " elements in " + view + ". Reset temporary isolation in Revit to undo.", Tone.Good);
+            Status(Tr.F("Isolated {0} elements in {1}. Reset temporary isolation in Revit to undo.", _hits.Count, view), Tone.Good);
         }
 
         private void ColourByValue()
@@ -227,14 +227,14 @@ namespace CamelRoots.Tools
 
             var colours = ValueColors.Assign(byValue.Keys);
             _model.Colour(colours.Select(kv => new KeyValuePair<Rgb, List<long>>(kv.Value, byValue[kv.Key])).ToList());
-            Status("Coloured " + _hits.Count + " elements by " + param + ": " + colours.Count + " values.", Tone.Good);
+            Status(Tr.F("Coloured {0} elements by {1}: {2} values.", _hits.Count, param, colours.Count), Tone.Good);
         }
 
         private void ResetColours()
         {
             if (_hits.Count == 0) return;
             _model.ResetColours(HitIds());
-            Status("Cleared overrides on " + _hits.Count + " elements.", Tone.Good);
+            Status(Tr.F("Cleared overrides on {0} elements.", _hits.Count), Tone.Good);
         }
 
         private void SavePreset()
@@ -242,7 +242,7 @@ namespace CamelRoots.Tools
             var dlg = new SaveFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder(), FileName = "Filter.json" };
             if (dlg.ShowDialog(this) != true) return;
             File.WriteAllText(dlg.FileName, _rules.ToJson());
-            Status("Saved " + Path.GetFileName(dlg.FileName), Tone.Good);
+            Status(Tr.F("Saved {0}", Path.GetFileName(dlg.FileName)), Tone.Good);
         }
 
         private void LoadPreset()
@@ -251,11 +251,11 @@ namespace CamelRoots.Tools
             if (dlg.ShowDialog(this) != true) return;
             RuleGroup loaded;
             try { loaded = RuleGroup.FromJson(File.ReadAllText(dlg.FileName)); }
-            catch (Exception ex) { Status("Could not read the filter: " + ex.Message, Tone.Bad); return; }
+            catch (Exception ex) { Status(Tr.F("Could not read the filter: {0}", ex.Message), Tone.Bad); return; }
 
             _editor.Load(loaded);
             Find();
-            Status("Loaded " + Path.GetFileName(dlg.FileName), Tone.Good);
+            Status(Tr.F("Loaded {0}", Path.GetFileName(dlg.FileName)), Tone.Good);
         }
     }
 }

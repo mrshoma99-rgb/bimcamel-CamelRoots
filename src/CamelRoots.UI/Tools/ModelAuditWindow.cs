@@ -72,7 +72,7 @@ namespace CamelRoots.Tools
 
             _unused.Clear();
             foreach (var u in _result.Unused)
-                _unused.Add(new PickRow<PurgeTarget>(u, u.WholeFamily ? u.Family + "  (whole family, " + u.Types + (u.Types == 1 ? " type)" : " types)") : u.Family + " : " + u.Type, u.Category));
+                _unused.Add(new PickRow<PurgeTarget>(u, u.WholeFamily ? u.Family + "  " + (u.Types == 1 ? Tr.T("(whole family, 1 type)") : Tr.F("(whole family, {0} types)", u.Types)) : u.Family + " : " + u.Type, u.Category));
             _views.Clear();
             foreach (var v in _result.LooseViews.OrderBy(v => v.Kind, Core.Text.NaturalComparer.Instance).ThenBy(v => v.Name, Core.Text.NaturalComparer.Instance))
                 _views.Add(new PickRow<LooseView>(v, v.Name, v.Kind));
@@ -87,10 +87,11 @@ namespace CamelRoots.Tools
         {
             var c = CultureInfo.CurrentCulture;
             int families = _result.Unused.Count(u => u.WholeFamily);
-            return families.ToString("N0", c) + (families == 1 ? " unused family" : " unused families") + "\n" +
-                   _result.UnusedTypes.ToString("N0", c) + " unused types in all\n" +
-                   _result.LooseViews.Count.ToString("N0", c) + (_result.LooseViews.Count == 1 ? " view on no sheet" : " views on no sheet") + "\n" +
-                   _result.WarningCount.ToString("N0", c) + (_result.WarningCount == 1 ? " warning" : " warnings") + " of " + _result.Warnings.Count.ToString("N0", c) + (_result.Warnings.Count == 1 ? " kind" : " kinds");
+            int views = _result.LooseViews.Count;
+            return (families == 1 ? Tr.T("1 unused family") : Tr.F("{0} unused families", families.ToString("N0", c))) + "\n" +
+                   Tr.F("{0} unused types in all", _result.UnusedTypes.ToString("N0", c)) + "\n" +
+                   (views == 1 ? Tr.T("1 view on no sheet") : Tr.F("{0} views on no sheet", views.ToString("N0", c))) + "\n" +
+                   Tr.F("{0} warnings of {1} kinds", _result.WarningCount.ToString("N0", c), _result.Warnings.Count.ToString("N0", c));
         }
 
         private void Purge()
@@ -98,10 +99,10 @@ namespace CamelRoots.Tools
             var ticked = _unused.Where(u => u.On).Select(u => u.Item).ToList();
             if (ticked.Count == 0) { Status("Tick the families and types to purge.", Tone.Warn); return; }
             int types = ticked.Sum(t => t.Types);
-            var text = "Delete " + ticked.Count(t => t.WholeFamily) + " families and " + ticked.Count(t => !t.WholeFamily) + " more types (" + types + " types in all)?\n\n" +
+            var text = Tr.F("Delete {0} families and {1} more types ({2} types in all)?", ticked.Count(t => t.WholeFamily), ticked.Count(t => !t.WholeFamily), types) + "\n\n" +
                        string.Join("\n", ticked.Take(15).Select(t => t.WholeFamily ? t.Family : t.Family + " : " + t.Type)) + (ticked.Count > 15 ? "\n…" : "") +
-                       "\n\nThis is one undo step in Revit.";
-            if (MessageBox.Show(this, text, "Model Audit", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+                       "\n\n" + Tr.T("This is one undo step in Revit.");
+            if (MessageBox.Show(this, text, Tr.T("Model Audit"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
             Report(_model.DeleteElements(ticked.Select(t => t.Id).ToList(), "CamelRoots purge"), "Purged");
         }
 
@@ -109,19 +110,19 @@ namespace CamelRoots.Tools
         {
             var ticked = _views.Where(v => v.On).Select(v => v.Item).ToList();
             if (ticked.Count == 0) { Status("Tick the views to delete.", Tone.Warn); return; }
-            var text = "Delete " + ticked.Count + (ticked.Count == 1 ? " view" : " views") + "?\n\n" + string.Join("\n", ticked.Take(15).Select(v => v.Name)) + (ticked.Count > 15 ? "\n…" : "") +
-                       "\n\nDependent views, and the annotation drawn in these views, go with them. This is one undo step in Revit.";
-            if (MessageBox.Show(this, text, "Model Audit", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+            var text = (ticked.Count == 1 ? Tr.T("Delete 1 view?") : Tr.F("Delete {0} views?", ticked.Count)) + "\n\n" + string.Join("\n", ticked.Take(15).Select(v => v.Name)) + (ticked.Count > 15 ? "\n…" : "") +
+                       "\n\n" + Tr.T("Dependent views, and the annotation drawn in these views, go with them. This is one undo step in Revit.");
+            if (MessageBox.Show(this, text, Tr.T("Model Audit"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
             Report(_model.DeleteViews(ticked.Select(v => v.Id).ToList()), "Deleted");
         }
 
         private void Report(WriteResult r, string verb)
         {
             Run();
-            if (r.Failures.Count == 0) Status(verb + " " + r.Written + ". " + SummaryText().Replace("\n", ", ") + ".", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.T(verb) + " " + r.Written + ". " + SummaryText().Replace("\n", ", ") + ".", Tone.Good);
             else
             {
-                Status(verb + " " + r.Written + "; " + r.Failures.Count + " could not be removed.", Tone.Warn);
+                Status(Tr.F("{0} {1}; {2} could not be removed.", Tr.T(verb), r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Model Audit", string.Join("\n", r.Failures.Take(40)));
             }
         }
@@ -143,8 +144,8 @@ namespace CamelRoots.Tools
                 using var fs = new FileStream(dlg.FileName, FileMode.Create, FileAccess.Write, FileShare.None);
                 _result.Write(fs);
             }
-            catch (IOException ex) { Status("Could not write the file. Is it open in Excel? " + ex.Message, Tone.Bad); return; }
-            Status("Saved " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
+            catch (IOException ex) { Status(Tr.F("Could not write the file. Is it open in Excel? {0}", ex.Message), Tone.Bad); return; }
+            Status(Tr.F("Saved {0}.", Path.GetFileName(dlg.FileName)), Tone.Good);
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); } catch (Exception) { }
         }
     }

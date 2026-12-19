@@ -136,7 +136,7 @@ namespace CamelRoots.Tools
             if (cats.Count == 0) return;
             int total = cats.Sum(c => c.Count);
             int hit = Where(cats.SelectMany(c => c.Elements)).Count;
-            Status(hit.ToString("N0", CultureInfo.CurrentCulture) + " of " + total.ToString("N0", CultureInfo.CurrentCulture) + " elements match the conditions.", hit == 0 ? Tone.Warn : Tone.Neutral);
+            Status(Tr.F("{0} of {1} elements match the conditions.", hit.ToString("N0", CultureInfo.CurrentCulture), total.ToString("N0", CultureInfo.CurrentCulture)), hit == 0 ? Tone.Warn : Tone.Neutral);
         }
 
         private List<long> Where(IEnumerable<long> ids)
@@ -150,7 +150,7 @@ namespace CamelRoots.Tools
             var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder(), FileName = "Filter.json" };
             if (dlg.ShowDialog(this) != true) return;
             System.IO.File.WriteAllText(dlg.FileName, _where.Rules.ToJson());
-            Status("Saved " + System.IO.Path.GetFileName(dlg.FileName), Tone.Good);
+            Status(Tr.F("Saved {0}", System.IO.Path.GetFileName(dlg.FileName)), Tone.Good);
         }
 
         private void LoadRules()
@@ -158,8 +158,8 @@ namespace CamelRoots.Tools
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder() };
             if (dlg.ShowDialog(this) != true) return;
             try { _where.Load(RuleGroup.FromJson(System.IO.File.ReadAllText(dlg.FileName))); }
-            catch (Exception ex) { Status("Could not read the rule set: " + ex.Message, Tone.Bad); return; }
-            Status("Loaded " + System.IO.Path.GetFileName(dlg.FileName), Tone.Good);
+            catch (Exception ex) { Status(Tr.F("Could not read the rule set: {0}", ex.Message), Tone.Bad); return; }
+            Status(Tr.F("Loaded {0}", System.IO.Path.GetFileName(dlg.FileName)), Tone.Good);
         }
 
         private static double Num(string t) => double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0;
@@ -226,7 +226,7 @@ namespace CamelRoots.Tools
             _params.Clear();
             var all = (common ?? new Dictionary<string, ParamInfo>()).Values.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             foreach (var p in all) _params.Add(new PickRow<ParamInfo>(p, p.Name, p.KindLabel, dot: Lists.KindBrush(p.Kind)));
-            _paramCount.Text = picked.Count == 0 ? "tick a category" : _params.Count + (picked.Count > 1 ? " shared by all ticked" : "");
+            _paramCount.Text = picked.Count == 0 ? Tr.T("tick a category") : picked.Count > 1 ? Tr.F("{0} shared by all ticked", _params.Count) : _params.Count.ToString(CultureInfo.CurrentCulture);
             var names = new List<string>(Pseudo.All);
             foreach (var p in all) if (!names.Contains(p.Name)) names.Add(p.Name);
             // Conditions can test any parameter of the ticked categories, not only shared ones.
@@ -241,13 +241,13 @@ namespace CamelRoots.Tools
             var again = _params.FirstOrDefault(p => p.Item.Key == keep);
             if (_paramGrid != null && again != null) _paramGrid.SelectedItem = again;
             int n = picked.Sum(c => c.Count);
-            Status(picked.Count == 0 ? "Tick the categories to edit." : n.ToString("N0", CultureInfo.CurrentCulture) + " elements in " + picked.Count + (picked.Count == 1 ? " category." : " categories."));
+            Status(picked.Count == 0 ? "Tick the categories to edit." : picked.Count == 1 ? Tr.F("{0} elements in 1 category.", n.ToString("N0", CultureInfo.CurrentCulture)) : Tr.F("{0} elements in {1} categories.", n.ToString("N0", CultureInfo.CurrentCulture), picked.Count));
         }
 
         private void Picked()
         {
             if (_paramGrid?.SelectedItem is PickRow<ParamInfo> p && !p.Item.Kind.Equals(ColumnKind.Instance) && !p.Item.Kind.Equals(ColumnKind.Type))
-                Status(p.Name + " is read-only, so it cannot be changed. Pick another parameter.", Tone.Warn);
+                Status(Tr.F("{0} is read-only, so it cannot be changed. Pick another parameter.", p.Name), Tone.Warn);
         }
 
         /// <summary>Everything needed to compute the change set; used by Run and by the Studio.</summary>
@@ -257,7 +257,7 @@ namespace CamelRoots.Tools
             var cats = _categories.Where(c => c.On).Select(c => c.Item).ToList();
             if (cats.Count == 0) { Status("Tick the categories to edit.", Tone.Warn); return null; }
             if (target == null) { Status("Pick the parameter to change.", Tone.Warn); return null; }
-            if (!target.ToColumn().IsEditable) { Status(target.Name + " is read-only.", Tone.Warn); return null; }
+            if (!target.ToColumn().IsEditable) { Status(Tr.F("{0} is read-only.", target.Name), Tone.Warn); return null; }
 
             ParamInfo? source = null;
             if (_edit.Op == EditOp.CopyFrom)
@@ -301,16 +301,16 @@ namespace CamelRoots.Tools
             if (set == null) return;
             if (set.Changes.Count == 0)
             {
-                Status("No value would change." + (set.Notes.Count > 0 ? " " + set.Notes[0].Message : ""), Tone.Warn);
+                Status(Tr.T("No value would change.") + (set.Notes.Count > 0 ? " " + set.Notes[0].Message : ""), Tone.Warn);
                 return;
             }
             if (!ChangeReview.Confirm(set, this)) { Status("Nothing was written."); return; }
             var result = _model.Apply(set.Changes, "CamelRoots Bulk Edit", f => Progress(f));
             Progress(-1);
-            if (result.Failures.Count == 0) Status("Wrote " + result.Written + " values.", Tone.Good);
+            if (result.Failures.Count == 0) Status(Tr.F("Wrote {0} values.", result.Written), Tone.Good);
             else
             {
-                Status("Wrote " + result.Written + " values; " + result.Failures.Count + " could not be written.", Tone.Warn);
+                Status(Tr.F("Wrote {0} values; {1} could not be written.", result.Written, result.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Bulk Edit", string.Join("\n", result.Failures.Take(40)));
             }
         }

@@ -122,7 +122,7 @@ namespace CamelRoots.Tools
         {
             _reference = r;
             r.On = false;
-            _refText.Text = r.View + "\non " + r.SheetName;
+            _refText.Text = Tr.F("{0}\non {1}", r.View, r.SheetName);
             _refText.SetResourceReference(TextBlock.ForegroundProperty, "Text");
             Preview();
         }
@@ -160,8 +160,8 @@ namespace CamelRoots.Tools
             foreach (var r in _rows) r.Move = "";
             foreach (var (r, dx, dy) in moves)
                 r.Move = Alignment.IsNoMove((dx, dy)) ? "already aligned" : string.Format(CultureInfo.CurrentCulture, "{0:+0.#;-0.#;0}, {1:+0.#;-0.#;0} mm", dx, dy);
-            _count.Text = moves.Count + " to align · " + _rows.Count + " viewports";
-            Status(_reference == null ? "Highlight the viewport that is in the right place, then Use as reference." : moves.Count == 0 ? "Tick the viewports to line up with the reference." : moves.Count(m => !Alignment.IsNoMove((m.DX, m.DY))) + " viewports will move.");
+            _count.Text = Tr.F("{0} to align · {1} viewports", moves.Count, _rows.Count);
+            Status(_reference == null ? "Highlight the viewport that is in the right place, then Use as reference." : moves.Count == 0 ? "Tick the viewports to line up with the reference." : Tr.F("{0} viewports will move.", moves.Count(m => !Alignment.IsNoMove((m.DX, m.DY)))));
             Draw(moves);
         }
 
@@ -208,10 +208,10 @@ namespace CamelRoots.Tools
                 var again = _rows.FirstOrDefault(x => x.Vp.Id == _reference.Vp.Id);
                 if (again != null) SetReference(again);
             }
-            if (r.Failures.Count == 0) Status("Moved " + r.Written + " viewports.", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.F("Moved {0} viewports.", r.Written), Tone.Good);
             else
             {
-                Status("Moved " + r.Written + "; " + r.Failures.Count + " could not move.", Tone.Warn);
+                Status(Tr.F("Moved {0}; {1} could not move.", r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Align Views", string.Join("\n", r.Failures.Take(40)));
             }
         }

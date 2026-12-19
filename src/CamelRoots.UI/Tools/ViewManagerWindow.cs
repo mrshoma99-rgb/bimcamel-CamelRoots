@@ -52,7 +52,7 @@ namespace CamelRoots.Tools
         {
             var all = _list.All.Select(r => r.View).ToList();
             int unplaced = all.Count(v => !v.IsSheet && !v.IsTemplate && v.Sheet.Length == 0 && v.Kind != "Schedule" && v.Kind != "Legend");
-            return all.Count(v => !v.IsSheet && !v.IsTemplate) + " views, " + all.Count(v => v.IsSheet) + " sheets, " + all.Count(v => v.IsTemplate) + " templates. " + unplaced + " views are not on a sheet.";
+            return Tr.F("{0} views, {1} sheets, {2} templates. {3} views are not on a sheet.", all.Count(v => !v.IsSheet && !v.IsTemplate), all.Count(v => v.IsSheet), all.Count(v => v.IsTemplate), unplaced);
         }
 
         private void Open()
@@ -67,15 +67,15 @@ namespace CamelRoots.Tools
         {
             var ticked = _list.Ticked;
             if (ticked.Count == 0) { Status("Tick the views and sheets to delete.", Tone.Warn); return; }
-            var text = "Delete " + ticked.Count + (ticked.Count == 1 ? " view or sheet" : " views and sheets") + "?\n\n" + string.Join("\n", ticked.Take(20).Select(v => v.IsSheet ? v.Sheet + " - " + v.Name : v.Name)) + (ticked.Count > 20 ? "\n…" : "") +
-                       "\n\nDependent views, and the annotation drawn in these views, go with them. You can undo this in Revit.";
-            if (MessageBox.Show(this, text, "View Manager", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+            var text = (ticked.Count == 1 ? Tr.T("Delete 1 view or sheet?") : Tr.F("Delete {0} views and sheets?", ticked.Count)) + "\n\n" + string.Join("\n", ticked.Take(20).Select(v => v.IsSheet ? v.Sheet + " - " + v.Name : v.Name)) + (ticked.Count > 20 ? "\n…" : "") +
+                       "\n\n" + Tr.T("Dependent views, and the annotation drawn in these views, go with them. You can undo this in Revit.");
+            if (MessageBox.Show(this, text, Tr.T("View Manager"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
             var r = _model.DeleteViews(ticked.Select(v => v.Id).ToList());
             _list.Load(_model.Views());
-            if (r.Failures.Count == 0) Status("Deleted " + r.Written + ".", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.F("Deleted {0}.", r.Written), Tone.Good);
             else
             {
-                Status("Deleted " + r.Written + "; " + r.Failures.Count + " could not be deleted.", Tone.Warn);
+                Status(Tr.F("Deleted {0}; {1} could not be deleted.", r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots View Manager", string.Join("\n", r.Failures.Take(40)));
             }
         }
@@ -88,7 +88,7 @@ namespace CamelRoots.Tools
             var o = new StackPanel();
             o.Children.Add(Ui.Eyebrow("Elements"));
             int n = _model.Selection.Count;
-            o.Children.Add(Ui.Text(n == 0 ? "Nothing is selected" : n + (n == 1 ? " selected element" : " selected elements"), Ui.Body, n == 0 ? "AmberTx" : "Text", FontWeights.SemiBold));
+            o.Children.Add(Ui.Text(n == 0 ? Tr.T("Nothing is selected") : n == 1 ? Tr.T("1 selected element") : Tr.F("{0} selected elements", n), Ui.Body, n == 0 ? "AmberTx" : "Text", FontWeights.SemiBold));
             o.Children.Add(Ui.Muted("Select the elements in Revit before opening the tool."));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("In the ticked views"));
@@ -101,8 +101,8 @@ namespace CamelRoots.Tools
         {
             int views = _hideList.Ticked.Count, n = _model.Selection.Count;
             if (n == 0) return "Select elements in Revit first.";
-            if (views == 0) return "Tick the views to " + (_hide ? "hide" : "show") + " the selection in.";
-            return (_hide ? "Hide " : "Show ") + n + " elements in " + views + " views.";
+            if (views == 0) return _hide ? "Tick the views to hide the selection in." : "Tick the views to show the selection in.";
+            return Tr.F(_hide ? "Hide {0} elements in {1} views." : "Show {0} elements in {1} views.", n, views);
         }
 
         private void ApplyHide()
@@ -110,10 +110,10 @@ namespace CamelRoots.Tools
             var views = _hideList.Ticked.Select(v => v.Id).ToList();
             if (_model.Selection.Count == 0 || views.Count == 0) { Status(HideStatus(), Tone.Warn); return; }
             var r = _model.HideInViews(_model.Selection, views, _hide);
-            if (r.Failures.Count == 0) Status((_hide ? "Hidden in " : "Shown in ") + r.Written + " views.", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.F(_hide ? "Hidden in {0} views." : "Shown in {0} views.", r.Written), Tone.Good);
             else
             {
-                Status("Done in " + r.Written + " views; " + r.Failures.Count + " views refused.", Tone.Warn);
+                Status(Tr.F("Done in {0} views; {1} views refused.", r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots View Manager", string.Join("\n", r.Failures.Take(40)));
             }
         }

@@ -31,7 +31,7 @@ namespace CamelRoots.Tools
             SetBody(Build());
             AddAction(Ui.Button("Read parameters", LoadParams, glyph: Glyphs.Find, tip: "Open the ticked families and list their parameters"));
             AddAction(Ui.Button("Edit types", Edit, Weight.Primary, Glyphs.Table));
-            Status(_families.Count + " editable families in the project. Tick some, then Read parameters.");
+            Status(Tr.F("{0} editable families in the project. Tick some, then Read parameters.", _families.Count));
         }
 
         private UIElement Build()
@@ -59,7 +59,7 @@ namespace CamelRoots.Tools
             foreach (var p in list.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase))
                 _params.Add(new PickRow<ParamInfo>(p, p.Name, p.KindLabel, dot: Lists.KindBrush(p.Kind)) { On = keep.Contains(p.Key) });
             _loadedFor = ids;
-            Status(list.Count + " parameters across " + ids.Count + " families. Tick the ones to edit.");
+            Status(Tr.F("{0} parameters across {1} families. Tick the ones to edit.", list.Count, ids.Count));
         }
 
         private void Edit()
@@ -78,10 +78,10 @@ namespace CamelRoots.Tools
             if (!ChangeReview.Confirm(set, this)) { Status("Nothing was written."); return; }
             var r = _model.ApplyFamilies(set.Changes, f => Progress(f));
             Progress(-1);
-            if (r.Failures.Count == 0) Status("Wrote " + r.Written + " values and reloaded the families.", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.F("Wrote {0} values and reloaded the families.", r.Written), Tone.Good);
             else
             {
-                Status("Wrote " + r.Written + " values; " + r.Failures.Count + " could not be written.", Tone.Warn);
+                Status(Tr.F("Wrote {0} values; {1} could not be written.", r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Family Editor", string.Join("\n", r.Failures.Take(40)));
             }
         }

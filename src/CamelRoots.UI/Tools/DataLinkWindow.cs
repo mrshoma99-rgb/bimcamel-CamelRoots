@@ -98,7 +98,7 @@ namespace CamelRoots.Tools
             {
                 // Links are read like the open model; their values can be exported, never written.
                 var names = new List<string> { ThisModel };
-                names.AddRange(_links.Select(l => l.Instances > 1 ? l.Name + " (" + l.Instances + " instances)" : l.Name));
+                names.AddRange(_links.Select(l => l.Instances > 1 ? Tr.F("{0} ({1} instances)", l.Name, l.Instances) : l.Name));
                 var source = Ui.Combo(names, ThisModel, ChangeSource, 260);
                 _sourceCombo = source;
                 var scopeLabel = Ui.Label("Elements in");
@@ -135,7 +135,7 @@ namespace CamelRoots.Tools
             return _main;
         }
 
-        private const string ThisModel = "This model";
+        private static string ThisModel => Tr.T("This model");
 
         private void ChangeSource(string name)
         {
@@ -153,7 +153,7 @@ namespace CamelRoots.Tools
             if (_linkBanner != null) _linkBanner.Visibility = _model.IsReadOnly ? Visibility.Visible : Visibility.Collapsed;
             LoadCategories();
             if (_model.IsReadOnly)
-                Status(_model.Title + " is a link: its whole model is read, and its values can be exported but not written.");
+                Status(Tr.F("{0} is a link: its whole model is read, and its values can be exported but not written.", _model.Title));
         }
 
         private static UIElement Spaced(FrameworkElement e)
@@ -175,7 +175,7 @@ namespace CamelRoots.Tools
                 var row = new PickRow<CategoryInfo>(c, c.Name, count: c.Count) { On = checkedNames.Contains(c.Name) };
                 _categories.Add(row);
             }
-            Status(categories.Sum(c => c.Count).ToString("N0", CultureInfo.CurrentCulture) + " elements in " + _categories.Count + " categories");
+            Status(Tr.F("{0} elements in {1} categories", categories.Sum(c => c.Count).ToString("N0", CultureInfo.CurrentCulture), _categories.Count));
             RefreshAvailable();
         }
 
@@ -260,14 +260,14 @@ namespace CamelRoots.Tools
         {
             var rows = _host.ReadSchedule(s.Id);
             RowsGrid.Fill(_schedulePreview, rows, true, 300);
-            _scheduleTitle.Text = s.Name + " · " + Math.Max(0, rows.Count - 1) + " rows";
+            _scheduleTitle.Text = Tr.F("{0} · {1} rows", s.Name, Math.Max(0, rows.Count - 1));
         }
 
         private void ScheduleStatus()
         {
             int n = _schedules.Count(s => s.On);
             Status(n == 0 ? (_scheduleEditable ? "Tick the schedules to export. Each becomes a sheet of its elements and fields; edit it in Excel and import it back." : "Tick the schedules to export. Each one becomes a sheet, exactly as Revit shows it.")
-                : n + (n == 1 ? " schedule" : " schedules") + " to export" + (_scheduleEditable ? " as editable sheets." : "."));
+                : n == 1 ? Tr.T(_scheduleEditable ? "1 schedule to export as editable sheets." : "1 schedule to export.") : Tr.F(_scheduleEditable ? "{0} schedules to export as editable sheets." : "{0} schedules to export.", n));
         }
 
         private void ExportSchedules()
@@ -281,8 +281,8 @@ namespace CamelRoots.Tools
                 if (_scheduleEditable) TableWorkbook.WriteFile(dlg.FileName, ticked.Select(s => _host.ReadScheduleTable(s.Id)).ToList());
                 else ScheduleWorkbook.WriteFile(dlg.FileName, ticked.Select(s => new KeyValuePair<string, List<string?[]>>(s.Name, _host.ReadSchedule(s.Id))).ToList());
             }
-            catch (IOException ex) { Status("Could not write the file. Is it open in Excel? " + ex.Message, Tone.Bad); return; }
-            Status("Exported " + ticked.Count + " schedules to " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
+            catch (IOException ex) { Status(Tr.F("Could not write the file. Is it open in Excel? {0}", ex.Message), Tone.Bad); return; }
+            Status(Tr.F("Exported {0} schedules to {1}.", ticked.Count, Path.GetFileName(dlg.FileName)), Tone.Good);
             try { Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); } catch (Exception) { }
         }
 
@@ -330,11 +330,11 @@ namespace CamelRoots.Tools
             }
             catch (IOException ex)
             {
-                Status("Could not write the file. Is it open in Excel? " + ex.Message, Tone.Bad);
+                Status(Tr.F("Could not write the file. Is it open in Excel? {0}", ex.Message), Tone.Bad);
                 return;
             }
             int rows = tables.Sum(t => t.Rows.Count);
-            Status("Exported " + rows.ToString("N0", CultureInfo.CurrentCulture) + " rows to " + Path.GetFileName(dlg.FileName) + " in " + sw.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.CurrentCulture) + " s", Tone.Good);
+            Status(Tr.F("Exported {0} rows to {1} in {2} s", rows.ToString("N0", CultureInfo.CurrentCulture), Path.GetFileName(dlg.FileName), sw.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.CurrentCulture)), Tone.Good);
             try { Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); } catch (Exception) { }
         }
 
@@ -351,7 +351,7 @@ namespace CamelRoots.Tools
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is System.Xml.XmlException)
             {
-                Status("Could not read the workbook: " + ex.Message, Tone.Bad);
+                Status(Tr.F("Could not read the workbook: {0}", ex.Message), Tone.Bad);
                 return;
             }
             if (edited.Count == 0)
@@ -363,7 +363,7 @@ namespace CamelRoots.Tools
             var fromLink = edited.Select(t => t.Source).FirstOrDefault(x => x != null);
             if (fromLink != null)
             {
-                Status("This workbook was read from the link " + fromLink + ". Its element ids belong to that model, so it can't be imported here.", Tone.Warn);
+                Status(Tr.F("This workbook was read from the link {0}. Its element ids belong to that model, so it can't be imported here.", fromLink), Tone.Warn);
                 return;
             }
             // On the model tabs Import is off while a link is the source; the Schedules tab always writes to the open model.
@@ -380,11 +380,11 @@ namespace CamelRoots.Tools
             var target = _model.IsReadOnly ? _host : _model;
             var result = target.Apply(set.Changes, "CamelRoots Data Link", f => Progress(f));
             Progress(-1);
-            if (result.Failures.Count == 0) Status("Wrote " + result.Written + " values.", Tone.Good);
+            if (result.Failures.Count == 0) Status(Tr.F("Wrote {0} values.", result.Written), Tone.Good);
             else
             {
-                Status("Wrote " + result.Written + " values; " + result.Failures.Count + " could not be written.", Tone.Warn);
-                target.Report("CamelRoots Data Link", "These values were not written:\n\n" + string.Join("\n", result.Failures.Take(40)) + (result.Failures.Count > 40 ? "\n…and " + (result.Failures.Count - 40) + " more." : ""));
+                Status(Tr.F("Wrote {0} values; {1} could not be written.", result.Written, result.Failures.Count), Tone.Warn);
+                target.Report("CamelRoots Data Link", Tr.T("These values were not written:") + "\n\n" + string.Join("\n", result.Failures.Take(40)) + (result.Failures.Count > 40 ? "\n" + Tr.F("…and {0} more.", result.Failures.Count - 40) : ""));
             }
             _paramCache.Clear();
         }

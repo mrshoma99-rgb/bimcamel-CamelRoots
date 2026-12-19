@@ -27,6 +27,12 @@ CALLS = [
     r'Ui\.Label\(\s*' + STR,
     r'Tr\.[TF]\(\s*' + STR,
 ]
+# Either branch of a choice on a line that translates (Status, Tr.T/F, or a status text
+# returned by a helper) is a whole string of its own.
+BRANCH = re.compile(r'[?:]\s*' + STR)
+TRANSLATING = re.compile(r'\bStatus\(|Tr\.[TF]\(|^\s*return .*\?')
+HOLE = re.compile(r'\{\d+\}')
+
 # Segment captions are arrays of strings: every string in the array is a caption.
 SEGMENTS = re.compile(r'Ui\.Segments\(\s*new\[\]\s*\{([^}]*)\}')
 # Rule operators are described in the engine and translated where they are shown.
@@ -46,8 +52,16 @@ def strings():
                         s = g.encode().decode("unicode_escape") if "\\" in g else g
                         # A string that ends in a space is the start of a sentence built by
                         # concatenation; it can't be translated as a whole, so it isn't listed.
-                        if s.strip() and s not in found and not s.startswith("{") and not s.endswith(" "):
+                        if s.strip() and s not in found and not (s.startswith("{") and not HOLE.match(s)) and not s.endswith(" "):
                             found.append(s)
+            for line in text.split("\n"):
+                if not TRANSLATING.search(line):
+                    continue
+                for m in BRANCH.finditer(line):
+                    g = m.group(1)
+                    if g.strip() and len(g) > 1 and "Tr." not in g and g not in found and not g.endswith(" ") and re.search(r"[A-Za-z]{2}", g) \
+                            and not (g.startswith("{") and not HOLE.match(g)):
+                        found.append(g)
             for m in SEGMENTS.finditer(text):
                 for g in re.findall(STR, m.group(1)):
                     if g.strip() and g not in found:

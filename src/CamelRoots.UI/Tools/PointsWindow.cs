@@ -86,7 +86,7 @@ namespace CamelRoots.Tools
         {
             if (index == 0) Collect();
             if (index == 1) Parse();
-            if (index == 2) Status(_clouds.Count == 0 ? "There are no point clouds in this project." : _clouds.Count(c => c.Cloud.Visible) + " of " + _clouds.Count + " point clouds shown in the active view.");
+            if (index == 2) Status(_clouds.Count == 0 ? "There are no point clouds in this project." : Tr.F("{0} of {1} point clouds shown in the active view.", _clouds.Count(c => c.Cloud.Visible), _clouds.Count));
         }
 
         private static string F(double v, int d) => v.ToString("F" + d.ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentCulture);
@@ -137,8 +137,8 @@ namespace CamelRoots.Tools
             _outLines.Clear();
             foreach (var p in _out.Take(1000))
                 _outLines.Add(new PointLine { Name = p.Name, Category = p.Category, X = F(Coordinates.FromFeet(p.X, _outUnit), _decimals), Y = F(Coordinates.FromFeet(p.Y, _outUnit), _decimals), Z = F(Coordinates.FromFeet(p.Z, _outUnit), _decimals) });
-            _outCount.Text = _out.Count + " points" + (_out.Count > 1000 ? " (first 1000 shown)" : "");
-            Status(_out.Count == 0 ? "Tick the categories to export." : _out.Count + " points ready.");
+            _outCount.Text = Tr.F(_out.Count > 1000 ? "{0} points (first 1000 shown)" : "{0} points", _out.Count);
+            Status(_out.Count == 0 ? "Tick the categories to export." : Tr.F("{0} points ready.", _out.Count));
         }
 
         private string OutText() => Coordinates.Csv(_out.Select(p => (p.Name, p.X, p.Y, p.Z)), _outUnit, _decimals);
@@ -147,7 +147,7 @@ namespace CamelRoots.Tools
         {
             if (_out.Count == 0) { Show(); return; }
             Clipboard.SetText(OutText().Replace(',', '\t'));
-            Status("Copied " + _out.Count + " points.", Tone.Good);
+            Status(Tr.F("Copied {0} points.", _out.Count), Tone.Good);
         }
 
         private void SaveOut()
@@ -156,7 +156,7 @@ namespace CamelRoots.Tools
             var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = _model.Title + " - Points.csv" };
             if (dlg.ShowDialog(this) != true) return;
             File.WriteAllText(dlg.FileName, OutText(), new UTF8Encoding(true));
-            Status("Saved " + _out.Count + " points to " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
+            Status(Tr.F("Saved {0} points to {1}.", _out.Count, Path.GetFileName(dlg.FileName)), Tone.Good);
         }
 
         // ── Place points ──
@@ -206,8 +206,8 @@ namespace CamelRoots.Tools
             foreach (var p in _in)
                 _inLines.Add(new PointLine { Name = p.Name, X = p.Problem == null ? F(p.X, 3) : "", Y = p.Problem == null ? F(p.Y, 3) : "", Z = p.Problem == null ? F(p.Z, 3) : "", Problem = p.Problem ?? "" });
             int ok = _in.Count(p => p.Problem == null);
-            _inCount.Text = ok + " of " + _in.Count + " can be placed";
-            Status(_in.Count == 0 ? "Open or paste a list of points." : ok == _in.Count ? ok + " points ready." : (_in.Count - ok) + " lines have a problem and will be skipped.", ok == _in.Count ? Tone.Neutral : Tone.Warn);
+            _inCount.Text = Tr.F("{0} of {1} can be placed", ok, _in.Count);
+            Status(_in.Count == 0 ? "Open or paste a list of points." : ok == _in.Count ? Tr.F("{0} points ready.", ok) : Tr.F("{0} lines have a problem and will be skipped.", _in.Count - ok), ok == _in.Count ? Tone.Neutral : Tone.Warn);
         }
 
         private void Place()
@@ -216,10 +216,10 @@ namespace CamelRoots.Tools
             if (good.Count == 0) { Parse(); return; }
             if (_marker < 0) { Status("Load a point-based family to mark the points with.", Tone.Warn); return; }
             var r = _model.PlacePoints(good, _inUnit, _marker, _nameParam);
-            if (r.Failures.Count == 0) Status("Placed " + r.Written + " points.", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.F("Placed {0} points.", r.Written), Tone.Good);
             else
             {
-                Status("Placed " + r.Written + "; " + r.Failures.Count + " failed.", Tone.Warn);
+                Status(Tr.F("Placed {0}; {1} failed.", r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Points", string.Join("\n", r.Failures.Take(40)));
             }
         }
@@ -265,7 +265,7 @@ namespace CamelRoots.Tools
             _clouds.Clear();
             foreach (var c in _model.PointClouds()) _clouds.Add(new CloudLine(c));
             int missing = _clouds.Count(c => c.Cloud.Status == "Not found");
-            _cloudCount.Text = _clouds.Count + " in the project" + (missing > 0 ? " · " + missing + " not found" : "");
+            _cloudCount.Text = missing > 0 ? Tr.F("{0} in the project · {1} not found", _clouds.Count, missing) : Tr.F("{0} in the project", _clouds.Count);
         }
 
         private void LinkFiles()
@@ -289,7 +289,7 @@ namespace CamelRoots.Tools
             if (go.Count == 0) { Status("Nothing to link.", Tone.Warn); return; }
             var r = _model.LinkClouds(go, _placement);
             LoadClouds();
-            Status("Linked " + r.Written + " point cloud" + (r.Written == 1 ? "" : "s") + (r.Failures.Count > 0 ? ". " + r.Failures[0] : "."), r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
+            Status(Tr.F(r.Written == 1 ? "Linked {0} point cloud" : "Linked {0} point clouds", r.Written) + (r.Failures.Count > 0 ? ". " + r.Failures[0] : "."), r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
         }
 
         private void Relink()
@@ -297,11 +297,11 @@ namespace CamelRoots.Tools
             var ticked = _clouds.Where(c => c.On).ToList();
             if (ticked.Count != 1) { Status("Tick the one point cloud to relink.", Tone.Warn); return; }
             var c = ticked[0];
-            var dlg = new OpenFileDialog { Filter = CloudFiles.DialogFilter, Title = "New file for " + c.Name, FileName = c.Cloud.Name };
+            var dlg = new OpenFileDialog { Filter = CloudFiles.DialogFilter, Title = Tr.F("New file for {0}", c.Name), FileName = c.Cloud.Name };
             if (dlg.ShowDialog(this) != true) return;
             var r = _model.RelinkCloud(c.Cloud.Id, dlg.FileName);
             LoadClouds();
-            Status(r.Failures.Count == 0 ? "Relinked " + c.Name + "." : r.Failures[0], r.Failures.Count == 0 ? Tone.Good : Tone.Bad);
+            Status(r.Failures.Count == 0 ? Tr.F("Relinked {0}.", c.Name) : r.Failures[0], r.Failures.Count == 0 ? Tone.Good : Tone.Bad);
         }
 
         private void RemoveClouds()
@@ -310,7 +310,7 @@ namespace CamelRoots.Tools
             if (ids.Count == 0) { Status("Tick the point clouds first.", Tone.Warn); return; }
             var r = _model.RemoveClouds(ids);
             LoadClouds();
-            Status("Removed " + r.Written + " point cloud" + (r.Written == 1 ? "" : "s") + ". Undo in Revit brings them back.", r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
+            Status(Tr.F(r.Written == 1 ? "Removed {0} point cloud. Undo in Revit brings it back." : "Removed {0} point clouds. Undo in Revit brings them back.", r.Written), r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
         }
 
         private void Clouds(bool show)
@@ -319,7 +319,7 @@ namespace CamelRoots.Tools
             if (ids.Count == 0) { Status("Tick the point clouds first.", Tone.Warn); return; }
             var r = _model.SetCloudVisibility(ids, show);
             foreach (var c in _clouds) c.Refresh();
-            Status((show ? "Shown " : "Hidden ") + r.Written + " point clouds in the active view.", r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
+            Status(Tr.F(show ? "Shown {0} point clouds in the active view." : "Hidden {0} point clouds in the active view.", r.Written), r.Failures.Count == 0 ? Tone.Good : Tone.Warn);
         }
     }
 }

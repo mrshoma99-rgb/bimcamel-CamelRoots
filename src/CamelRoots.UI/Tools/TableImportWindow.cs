@@ -112,7 +112,7 @@ namespace CamelRoots.Tools
         internal void Load(string path)
         {
             try { _book = XlsxReader.ReadAllFile(path); }
-            catch (Exception ex) { Status("Could not read the workbook: " + ex.Message, Tone.Bad); return; }
+            catch (Exception ex) { Status(Tr.F("Could not read the workbook: {0}", ex.Message), Tone.Bad); return; }
             if (_fileField != null) _fileField.Text = path;
             if (_viewName != null) _viewName.Text = Path.GetFileNameWithoutExtension(path);
             if (_sheetPick != null)
@@ -144,7 +144,7 @@ namespace CamelRoots.Tools
 
             RowsGrid.Fill(_grid, _rows, false);
             var layout = TableLayout.Compute(_rows, _textHeight);
-            _count.Text = _rows.Count + " rows · " + layout.ColumnWidths.Count + " columns";
+            _count.Text = Tr.F("{0} rows · {1} columns", _rows.Count, layout.ColumnWidths.Count);
             Status(_rows.Count == 0 ? (_source == 0 ? "Choose an Excel file." : "Paste cells from Excel.") : string.Format(System.Globalization.CultureInfo.CurrentCulture, "The table will be {0:0} x {1:0} mm on paper.", layout.Width, layout.Height));
         }
 
@@ -157,9 +157,9 @@ namespace CamelRoots.Tools
             try
             {
                 var made = _model.CreateTable(name, layout, _textType, Scale);
-                Status("Created drafting view '" + made + "'.", Tone.Good);
+                Status(Tr.F("Created drafting view '{0}'.", made), Tone.Good);
             }
-            catch (Exception ex) { Status("Could not create the table: " + ex.Message, Tone.Bad); }
+            catch (Exception ex) { Status(Tr.F("Could not create the table: {0}", ex.Message), Tone.Bad); }
         }
     }
 }

@@ -42,7 +42,7 @@ namespace CamelRoots.UI
             {
                 int on = 0;
                 foreach (var r in rows) if (r.On) on++;
-                count.Text = on + " of " + rows.Count;
+                count.Text = Tr.F("{0} of {1}", on, rows.Count);
             }
             // All/None tick many rows at once; the tool hears about it once, not once per row, so a
             // tool that re-queries on every tick (Smart Filter re-runs its search) stays fast.
@@ -113,7 +113,7 @@ namespace CamelRoots.UI
                 var dot = new Ellipse { Width = 8, Height = 8, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center };
                 dot.SetResourceReference(Shape.FillProperty, key);
                 row.Children.Add(dot);
-                var t = Ui.Text(label, Ui.Caption, "Muted");
+                var t = Ui.Text(Tr.T(label), Ui.Caption, "Muted");
                 t.Margin = new Thickness(0, 0, 14, 0);
                 row.Children.Add(t);
             }

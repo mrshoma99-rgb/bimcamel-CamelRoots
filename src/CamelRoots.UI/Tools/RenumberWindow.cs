@@ -239,8 +239,8 @@ namespace CamelRoots.Tools
                 });
             }
             int clashes = _plan.Count(a => a.Clashes);
-            _count.Text = _plan.Count + " elements" + (unplaced > 0 ? ", " + unplaced + " without a location" : "");
-            Status(clashes > 0 ? clashes + " new values are already used elsewhere in the category." : _plan.Count(a => a.Changes) + " values will change.", clashes > 0 ? Tone.Warn : Tone.Neutral);
+            _count.Text = unplaced > 0 ? Tr.F("{0} elements, {1} without a location", _plan.Count, unplaced) : Tr.F("{0} elements", _plan.Count);
+            Status(clashes > 0 ? Tr.F("{0} new values are already used elsewhere in the category.", clashes) : Tr.F("{0} values will change.", _plan.Count(a => a.Changes)), clashes > 0 ? Tone.Warn : Tone.Neutral);
         }
 
         private void Apply()
@@ -255,13 +255,13 @@ namespace CamelRoots.Tools
             var result = _model.Apply(changes, "CamelRoots renumber");
             if (result.Failures.Count == 0)
             {
-                Status("Renumbered " + result.Written + " elements.", Tone.Good);
+                Status(Tr.F("Renumbered {0} elements.", result.Written), Tone.Good);
                 _gathered = (null, null);
                 Preview();
             }
             else
             {
-                Status("Renumbered " + result.Written + "; " + result.Failures.Count + " failed.", Tone.Warn);
+                Status(Tr.F("Renumbered {0}; {1} failed.", result.Written, result.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Renumber", string.Join("\n", result.Failures.Take(30)));
             }
         }

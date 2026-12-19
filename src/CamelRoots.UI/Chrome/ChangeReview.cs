@@ -64,11 +64,11 @@ namespace CamelRoots.UI
 
             var summary = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
             summary.Children.Add(Ui.Banner(
-                changes.Count == 0 ? "Nothing to write: every cell matches the model." : changes.Count + " value" + (changes.Count == 1 ? "" : "s") + " will be written, as one undo step.",
+                changes.Count == 0 ? Tr.T("Nothing to write: every cell matches the model.") : changes.Count == 1 ? Tr.T("1 value will be written, as one undo step.") : Tr.F("{0} values will be written, as one undo step.", changes.Count),
                 changes.Count == 0 ? Tone.Info : Tone.Good));
-            if (set.Errors > 0) summary.Children.Add(Spaced(Ui.Banner(set.Errors + " cell" + (set.Errors == 1 ? "" : "s") + " cannot be written and will be skipped. See the list below.", Tone.Bad)));
-            if (set.Warnings + readNotes.Count > 0) summary.Children.Add(Spaced(Ui.Banner((set.Warnings + readNotes.Count) + " warning" + (set.Warnings + readNotes.Count == 1 ? "" : "s") + ".", Tone.Warn)));
-            if (ignored > 0) summary.Children.Add(Spaced(Ui.Muted(ignored + " edit" + (ignored == 1 ? "" : "s") + " to read-only columns were ignored.")));
+            if (set.Errors > 0) summary.Children.Add(Spaced(Ui.Banner(set.Errors == 1 ? Tr.T("1 cell cannot be written and will be skipped. See the list below.") : Tr.F("{0} cells cannot be written and will be skipped. See the list below.", set.Errors), Tone.Bad)));
+            if (set.Warnings + readNotes.Count > 0) summary.Children.Add(Spaced(Ui.Banner(set.Warnings + readNotes.Count == 1 ? Tr.T("1 warning.") : Tr.F("{0} warnings.", set.Warnings + readNotes.Count), Tone.Warn)));
+            if (ignored > 0) summary.Children.Add(Spaced(Ui.Muted(ignored == 1 ? Tr.T("1 edit to read-only columns was ignored.") : Tr.F("{0} edits to read-only columns were ignored.", ignored))));
 
             UIElement body;
             var changesBlock = Widgets.Fill(grid, ToolWindow.ListHeader("Changes", Ui.Text(changes.Count.ToString(CultureInfo.InvariantCulture), Ui.Small, "Faint")));
@@ -95,7 +95,7 @@ namespace CamelRoots.UI
             SetBody(Widgets.Fill(body, summary));
 
             AddAction(Ui.Button("Cancel", () => { _accepted = false; Close(); }));
-            var write = AddAction(Ui.Button(changes.Count == 0 ? "Nothing to write" : "Write " + changes.Count + " change" + (changes.Count == 1 ? "" : "s"), () => { _accepted = true; Close(); }, Weight.Primary, Glyphs.Tick));
+            var write = AddAction(Ui.Button(changes.Count == 0 ? "Nothing to write" : changes.Count == 1 ? Tr.T("Write 1 change") : Tr.F("Write {0} changes", changes.Count), () => { _accepted = true; Close(); }, Weight.Primary, Glyphs.Tick));
             write.IsEnabled = changes.Count > 0;
         }
 

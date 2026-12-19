@@ -200,8 +200,8 @@ namespace CamelRoots.Tools
 
             int renamed = _results.Count(r => r.Status == RenameStatus.Renamed);
             int blocked = _results.Count(r => r.Status == RenameStatus.Duplicate || r.Status == RenameStatus.Invalid);
-            _count.Text = picked.Count + " ticked of " + _items.Count;
-            Status(blocked > 0 ? blocked + " names would clash or are not allowed; those are skipped." : renamed + " will be renamed.", blocked > 0 ? Tone.Warn : Tone.Neutral);
+            _count.Text = Tr.F("{0} ticked of {1}", picked.Count, _items.Count);
+            Status(blocked > 0 ? Tr.F("{0} names would clash or are not allowed; those are skipped.", blocked) : Tr.F("{0} will be renamed.", renamed), blocked > 0 ? Tone.Warn : Tone.Neutral);
         }
 
         private void Apply()
@@ -212,7 +212,7 @@ namespace CamelRoots.Tools
             var result = _model.Rename(order.ToList(), "CamelRoots rename");
             var failures = result.Failures;
             int renamed = _results.Count(r => r.Status == RenameStatus.Renamed);
-            Status(failures.Count == 0 ? "Renamed " + renamed + "." : "Renamed with " + failures.Count + " failures.", failures.Count == 0 ? Tone.Good : Tone.Warn);
+            Status(failures.Count == 0 ? Tr.F("Renamed {0}.", renamed) : Tr.F("Renamed with {0} failures.", failures.Count), failures.Count == 0 ? Tone.Good : Tone.Warn);
             if (failures.Count > 0) _model.Report("CamelRoots Rename", string.Join("\n", failures.Take(30)));
             Load();
         }

@@ -29,11 +29,11 @@ namespace CamelRoots.Tools
             public ProjectParam Param { get; }
             public bool On { get => _on; set => Set(ref _on, value); }
             public string Name => Param.Name;
-            public string Kind => Param.Instance ? "Instance" : "Type";
+            public string Kind => Tr.T(Param.Instance ? "Instance" : "Type");
             public string Shared => Param.Shared ? "Shared" : "Project";
             public string DataType => Param.DataType;
             public string Group => Param.Group;
-            public string Categories => Param.Categories.Count <= 3 ? string.Join(", ", Param.Categories) : Param.Categories.Count + " categories";
+            public string Categories => Param.Categories.Count <= 3 ? string.Join(", ", Param.Categories) : Tr.F("{0} categories", Param.Categories.Count);
         }
 
         private sealed class NewLine
@@ -111,16 +111,16 @@ namespace CamelRoots.Tools
         {
             _project.Clear();
             foreach (var p in _allProject) if (_search.Matches(p.Name + " " + p.Group + " " + p.Categories)) _project.Add(p);
-            _projectCount.Text = _project.Count + " of " + _allProject.Count;
-            Status(_allProject.Count(p => p.Param.Shared) + " shared and " + _allProject.Count(p => !p.Param.Shared) + " project parameters.");
+            _projectCount.Text = Tr.F("{0} of {1}", _project.Count, _allProject.Count);
+            Status(Tr.F("{0} shared and {1} project parameters.", _allProject.Count(p => p.Param.Shared), _allProject.Count(p => !p.Param.Shared)));
         }
 
         private void RemoveTicked()
         {
             var names = _allProject.Where(p => p.On).Select(p => p.Name).ToList();
             if (names.Count == 0) { Status("Tick the parameters to remove.", Tone.Warn); return; }
-            if (MessageBox.Show(this, "Remove " + ParamDefinitions.Describe(names.Count) + " and every value they hold?\n\n" + string.Join("\n", names.Take(20)) + (names.Count > 20 ? "\n…" : ""),
-                    "Parameter Manager", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+            if (MessageBox.Show(this, Tr.F("Remove {0} and every value they hold?", Params(names.Count)) + "\n\n" + string.Join("\n", names.Take(20)) + (names.Count > 20 ? "\n…" : ""),
+                    Tr.T("Parameter Manager"), MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
             var r = _model.RemoveParameters(names);
             Report(r, "Removed");
             LoadProject();
@@ -175,11 +175,11 @@ namespace CamelRoots.Tools
             if (_file.Length == 0) { Status("Choose a shared parameter file.", Tone.Warn); return; }
             List<SharedDef> defs;
             try { defs = _model.ReadSharedFile(_file); }
-            catch (Exception ex) { Status("Could not read the file: " + ex.Message, Tone.Bad); return; }
+            catch (Exception ex) { Status(Tr.F("Could not read the file: {0}", ex.Message), Tone.Bad); return; }
             var existing = new HashSet<Guid>(_model.ProjectParameters().Where(p => p.Guid.HasValue).Select(p => p.Guid!.Value));
             foreach (var d in defs.OrderBy(d => d.Group).ThenBy(d => d.Name, NaturalComparer.Instance))
                 if (!existing.Contains(d.Guid)) _defs.Add(new PickRow<SharedDef>(d, d.Name, d.DataType + " · " + d.Group));
-            Status(defs.Count + " parameters in " + Path.GetFileName(_file) + "; " + (defs.Count - _defs.Count) + " already in the project.");
+            Status(Tr.F("{0} parameters in {1}; {2} already in the project.", defs.Count, Path.GetFileName(_file), defs.Count - _defs.Count));
         }
 
         private void AddToProject()
@@ -235,9 +235,9 @@ namespace CamelRoots.Tools
             _newLines.Clear();
             foreach (var p in _parsed) _newLines.Add(new NewLine { Name = p.Name, Type = ParamDefinitions.Label(p.Kind), Group = p.Group, Problem = p.Problem ?? "" });
             int ok = _parsed.Count(p => p.Problem == null);
-            _newCount.Text = ok + " of " + _parsed.Count + " can be created";
+            _newCount.Text = Tr.F("{0} of {1} can be created", ok, _parsed.Count);
             if (_file.Length == 0) Status("Choose a shared parameter file on the previous tab first.", Tone.Warn);
-            else Status(_parsed.Count == 0 ? "Paste a list of parameters." : ok == _parsed.Count ? ParamDefinitions.Describe(ok) + " ready." : (_parsed.Count - ok) + " lines have a problem and will be skipped.", ok == _parsed.Count ? Tone.Neutral : Tone.Warn);
+            else Status(_parsed.Count == 0 ? "Paste a list of parameters." : ok == _parsed.Count ? Tr.F("{0} ready.", Params(ok)) : Tr.F("{0} lines have a problem and will be skipped.", _parsed.Count - ok), ok == _parsed.Count ? Tone.Neutral : Tone.Warn);
         }
 
         private void CreateInFile()
@@ -251,12 +251,14 @@ namespace CamelRoots.Tools
             PreviewNew();
         }
 
+        private static string Params(int n) => n == 1 ? Tr.T("1 parameter") : Tr.F("{0} parameters", n);
+
         private void Report(WriteResult r, string verb)
         {
-            if (r.Failures.Count == 0) Status(verb + " " + ParamDefinitions.Describe(r.Written) + ".", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.T(verb) + " " + Params(r.Written) + ".", Tone.Good);
             else
             {
-                Status(verb + " " + r.Written + "; " + r.Failures.Count + " failed.", Tone.Warn);
+                Status(Tr.F("{0} {1}; {2} failed.", Tr.T(verb), r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Parameter Manager", string.Join("\n", r.Failures.Take(30)));
             }
         }

@@ -149,8 +149,8 @@ namespace CamelRoots.Tools
             int ok = SheetList.Validate(_entries, _existing);
             _lines.Clear();
             foreach (var e in _entries) _lines.Add(new Line { Number = e.Number, Name = e.Name, Problem = e.Problem ?? "" });
-            _count.Text = ok + " of " + _entries.Count + " can be created";
-            Status(_entries.Count == 0 ? "Paste a list or switch to a numbered series." : ok == _entries.Count ? "" : (_entries.Count - ok) + (_entries.Count - ok == 1 ? " line has a problem and will be skipped." : " lines have a problem and will be skipped."), ok == _entries.Count ? Tone.Neutral : Tone.Warn);
+            _count.Text = Tr.F("{0} of {1} can be created", ok, _entries.Count);
+            Status(_entries.Count == 0 ? "Paste a list or switch to a numbered series." : ok == _entries.Count ? "" : (_entries.Count - ok == 1 ? Tr.T("1 line has a problem and will be skipped.") : Tr.F("{0} lines have a problem and will be skipped.", _entries.Count - ok)), ok == _entries.Count ? Tone.Neutral : Tone.Warn);
         }
 
         private void Create()
@@ -161,7 +161,7 @@ namespace CamelRoots.Tools
             int made = _model.CreateSheets(good, _titleBlock, _placeholders, f => Progress(f));
             foreach (var e in good) _existing.Add(e.Number);
             Progress(-1);
-            Status("Created " + made + (_placeholders ? " placeholder sheets." : " sheets."), Tone.Good);
+            Status(Tr.F(_placeholders ? "Created {0} placeholder sheets." : "Created {0} sheets.", made), Tone.Good);
             Preview();
         }
 
@@ -195,20 +195,20 @@ namespace CamelRoots.Tools
             _revisions.Clear();
             foreach (var r in all)
             {
-                var name = (r.Number.Length > 0 ? r.Number + " - " : "") + (r.Description.Length > 0 ? r.Description : "Revision " + r.Sequence.ToString(CultureInfo.CurrentCulture));
+                var name = (r.Number.Length > 0 ? r.Number + " - " : "") + (r.Description.Length > 0 ? r.Description : Tr.F("Revision {0}", r.Sequence.ToString(CultureInfo.CurrentCulture)));
                 _revisions.Add(new PickRow<RevisionItem>(r, name, r.Date + (r.Issued ? "  ·  issued" : "")) { On = keepRevisions.Contains(r.Id) });
             }
             _sheets.Clear();
             foreach (var s in _model.SheetRevisions().OrderBy(s => s.Number, Core.Text.NaturalComparer.Instance))
                 _sheets.Add(new PickRow<SheetRevisions>(s, s.Number + " - " + s.Name + (s.IsPlaceholder ? "  (placeholder)" : ""), Summary(s)) { On = keepSheets.Contains(s.Id) });
-            Status(all.Count == 0 ? "The project has no revisions yet. Add them in Sheet Issues/Revisions first." : _sheets.Count + " sheets, " + all.Count + " revisions.", all.Count == 0 ? Tone.Warn : Tone.Neutral);
+            Status(all.Count == 0 ? "The project has no revisions yet. Add them in Sheet Issues/Revisions first." : Tr.F("{0} sheets, {1} revisions.", _sheets.Count, all.Count), all.Count == 0 ? Tone.Warn : Tone.Neutral);
         }
 
         private string Summary(SheetRevisions s)
         {
             string Name(long id) => _revisionById.TryGetValue(id, out var r) ? (r.Number.Length > 0 ? r.Number : r.Sequence.ToString(CultureInfo.CurrentCulture)) : "?";
             var parts = s.Additional.Select(Name).ToList();
-            parts.AddRange(s.FromClouds.Select(id => Name(id) + " (cloud)"));
+            parts.AddRange(s.FromClouds.Select(id => Tr.F("{0} (cloud)", Name(id))));
             return string.Join(", ", parts);
         }
 
@@ -228,10 +228,10 @@ namespace CamelRoots.Tools
             }
             var result = _model.SetSheetRevisions(plan);
             LoadRevisions();
-            if (result.Failures.Count == 0) Status((add ? "Added to " : "Removed from ") + result.Written + (result.Written == 1 ? " sheet." : " sheets."), Tone.Good);
+            if (result.Failures.Count == 0) Status(Tr.F(add ? "Added to {0} sheets." : "Removed from {0} sheets.", result.Written), Tone.Good);
             else
             {
-                Status("Changed " + result.Written + " sheets; " + result.Failures.Count + " could not be changed.", Tone.Warn);
+                Status(Tr.F("Changed {0} sheets; {1} could not be changed.", result.Written, result.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Sheet Maker", string.Join("\n", result.Failures.Take(40)));
             }
         }

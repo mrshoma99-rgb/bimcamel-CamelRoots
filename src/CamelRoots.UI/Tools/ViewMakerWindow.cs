@@ -137,8 +137,8 @@ namespace CamelRoots.Tools
                     if (problem == null) { set.Add(name); _plans.Add(new PlanRequest(l.Item, t.Item, name)); ok++; }
                     _planLines.Add(new NameLine { Name = name, Problem = problem ?? "" });
                 }
-            _planCount.Text = ok + " of " + n + " can be created";
-            Status(n == 0 ? "Tick the levels and the view types." : ok == n ? ok + " views ready." : (n - ok) + " names clash or are not allowed and will be skipped.", ok == n ? Tone.Neutral : Tone.Warn);
+            _planCount.Text = Tr.F("{0} of {1} can be created", ok, n);
+            Status(n == 0 ? "Tick the levels and the view types." : ok == n ? Tr.F("{0} views ready.", ok) : Tr.F("{0} names clash or are not allowed and will be skipped.", n - ok), ok == n ? Tone.Neutral : Tone.Warn);
         }
 
         private void CreatePlans()
@@ -202,7 +202,7 @@ namespace CamelRoots.Tools
         {
             var names = DupNames(out int skipped);
             if (names.Count == 0 && skipped == 0) return "Tick the views to duplicate.";
-            return names.Count + " new views" + (skipped > 0 ? "; " + skipped + " cannot have dependents and will be skipped" : "") + ". Clashing names get (2), (3)…";
+            return (skipped > 0 ? Tr.F("{0} new views; {1} cannot have dependents and will be skipped.", names.Count, skipped) : Tr.F("{0} new views.", names.Count)) + " " + Tr.T("Clashing names get (2), (3)…");
         }
 
         private void Duplicate()
@@ -282,7 +282,7 @@ namespace CamelRoots.Tools
         {
             if (_boxes.Count == 0 && _scopeList != null) return "The project has no scope boxes.";
             int n = ScopeItems().Count;
-            return n == 0 ? "Tick the parent views and the scope boxes." : n + " dependent views will be made.";
+            return n == 0 ? "Tick the parent views and the scope boxes." : Tr.F("{0} dependent views will be made.", n);
         }
 
         private void CreateDependents()
@@ -297,10 +297,10 @@ namespace CamelRoots.Tools
 
         private void Done(WriteResult r, string verb, string what)
         {
-            if (r.Failures.Count == 0) Status(verb + " " + r.Written + " " + what + ".", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.T(verb) + " " + r.Written + " " + Tr.T(what) + ".", Tone.Good);
             else
             {
-                Status(verb + " " + r.Written + " " + what + "; " + r.Failures.Count + " failed.", Tone.Warn);
+                Status(Tr.T(verb) + " " + r.Written + " " + Tr.T(what) + "; " + Tr.F("{0} failed.", r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots View Maker", string.Join("\n", r.Failures.Take(40)));
             }
         }

@@ -159,7 +159,7 @@ namespace CamelRoots.UI
         private void UpdatePreview()
         {
             var p = Pattern;
-            _preview.Text = p.Length == 0 ? "Add tokens below to build the name." : "Preview:  " + (_sample?.Invoke(p) ?? p);
+            _preview.Text = p.Length == 0 ? Tr.T("Add tokens below to build the name.") : Tr.T("Preview:") + "  " + (_sample?.Invoke(p) ?? p);
         }
 
         private string Label(string key)
@@ -218,7 +218,7 @@ namespace CamelRoots.UI
                 if (p.IsToken)
                 {
                     var chip = Chip(Label(p.Text), token: true, removable: true, onRemove: () => { _parts.RemoveAt(index); Commit(); });
-                    chip.ToolTip = "{" + p.Text + "}  ·  drag to move";
+                    chip.ToolTip = "{" + p.Text + "}  ·  " + Tr.T("drag to move");
                     el = chip;
                 }
                 else

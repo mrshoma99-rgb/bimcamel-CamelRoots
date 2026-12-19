@@ -90,7 +90,7 @@ namespace CamelRoots.Tools
             if (_combinedField != null && s.CombinedName.Length > 0) _combinedField.Text = s.CombinedName;
             if (_dwgPick != null && s.DwgSetup.Length > 0) _dwgPick.SelectedItem = s.DwgSetup;
             _job.ImagePixels = s.ImagePixels;
-            Status("Using the setup '" + s.Name + "'.");
+            Status(Tr.F("Using the setup '{0}'.", s.Name));
         }
 
         private void SaveSetup()
@@ -99,13 +99,13 @@ namespace CamelRoots.Tools
             if (string.IsNullOrWhiteSpace(name)) return;
             var s = new ExportSetup { Name = name!.Trim(), Formats = (int)_job.Formats, Folder = _job.Folder, Pattern = _pattern, CombinePdf = _job.CombinePdf, CombinedName = _job.CombinedName, DwgSetup = _job.DwgSetup, ImagePixels = _job.ImagePixels };
             try { _setups = ExportSetups.Save(ExportSetups.DefaultPath, s); }
-            catch (Exception ex) { Status("Could not save the setup: " + ex.Message, Tone.Bad); return; }
+            catch (Exception ex) { Status(Tr.F("Could not save the setup: {0}", ex.Message), Tone.Bad); return; }
             if (_setupPick != null)
             {
                 _setupPick.ItemsSource = new[] { "Current settings" }.Concat(_setups.Select(x => x.Name)).ToList();
                 _setupPick.SelectedItem = s.Name;
             }
-            Status("Saved the setup '" + s.Name + "'.", Tone.Good);
+            Status(Tr.F("Saved the setup '{0}'.", s.Name), Tone.Good);
         }
 
         /// <summary>A one-line question in a small window of the same design.</summary>
@@ -148,7 +148,7 @@ namespace CamelRoots.Tools
                     var ids = new HashSet<long>(hit.Value);
                     _list.Tick(view => ids.Contains(view.Id));
                     int missing = ids.Count - _list.Ticked.Count;
-                    Status(v + ": " + _list.Ticked.Count + " sheets and views ticked." + (missing > 0 ? " " + missing + " in the set can't be printed and were left out." : ""));
+                    Status(Tr.F("{0}: {1} sheets and views ticked.", v, _list.Ticked.Count) + (missing > 0 ? " " + Tr.F("{0} in the set can't be printed and were left out.", missing) : ""));
                 });
                 System.Windows.Automation.AutomationProperties.SetName(_printSet, "Print set");
                 o.Children.Add(_printSet);
@@ -266,9 +266,9 @@ namespace CamelRoots.Tools
         {
             var ticked = _list.Ticked;
             var first = ticked.FirstOrDefault();
-            _example.Text = first == null ? "" : "For example: " + FileFor(first) + Extension();
+            _example.Text = first == null ? "" : Tr.F("For example: {0}", FileFor(first) + Extension());
             int files = Count(ticked);
-            Status(ticked.Count == 0 ? "Tick the sheets and views to export." : _job.Formats == ExportFormat.None ? "Tick at least one format." : files + (files == 1 ? " file" : " files") + " from " + ticked.Count + " sheets and views.");
+            Status(ticked.Count == 0 ? "Tick the sheets and views to export." : _job.Formats == ExportFormat.None ? "Tick at least one format." : files == 1 ? Tr.F("1 file from {0} sheets and views.", ticked.Count) : Tr.F("{0} files from {1} sheets and views.", files, ticked.Count));
         }
 
         private string Extension()
@@ -297,16 +297,16 @@ namespace CamelRoots.Tools
             if (ticked.Count == 0 || _job.Formats == ExportFormat.None) { Changed(); return; }
             if (_job.Folder.Length == 0) { Status("Choose the export folder.", Tone.Warn); return; }
             try { Directory.CreateDirectory(_job.Folder); }
-            catch (Exception ex) { Status("Cannot use that folder: " + ex.Message, Tone.Bad); return; }
+            catch (Exception ex) { Status(Tr.F("Cannot use that folder: {0}", ex.Message), Tone.Bad); return; }
 
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             _job.Items = ticked.Select(v => new KeyValuePair<long, string>(v.Id, NamePattern.Unique(FileFor(v), taken))).ToList();
-            var r = _model.Export(_job, (f, name) => { Progress(f); Status("Exporting " + name + "…"); });
+            var r = _model.Export(_job, (f, name) => { Progress(f); Status(Tr.F("Exporting {0}…", name)); });
             Progress(-1);
-            if (r.Failures.Count == 0) Status("Exported " + r.Written + " files to " + _job.Folder + ".", Tone.Good);
+            if (r.Failures.Count == 0) Status(Tr.F("Exported {0} files to {1}.", r.Written, _job.Folder), Tone.Good);
             else
             {
-                Status("Exported " + r.Written + " files; " + r.Failures.Count + " failed.", Tone.Warn);
+                Status(Tr.F("Exported {0} files; {1} failed.", r.Written, r.Failures.Count), Tone.Warn);
                 _model.Report("CamelRoots Batch Export", string.Join("\n", r.Failures.Take(40)));
             }
         }

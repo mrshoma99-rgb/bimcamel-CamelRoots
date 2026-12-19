@@ -20,7 +20,7 @@ namespace CamelRoots.Tools
         public ViewItem View { get; }
         public bool On { get => _on; set => Set(ref _on, value); }
         public string Name => View.IsSheet ? View.Sheet + " - " + View.Name : View.Name;
-        public string Kind => View.IsTemplate ? "Template · " + View.Kind : View.Kind;
+        public string Kind => View.IsTemplate ? Tr.T("Template") + " · " + Tr.T(View.Kind) : Tr.T(View.Kind);
         public string Level => View.Level;
         public string Template => View.Template;
         public string Sheet => View.IsSheet ? "" : View.Sheet;
@@ -149,7 +149,7 @@ namespace CamelRoots.Tools
         private void Recount()
         {
             if (bulk) return;
-            _count.Text = _all.Count(r => r.On) + " ticked · " + _rows.Count + " of " + _all.Count + " shown";
+            _count.Text = Tr.F("{0} ticked · {1} of {2} shown", _all.Count(r => r.On), _rows.Count, _all.Count);
             _changed?.Invoke();
         }
 
@@ -170,7 +170,7 @@ namespace CamelRoots.Tools
         public static string? Problem(string name, ISet<string> taken)
         {
             if (name.Trim().Length == 0) return "The name is empty.";
-            foreach (var c in name) if (ParamDefinitions.Forbidden.IndexOf(c) >= 0) return "Revit does not allow " + c + " in view names.";
+            foreach (var c in name) if (ParamDefinitions.Forbidden.IndexOf(c) >= 0) return Tr.F("Revit does not allow {0} in view names.", c);
             if (taken.Contains(name)) return "A view of this kind already has this name.";
             return null;
         }
