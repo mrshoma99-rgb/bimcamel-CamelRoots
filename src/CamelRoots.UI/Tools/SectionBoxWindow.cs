@@ -26,7 +26,7 @@ namespace CamelRoots.Tools
         private readonly CheckBox _copy, _isolate, _close;
 
         public SectionBoxWindow(IModel model, IntPtr owner)
-            : base("Section Box", "A section box around the selection", "Fam.Inspect", Glyphs.SectionBox, owner, 520, 560)
+            : base("Section Box", "A section box around the selection", "Fam.Inspect", Glyphs.SectionBox, owner, 760, 560)
         {
             _model = model;
             _views = model.ThreeDViews();

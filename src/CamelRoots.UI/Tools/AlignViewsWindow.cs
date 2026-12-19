@@ -140,6 +140,11 @@ namespace CamelRoots.Tools
             System.Windows.Automation.AutomationProperties.SetName(_viewCombo, "View");
 
             var alignment = Ui.Segments(new[] { "By viewport placement", "By model coordinates" }, 0, i => { _byModel = i == 1; Preview(); }, vertical: true);
+            if (alignment is Panel radios)
+            {
+                if (radios.Children[0] is RadioButton place) place.ToolTip = Tr.T("Lines up the chosen point of each viewport on the sheet. Works for every kind of view.");
+                if (radios.Children[1] is RadioButton coords) coords.ToolTip = Tr.T("Puts the building in the same place on every sheet. Views that are not similar plans fall back to placement.");
+            }
             _byModelRadio = (alignment as Panel)?.Children.OfType<RadioButton>().LastOrDefault();
             var anchor = Ui.Combo(Anchors, Anchors[0], v => { _anchor = (Anchor)Array.IndexOf(Anchors, v); Preview(); }, 160);
             System.Windows.Automation.AutomationProperties.SetName(anchor, "Point");
@@ -150,7 +155,7 @@ namespace CamelRoots.Tools
             _titleCheck = Ui.Check("Align view titles", false, on => _titles = on, "The same viewport type, title position and line length as the reference");
             if (!_model.CanAlignTitles) { _titleCheck.IsEnabled = false; _titleCheck.ToolTip = Tr.T("View titles can be aligned from Revit 2022."); }
 
-            var frame = new Border { Height = 200, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Child = _preview, Margin = new Thickness(0, 4, 0, 0) };
+            var frame = new Border { Height = 170, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Child = _preview, Margin = new Thickness(0, 4, 0, 0) };
             frame.SetResourceReference(Border.BorderBrushProperty, "Bd");
             frame.SetResourceReference(Border.BackgroundProperty, "Card");
 
@@ -161,7 +166,6 @@ namespace CamelRoots.Tools
                 Ui.Eyebrow("Alignment"),
                 alignment,
                 Ui.Labelled("Point", anchor, 60),
-                Ui.Muted("Viewport placement lines up that point of each viewport. Model coordinates put the building in the same place on every sheet; views that are not similar plans fall back to placement."),
                 Ui.Divider(),
                 _scopeCheck, _scopeName, _titleCheck,
                 Ui.Divider(),
@@ -192,7 +196,7 @@ namespace CamelRoots.Tools
             if (_byModelRadio != null)
             {
                 _byModelRadio.IsEnabled = plan;
-                _byModelRadio.ToolTip = plan ? null : Tr.T("Model coordinates need a plan view with an active crop as the reference.");
+                _byModelRadio.ToolTip = plan ? Tr.T("Puts the building in the same place on every sheet. Views that are not similar plans fall back to placement.") : Tr.T("Model coordinates need a plan view with an active crop as the reference.");
                 if (!plan && _byModelRadio.IsChecked == true && _byModelRadio.Parent is Panel p && p.Children[0] is RadioButton first) first.IsChecked = true;
             }
             if (_scopeCheck != null && _scopeName != null)
@@ -220,9 +224,7 @@ namespace CamelRoots.Tools
             var set = Ui.Combo(setNames, setNames[0], v => { var hit = _sets.FirstOrDefault(s => s.Key == v); _set = hit.Key == null ? null : new HashSet<long>(hit.Value); Refilter(); }, 220);
             System.Windows.Automation.AutomationProperties.SetName(set, "View/Sheet Set");
             var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search");
-            var all = Ui.Button("Expand all", () => { foreach (var s in _tree) s.Expanded = true; Refilter(); }, Weight.Quiet);
-            var none = Ui.Button("Collapse all", () => { foreach (var s in _tree) s.Expanded = false; Refilter(); }, Weight.Quiet);
-            var bar = Widgets.Toolbar(search, set, all, none);
+            var bar = Widgets.Toolbar(search, set);
 
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = _rows;

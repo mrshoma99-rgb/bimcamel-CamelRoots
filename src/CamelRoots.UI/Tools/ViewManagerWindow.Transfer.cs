@@ -255,7 +255,9 @@ namespace CamelRoots.Tools
             g.ItemsSource = _rangeRows;
             g.Columns.Add(Ui.CheckColumn("On"));
             g.Columns.Add(Widgets.StateColumn());
-            g.Columns.Add(ReadOnly("View Name", nameof(RangeRow.Name), 1, star: true));
+            var nameCol = ReadOnly("View Name", nameof(RangeRow.Name), 1, star: true);
+            nameCol.MinWidth = 170;
+            g.Columns.Add(nameCol);
             g.Columns.Add(ReadOnly("View Type", nameof(RangeRow.Kind), 110));
             foreach (var (h, lv, off) in new[] { ("Top", nameof(RangeRow.TopLevel), nameof(RangeRow.TopOffset)), ("Cut Plane", nameof(RangeRow.CutLevel), nameof(RangeRow.CutOffset)), ("Bottom", nameof(RangeRow.BottomLevel), nameof(RangeRow.BottomOffset)), ("View Depth", nameof(RangeRow.DepthLevel), nameof(RangeRow.DepthOffset)) })
             {
@@ -264,11 +266,14 @@ namespace CamelRoots.Tools
                     Header = Tr.T(h),
                     ItemsSource = _levelChoices,
                     SelectedItemBinding = new System.Windows.Data.Binding(lv) { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged },
-                    Width = 120,
+                    Width = 112,
+                    ElementStyle = Ui.CenteredCombo(),
                 });
-                g.Columns.Add(Ui.Column(Tr.F("{0} offset (mm)", Tr.T(h)), off, 100));
+                g.Columns.Add(Ui.Column("Offset", off, 72));
             }
-            g.Columns.Add(ReadOnly("", nameof(RangeRow.Problem), 200));
+            var problem = ReadOnly("", nameof(RangeRow.Problem), 1, star: true);
+            problem.MinWidth = 150;
+            g.Columns.Add(problem);
             g.BeginningEdit += (s, e) => { if (e.Row.Item is RangeRow r && r.Locked) e.Cancel = true; };
             var note = Ui.Muted("Offsets are in millimetres from the level beside them. Revit keeps top over cut plane over bottom over view depth; a range that breaks that is flagged and left out. Views whose template sets the range are locked.");
             note.Margin = new Thickness(0, 0, 0, 8);

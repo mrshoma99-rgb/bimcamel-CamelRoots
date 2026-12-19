@@ -45,7 +45,7 @@ namespace CamelRoots.Tools
         private TextBlock? _what;
 
         public HideAcrossViewsWindow(IModel model, IntPtr owner)
-            : base("Hide Across Views", "Hide the selection in many views at once", "Fam.Views", Glyphs.Hide, owner, 900, 640)
+            : base("Hide Across Views", "Hide the selection in many views at once", "Fam.Views", Glyphs.Hide, owner, 1060, 680)
         {
             _model = model;
             _selection = model.Selection;

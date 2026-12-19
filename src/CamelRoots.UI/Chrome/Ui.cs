@@ -681,6 +681,16 @@ namespace CamelRoots.UI
             return c;
         }
 
+        /// <summary>The read-only face of a combo cell, centred like the text cells beside it.</summary>
+        public static Style CenteredCombo()
+        {
+            var st = new Style(typeof(ComboBox));
+            st.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
+            st.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
+            st.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(4, 0, 4, 0)));
+            return st;
+        }
+
         public static DataGridCheckBoxColumn CheckColumn(string binding, string header = "")
         {
             // Centred in the row, in both the shown and the editing state, so the box never rides

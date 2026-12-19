@@ -102,12 +102,24 @@ namespace CamelRoots.UI
             DockPanel.SetDock(profiles, Dock.Right);
             strip.Children.Add(profiles);
 
-            var titles = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            titles.Children.Add(Ui.Text(title, 16, "OnFam", FontWeights.SemiBold));
+            // The tool name never shortens; the purpose trims, and in a narrow window the purpose
+            // and then the version give way so the name always reads whole.
+            var titles = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center };
+            var name = Ui.Text(title, 16, "OnFam", FontWeights.SemiBold);
+            DockPanel.SetDock(name, Dock.Left);
+            titles.Children.Add(name);
             var sub = Ui.Text(purpose, Ui.Small, "OnFamMuted");
             sub.Margin = new Thickness(12, 2, 0, 0);
+            sub.TextTrimming = TextTrimming.CharacterEllipsis;
+            sub.VerticalAlignment = VerticalAlignment.Center;
+            sub.ToolTip = purpose;
             titles.Children.Add(sub);
             strip.Children.Add(titles);
+            SizeChanged += (s, e) =>
+            {
+                brand.Visibility = ActualWidth < 1000 ? Visibility.Collapsed : Visibility.Visible;
+                sub.Visibility = ActualWidth < 860 ? Visibility.Collapsed : Visibility.Visible;
+            };
 
             var stripBg = new Border { Child = strip };
             stripBg.SetResourceReference(Border.BackgroundProperty, family);

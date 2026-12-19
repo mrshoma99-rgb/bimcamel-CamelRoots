@@ -1138,3 +1138,6 @@ Separator = Separatore
 Start = Inizio
 Custom field = Campo personalizzato
 Default field separator = Separatore di campo predefinito
+Offset = Offset
+Lines up the chosen point of each viewport on the sheet. Works for every kind of view. = Allinea il punto scelto di ogni finestra sulla tavola. Vale per ogni tipo di vista.
+Puts the building in the same place on every sheet. Views that are not similar plans fall back to placement. = Mette l'edificio nello stesso punto su ogni tavola. Le viste che non sono piante simili usano il posizionamento.
