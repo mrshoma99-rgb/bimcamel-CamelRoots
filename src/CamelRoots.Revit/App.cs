@@ -64,8 +64,13 @@ namespace CamelRoots
                     "Find and replace (with patterns), prefixes, suffixes, numbering tokens and case. Names that would " +
                     "clash or that Revit does not allow are flagged before anything is written.");
                 Add(model, "FamilyEditor", "Family\nEditor", typeof(Commands.FamilyEditorCommand), Glyphs.FamilyEditor, "Fam.Model",
-                    "Edit family types and parameters across many loaded families at once.",
-                    "One row per family type, edited in a grid; every change is reviewed, written into each family and loaded back.");
+                    "Keep a family library: export, import, rename, set worksets and check family health.",
+                    "Export loaded families to library folders, load them back by folder, rename families and types in bulk, " +
+                    "place them on worksets by rules, check each family for problems, and edit or rename family parameters.");
+                Add(model, "ProjectStandards", "Project\nStandards", typeof(Commands.ProjectStandardsCommand), Glyphs.Copy, "Fam.Model",
+                    "Copy families, templates, sheets and styles from one open project into others.",
+                    "Pick a source project, tick what to copy and the target projects, rename on the way if needed, " +
+                    "and choose per item whether to overwrite or skip what the target already has.");
                 Add(model, "ModelAudit", "Model\nAudit", typeof(Commands.ModelAuditCommand), Glyphs.ModelAudit, "Fam.Model",
                     "Unused families, views on no sheet and warnings, in one report.",
                     "Purge unused families and types, delete loose views, select the elements behind each kind of warning, " +

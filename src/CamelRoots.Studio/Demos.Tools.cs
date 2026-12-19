@@ -1,3 +1,4 @@
+using CamelRoots.Core.Families;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -232,21 +233,71 @@ namespace CamelRoots.Tools
 
     internal sealed partial class FamilyEditorWindow
     {
-        internal void Demo(string[] families, string[] parameters)
+        private const string DemoRepo = @"C:\BIMCamel\Family Library";
+
+        internal void DemoExport()
         {
-            foreach (var f in _families) f.On = families.Contains(f.Name);
-            LoadParams();
-            foreach (var p in _params) p.On = parameters.Contains(p.Name);
+            if (!_prefs.Repositories.Contains(DemoRepo)) _prefs.Repositories.Add(DemoRepo);
+            LoadExportRows();
+            foreach (var r in _exportAll.Skip(4)) r.On = false;
+            ShowTab(0);
+        }
+
+        internal void DemoImport()
+        {
+            if (!_prefs.Repositories.Contains(DemoRepo)) _prefs.Repositories.Add(DemoRepo);
+            RefreshRepoNames();
+            DemoLibrary = new List<LibraryEntry>();
+            foreach (var (folder, name) in new[] {
+                ("Doors", "Single-Flush"), ("Doors", "Single-Flush Vision"), ("Doors", "Double-Glass"), ("Doors", "Sliding Door"),
+                ("Furniture", "Desk"), ("Furniture", "Chair-Task"), ("Furniture", "Table-Meeting"),
+                ("Lighting Fixtures", "Downlight-Round"), ("Lighting Fixtures", "Linear Pendant"),
+                ("Windows", "Fixed"), ("Windows", "Casement Double") })
+                DemoLibrary.Add(new LibraryEntry { Repository = DemoRepo, Folder = folder, Path = System.IO.Path.Combine(DemoRepo, folder, name + ".rfa") });
+            ShowTab(1);
+            ScanImport();
+            foreach (var r in _importAll.Take(3)) r.On = true;
+            CountImport();
+        }
+
+        internal void DemoEdit()
+        {
+            ShowTab(2);
+            foreach (var r in _nameAll.Where(r => r.Family.StartsWith("Single", StringComparison.Ordinal)))
+                r.Family = "BC_" + r.Family;
+            CountNames();
+        }
+
+        internal void DemoWorksets()
+        {
+            ShowTab(3);
+            var first = _wsAll.Take(3).ToList();
+            foreach (var r in first) { r.On = true; if (_wsNames.Count > 1) r.Workset = _wsNames[1]; }
+            CountWs();
+        }
+
+        internal void DemoHealth()
+        {
+            ShowTab(4);
+            RunHealth();
         }
 
         internal void DemoRename(string[] families, string find, string with)
         {
             foreach (var f in _families) f.On = families.Contains(f.Name);
             LoadParams();
-            ShowTab(1);
+            ShowTab(6);
             if (_findField != null && _withField != null) { _withField.Text = with; _findField.Text = find; }
             var height = _renames.FirstOrDefault(r => r.Current == "Height");
             if (height != null) { height.Next = "Leaf Height"; CheckRenames(); }
+        }
+
+        internal void DemoValues(string[] families, string[] parameters)
+        {
+            foreach (var f in _families) f.On = families.Contains(f.Name);
+            LoadParams();
+            foreach (var p in _params) p.On = parameters.Contains(p.Name);
+            ShowTab(5);
         }
     }
 

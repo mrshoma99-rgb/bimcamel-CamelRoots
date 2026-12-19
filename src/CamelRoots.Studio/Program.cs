@@ -64,8 +64,15 @@ namespace CamelRoots.Studio
             ("points", "Points: export coordinates", PointsExport),
             ("points-place", "Points: place points", PointsPlace),
             ("point-clouds", "Points: point clouds", PointClouds),
-            ("family-editor", "Family Editor", FamilyEditor),
+            ("family-editor", "Family Editor: export to library", FamilyEditorExport),
+            ("family-editor-import", "Family Editor: import from library", FamilyEditorImport),
+            ("family-editor-edit", "Family Editor: edit names", FamilyEditorEdit),
+            ("family-editor-worksets", "Family Editor: worksets", FamilyEditorWorksets),
+            ("family-editor-health", "Family Editor: health check", FamilyEditorHealth),
+            ("family-editor-values", "Family Editor: parameter values", FamilyEditorValues),
             ("family-editor-rename", "Family Editor: rename parameters", FamilyEditorRename),
+            ("project-standards", "Project Standards", ProjectStandards),
+            ("project-standards-modify", "Project Standards: modify names", ProjectStandardsModify),
             ("table-import-key", "Table Import: into a key schedule", TableImportKey),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
@@ -420,12 +427,20 @@ namespace CamelRoots.Studio
             return w;
         }
 
-        private static Window FamilyEditor()
+        private static FamilyEditorWindow NewFamilyEditor() => new FamilyEditorWindow(NoSelection(), IntPtr.Zero);
+        private static Window FamilyEditorExport() { var w = NewFamilyEditor(); w.DemoExport(); return w; }
+        private static Window FamilyEditorImport() { var w = NewFamilyEditor(); w.DemoImport(); return w; }
+        private static Window FamilyEditorEdit() { var w = NewFamilyEditor(); w.DemoEdit(); return w; }
+        private static Window FamilyEditorWorksets() { var w = NewFamilyEditor(); w.DemoWorksets(); return w; }
+        private static Window FamilyEditorHealth() { var w = NewFamilyEditor(); w.DemoHealth(); return w; }
+        private static Window FamilyEditorValues()
         {
-            var w = new FamilyEditorWindow(NoSelection(), IntPtr.Zero);
-            w.Demo(new[] { "Single-Flush", "Single-Flush Vision", "Double-Glass" }, new[] { "Width", "Height", "Fire Rating", "Manufacturer" });
+            var w = NewFamilyEditor();
+            w.DemoValues(new[] { "Single-Flush", "Single-Flush Vision", "Double-Glass" }, new[] { "Width", "Height", "Fire Rating", "Manufacturer" });
             return w;
         }
+        private static Window ProjectStandards() { var w = new ProjectStandardsWindow(NoSelection(), IntPtr.Zero); w.Demo(); return w; }
+        private static Window ProjectStandardsModify() { var w = new ProjectStandardsWindow(NoSelection(), IntPtr.Zero); w.DemoModify(); return w; }
 
         private static Window FamilyEditorRename()
         {

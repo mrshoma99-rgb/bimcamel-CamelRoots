@@ -533,4 +533,98 @@ namespace CamelRoots.Model
         /// <summary>Rename family parameters (old to new) in every family that has them, then load each back.</summary>
         WriteResult RenameFamilyParameters(IReadOnlyList<long> families, IReadOnlyList<KeyValuePair<string, string>> renames, Action<double>? progress = null);
     }
+
+    // ── Family library ──
+
+    internal enum FamilyKind { Loadable, System, ModelGroup, Assembly }
+
+    /// <summary>One family type, as the Export, Edit and Health tabs list them.</summary>
+    internal sealed class FamilyTypeRow
+    {
+        public long FamilyId;
+        public long TypeId;
+        public string Family = "";
+        public string Type = "";
+        public string Category = "";
+        public FamilyKind Kind;
+        /// <summary>The linked model it comes from; empty for the open model.</summary>
+        public string Link = "";
+        /// <summary>The id of that link instance, or -1.</summary>
+        public long LinkId = -1;
+    }
+
+    /// <summary>One element and its workset, for the Worksets tab.</summary>
+    internal sealed class WorksetRow
+    {
+        public long Id;
+        public string Category = "";
+        public string Family = "";
+        public string Type = "";
+        public string Level = "";
+        public long Workset;
+        public bool ReadOnly;
+    }
+
+    internal interface IFamilyLibraryModel
+    {
+        /// <summary>The Revit year this add-in runs in.</summary>
+        int RevitYear { get; }
+        /// <summary>Family types in the scope; with links, the loadable families of loaded links too.</summary>
+        List<FamilyTypeRow> FamilyTypes(Scope scope, bool includeLinks);
+        /// <summary>Rename families and types: id to new name, in one transaction.</summary>
+        WriteResult RenameFamilyNames(IReadOnlyList<KeyValuePair<long, string>> renames);
+        /// <summary>
+        /// Save each family to its planned path. A file there saved by a newer Revit is kept and
+        /// the family is saved under <see cref="Core.Families.FamilyLibrary.Versioned"/> instead
+        /// (listed in Notes). Revit's numbered backups are moved to zBackup or deleted.
+        /// </summary>
+        WriteResult ExportFamilies(IReadOnlyList<Core.Families.ExportTarget> rows, Core.Families.LibraryPrefs prefs, Action<double>? progress = null);
+        /// <summary>The Revit year each family file was saved in, 0 when unknown.</summary>
+        Dictionary<string, int> FileYears(IReadOnlyList<string> paths);
+        /// <summary>Load the family files into the project, overwriting families of the same name.</summary>
+        WriteResult LoadFamilies(IReadOnlyList<string> paths, Action<double>? progress = null);
+
+        bool IsWorkshared { get; }
+        List<KeyValuePair<string, long>> Worksets();
+        WriteResult CreateWorkset(string name);
+        WriteResult RenameWorkset(long id, string name);
+        /// <summary>Elements of the categories in the scope with their workset.</summary>
+        List<WorksetRow> ElementWorksets(Scope scope, IReadOnlyCollection<long> categories);
+        WriteResult SetWorksets(IReadOnlyList<KeyValuePair<long, long>> elementToWorkset);
+
+        /// <summary>Open each family once and check it; the result is per family type.</summary>
+        Dictionary<long, Core.Families.HealthResult> CheckHealth(IReadOnlyList<FamilyTypeRow> types, Action<double>? progress, Func<bool> cancelled);
+    }
+
+    // ── Project Standards ──
+
+    /// <summary>A project open in this Revit session.</summary>
+    internal sealed class OpenProject
+    {
+        public string Key = "";
+        public string Title = "";
+        public bool IsActive;
+    }
+
+    /// <summary>Something Project Standards can copy: a view, a sheet, a template, a type, a family…</summary>
+    internal sealed class StandardItem
+    {
+        public long Id;
+        public string Group = "";
+        public string Name = "";
+        public bool CanRename = true;
+    }
+
+    internal enum ClashChoice { Skip, Overwrite }
+
+    internal interface IStandardsModel
+    {
+        List<OpenProject> OpenProjects();
+        List<StandardItem> StandardItems(string project);
+        WriteResult RenameStandards(string project, IReadOnlyList<KeyValuePair<long, string>> renames);
+        /// <summary>For each target, the items whose name is already used there by the same kind of element.</summary>
+        Dictionary<string, List<long>> Clashes(string source, IReadOnlyList<long> items, IReadOnlyList<string> targets);
+        /// <summary>Copy the items into each target. Clashing items are skipped or overwritten as chosen per target and item.</summary>
+        WriteResult Transfer(string source, IReadOnlyList<long> items, IReadOnlyList<string> targets, Func<string, long, ClashChoice> onClash, Action<double>? progress = null);
+    }
 }

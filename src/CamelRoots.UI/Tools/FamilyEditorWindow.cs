@@ -41,17 +41,40 @@ namespace CamelRoots.Tools
         private UIElement? _editTab, _renameTab;
 
         public FamilyEditorWindow(IModel model, IntPtr owner)
-            : base("Family Editor", "Family types and parameters across many families", "Fam.Model", Glyphs.FamilyEditor, owner)
+            : base("Family Editor", "Export, import, rename and check families", "Fam.Model", Glyphs.FamilyEditor, owner, 1180, 760)
         {
             _model = model;
             foreach (var f in model.Families().OrderBy(f => f.Category, StringComparer.CurrentCultureIgnoreCase).ThenBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase))
                 _families.Add(new PickRow<FamilyItem>(f, f.Name, f.Category, f.Types));
-            AddTab("Edit values", () => _editTab ??= Build());
-            AddTab("Rename parameters", () => _renameTab ??= BuildRename());
-            AddAction(Ui.Button("Read parameters", LoadParams, glyph: Glyphs.Find, tip: "Open the ticked families and list their parameters"));
-            AddAction(Ui.Button("Edit types", Edit, Weight.Primary, Glyphs.Table), 0);
-            AddAction(Ui.Button("Rename in families", Rename, Weight.Primary, Glyphs.Rename, "Rename the parameters in every ticked family that has them"), 1);
-            Status(Tr.F("{0} editable families in the project. Tick some, then Read parameters.", _families.Count));
+            AddTab("Export", ExportTab);
+            AddTab("Import", ImportTab);
+            AddTab("Edit", NamesTab);
+            AddTab("Worksets", WorksetsTab);
+            AddTab("Health", HealthTab);
+            AddTab("Parameter Values", () => _editTab ??= Build());
+            AddTab("Rename Parameters", () => _renameTab ??= BuildRename());
+            AddAction(Ui.Button("Export", Export, Weight.Primary, Glyphs.Save, "Save the ticked families to their repository folders"), 0);
+            AddAction(Ui.Button("Import", Import, Weight.Primary, Glyphs.Add, "Load the ticked family files into the project"), 1);
+            AddAction(Ui.Button("Undo", UndoNames, Weight.Secondary, Glyphs.Undo, "Take back the last name change"), 2);
+            AddAction(Ui.Button("Apply", ApplyNames, Weight.Primary, Glyphs.Tick, "Write the new names to the model"), 2);
+            AddAction(Ui.Button("Apply", ApplyWorksets, Weight.Primary, Glyphs.Tick, "Move the changed elements to their worksets"), 3);
+            AddAction(Ui.Button("Read parameters", LoadParams, glyph: Glyphs.Find, tip: "Open the ticked families and list their parameters"), 5, 6);
+            AddAction(Ui.Button("Edit types", Edit, Weight.Primary, Glyphs.Table), 5);
+            AddAction(Ui.Button("Rename in families", Rename, Weight.Primary, Glyphs.Rename, "Rename the parameters in every ticked family that has them"), 6);
+        }
+
+        protected override void OnTabShown(int index)
+        {
+            _shownTab = index;
+            switch (index)
+            {
+                case 0: CountExport(); break;
+                case 1: CountImport(); break;
+                case 2: CountNames(); break;
+                case 3: CountWs(); break;
+                case 4: Status(_health.Any(h => h.Status.Length > 0) ? "" : Tr.F("{0} family types. Run Health Check to check them.", _health.Count)); break;
+                default: Status(Tr.F("{0} editable families in the project. Tick some, then Read parameters.", _families.Count)); break;
+            }
         }
 
         private UIElement Build()

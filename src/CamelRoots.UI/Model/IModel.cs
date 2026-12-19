@@ -78,6 +78,8 @@ namespace CamelRoots.Model
     {
         public int Written;
         public List<string> Failures { get; } = new List<string>();
+        /// <summary>Things worth telling that are not failures, such as a file saved under another name.</summary>
+        public List<string> Notes { get; } = new List<string>();
     }
 
     /// <summary>A loaded Revit link whose elements can be read (never written).</summary>
@@ -152,7 +154,7 @@ namespace CamelRoots.Model
     /// Calls happen on the UI thread while a tool window is modal over Revit, which is Revit's
     /// API thread, so the Revit implementation can read and write directly.
     /// </summary>
-    internal interface IModel : IParameterModel, IViewModel, IAlignModel, IExportModel, ITableModel, IPointModel, IScheduleModel, IFamilyModel, ISheetModel, IAuditModel, IIdsModel, ISectionBoxModel
+    internal interface IModel : IParameterModel, IViewModel, IAlignModel, IExportModel, ITableModel, IPointModel, IScheduleModel, IFamilyModel, ISheetModel, IAuditModel, IIdsModel, ISectionBoxModel, IFamilyLibraryModel, IStandardsModel
     {
         /// <summary>The document's title, without extension.</summary>
         string Title { get; }
