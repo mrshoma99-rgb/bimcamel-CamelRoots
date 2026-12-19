@@ -1,0 +1,100 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    CamelRoots for Revit: the add-in. One DLL per Revit release.
+
+    Build:  dotnet build src/CamelRoots.Revit -c Release -p:RevitYear=2027
+
+    RevitYear (default 2024, see Directory.Build.props) picks the API reference package and the
+    runtime:
+        2020 - 2024  .NET Framework 4.8
+        2025 - 2026  .NET 8
+        2027         .NET 10
+    An add-in built for one release does not load reliably in another, so the bundle carries one
+    build per year.
+
+    Everything that can be written without the Revit API lives in CamelRoots.Core and is unit
+    tested on Linux. This project holds the Revit adapters and the WPF windows.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework Condition="'$(RevitYear)' &lt; '2025'">net48</TargetFramework>
+    <TargetFramework Condition="'$(RevitYear)' &gt;= '2025' And '$(RevitYear)' &lt; '2027'">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(RevitYear)' &gt;= '2027'">net10.0-windows</TargetFramework>
+
+    <UseWPF>true</UseWPF>
+    <AssemblyName>CamelRoots</AssemblyName>
+    <RootNamespace>CamelRoots</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputType>Library</OutputType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- WPF on .NET 5+ would otherwise add the WinForms and WPF global usings. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- API-level switches. Each constant means "this release or newer". -->
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2021'">$(DefineConstants);REVIT2021_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2022'">$(DefineConstants);REVIT2022_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2023'">$(DefineConstants);REVIT2023_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2024'">$(DefineConstants);REVIT2024_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2025'">$(DefineConstants);REVIT2025_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2026'">$(DefineConstants);REVIT2026_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitYear)' &gt;= '2027'">$(DefineConstants);REVIT2027_OR_GREATER</DefineConstants>
+
+    <!-- Compile against a local install instead of NuGet:  -p:RevitDir="C:\Program Files\Autodesk\Revit 2027" -->
+    <UseLocalRevit Condition="'$(RevitDir)' != ''">true</UseLocalRevit>
+    <BundleRoot>$(APPDATA)\Autodesk\ApplicationPlugins\CamelRoots.bundle</BundleRoot>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+
+  <!-- Revit API reference assemblies (metadata only). Never copied into the output: Revit
+       supplies its own at run time. -->
+  <ItemGroup Condition="'$(UseLocalRevit)' != 'true'">
+    <PackageReference Include="Autodesk.Revit.Sdk.Refs.$(RevitYear)" Version="2.0.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalRevit)' == 'true'">
+    <Reference Include="RevitAPI"><HintPath>$(RevitDir)\RevitAPI.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="RevitAPIUI"><HintPath>$(RevitDir)\RevitAPIUI.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+
+  <!-- The Revit-free engine is compiled into this assembly rather than referenced, so the bundle
+       ships one DLL per year and nothing can load a mismatched copy of the engine. -->
+  <ItemGroup>
+    <Compile Include="..\CamelRoots.Core\**\*.cs" Exclude="..\CamelRoots.Core\obj\**;..\CamelRoots.Core\bin\**" LinkBase="Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="CamelRoots.addin.template" />
+    <Resource Include="Resources\camel_32.png" />
+  </ItemGroup>
+
+  <!-- The .addin manifest, generated beside the DLL. AddInId must never change. -->
+  <Target Name="GenerateAddinManifest" AfterTargets="Build">
+    <PropertyGroup>
+      <AddinText>$([System.IO.File]::ReadAllText('$(ProjectDir)CamelRoots.addin.template').Replace('{ASSEMBLY}', '$(AssemblyName).dll'))</AddinText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(OutputPath)CamelRoots.addin" Lines="$(AddinText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <!-- Debug builds on Windows deploy into the per-user bundle, into this year's folder only. -->
+  <Target Name="DeployToBundle" AfterTargets="GenerateAddinManifest" Condition="'$(Configuration)' == 'Debug' And '$(OS)' == 'Windows_NT'">
+    <PropertyGroup><YearDir>$(BundleRoot)\Contents\$(RevitYear)</YearDir></PropertyGroup>
+    <MakeDir Directories="$(YearDir)" />
+    <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;$(OutputPath)CamelRoots.addin" DestinationFolder="$(YearDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(OutputPath)$(AssemblyName).pdb" DestinationFolder="$(YearDir)" SkipUnchangedFiles="true" ContinueOnError="true" />
+    <Copy SourceFiles="$(ProjectDir)..\..\dist\CamelRoots.bundle\PackageContents.xml" DestinationFolder="$(BundleRoot)" SkipUnchangedFiles="true" />
+    <Message Text="CamelRoots ($(RevitYear), $(TargetFramework)) deployed to $(YearDir)" Importance="High" />
+  </Target>
+
+</Project>

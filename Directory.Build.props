@@ -1,0 +1,28 @@
+<Project>
+  <!-- Shared by every project in the repository. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Company>BIMCamel</Company>
+    <Product>CamelRoots</Product>
+    <Authors>BIMCamel</Authors>
+    <Copyright>Copyright (c) 2026 BIMCamel</Copyright>
+    <RepositoryUrl>https://github.com/mrshoma99-rgb/bimcamel-CamelRoots</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- Allows the Windows-only projects to compile on Linux and macOS for local checks.
+         Releases are still built on windows-latest. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- Version: dist/RELEASE_VERSION is the single source of truth. An explicit -p:Version wins. -->
+  <PropertyGroup>
+    <_ReleaseVersionFile>$(MSBuildThisFileDirectory)dist/RELEASE_VERSION</_ReleaseVersionFile>
+    <Version Condition="'$(Version)' == '' And Exists('$(_ReleaseVersionFile)')">$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(_ReleaseVersionFile)')), '[^0-9.]', ''))</Version>
+  </PropertyGroup>
+
+  <!-- .NET Framework reference assemblies from NuGet, so net48 builds anywhere. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

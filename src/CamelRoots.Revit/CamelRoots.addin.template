@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Revit add-in manifest, written beside the DLL in each year folder of the bundle.
+  {ASSEMBLY} is filled in by the GenerateAddinManifest target.
+  AddInId must never change: Revit keys the add-in's identity on it.
+-->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>CamelRoots</Name>
+    <Assembly>{ASSEMBLY}</Assembly>
+    <AddInId>967182a0-8959-4190-9e82-b00bf094ba83</AddInId>
+    <FullClassName>CamelRoots.App</FullClassName>
+    <VendorId>BIMC</VendorId>
+    <VendorDescription>BIMCamel, https://bimcamel.com</VendorDescription>
+  </AddIn>
+</RevitAddIns>

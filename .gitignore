@@ -1,0 +1,11 @@
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+.vs/
+.idea/
+staging/
+TestResults/
+*.nupkg
+Thumbs.db
+.DS_Store

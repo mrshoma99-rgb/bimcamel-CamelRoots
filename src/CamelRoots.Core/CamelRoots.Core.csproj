@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Revit-free engine: spreadsheet IO, the parameter round-trip and its diff, filter rules,
+    numbering, renaming, sheet series and shared parameter files.
+
+    No reference to the Revit API or WPF, on purpose. Everything here is unit tested on Linux by
+    tests/CamelRoots.Core.Tests. The add-in compiles these sources into its own assembly (see
+    CamelRoots.Revit.csproj), so this project is only built for the tests and for net48 parity.
+  -->
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>CamelRoots.Core</RootNamespace>
+    <AssemblyName>CamelRoots.Core</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+</Project>
