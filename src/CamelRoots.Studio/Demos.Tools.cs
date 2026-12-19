@@ -31,6 +31,13 @@ namespace CamelRoots.Tools
             var p = _params.FirstOrDefault(x => x.Name == parameter);
             if (_paramGrid != null && p != null) _paramGrid.SelectedItem = p;
         }
+
+        internal void DemoWhere(bool matchAll, params Core.Filtering.Condition[] conditions)
+        {
+            var g = new Core.Filtering.RuleGroup { MatchAll = matchAll };
+            g.Conditions.AddRange(conditions);
+            _where.Load(g);
+        }
     }
 
     internal sealed partial class ViewMakerWindow
@@ -121,6 +128,13 @@ namespace CamelRoots.Tools
 
     internal sealed partial class DataLinkWindow
     {
+        internal void DemoLink(string link)
+        {
+            if (_sourceCombo == null) return;
+            foreach (var item in _sourceCombo.Items)
+                if (item is string s && s.StartsWith(link, StringComparison.Ordinal)) { _sourceCombo.SelectedItem = s; break; }
+        }
+
         internal void DemoSchedules(string[] names)
         {
             ShowTab(2);

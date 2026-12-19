@@ -202,8 +202,28 @@ namespace CamelRoots.Studio
 
         // ── IModel ──
 
-        public string Title => "Riverside Office - Central";
-        public IReadOnlyList<long> Selection => SelectionIds;
+        private string _title = "Riverside Office - Central";
+        private HashSet<string>? _onlyCategories;
+        public string Title => _title;
+        public IReadOnlyList<long> Selection => IsReadOnly ? (IReadOnlyList<long>)Array.Empty<long>() : SelectionIds;
+        public bool IsReadOnly { get; private set; }
+
+        private static readonly (long Id, string Name, int Instances, string[] Categories)[] SampleLinks =
+        {
+            (900001, "Riverside Office - Structure", 1, new[] { "Structural Columns", "Floors", "Walls" }),
+            (900002, "Riverside Office - MEP", 2, new[] { "Ducts", "Pipes", "Lighting Fixtures", "Plumbing Fixtures" }),
+        };
+
+        public List<LinkSource> Links() =>
+            IsReadOnly ? new List<LinkSource>() : SampleLinks.Select(l => new LinkSource(l.Id, l.Name, l.Instances)).ToList();
+
+        public IModel? OpenLink(long linkId)
+        {
+            foreach (var l in SampleLinks)
+                if (l.Id == linkId)
+                    return new SampleModel { _title = l.Name, IsReadOnly = true, _onlyCategories = new HashSet<string>(l.Categories) };
+            return null;
+        }
 
         public List<CategoryInfo> Categories(Scope scope, bool includeAnnotation)
         {
@@ -212,6 +232,8 @@ namespace CamelRoots.Studio
             foreach (var c in _categories)
             {
                 if (c.IsAnnotation && !includeAnnotation) continue;
+                if (_onlyCategories != null && !_onlyCategories.Contains(c.Name)) continue;
+                if (IsReadOnly) scope = Scope.WholeModel;
                 var copy = new CategoryInfo(c.Id, c.Name, c.IsAnnotation);
                 foreach (var id in c.Elements)
                 {

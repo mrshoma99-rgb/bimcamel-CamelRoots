@@ -20,6 +20,8 @@ namespace CamelRoots.Host
     {
         private readonly UIDocument _uidoc;
         private readonly Document _doc;
+        // Set for a linked model: _uidoc is then the host's, and nothing may be written.
+        private readonly bool _isLink;
 
         // Elements seen by the last Categories call, so later reads by id skip GetElement.
         private readonly Dictionary<long, Element> _seen = new Dictionary<long, Element>();
@@ -30,9 +32,49 @@ namespace CamelRoots.Host
             _doc = uidoc.Document;
         }
 
+        /// <summary>A read-only model over a loaded link document, shown from the host's window.</summary>
+        private RevitModel(UIDocument host, Document link)
+        {
+            _uidoc = host;
+            _doc = link;
+            _isLink = true;
+        }
+
+        public bool IsReadOnly => _isLink;
+
+        public List<LinkSource> Links()
+        {
+            var result = new List<LinkSource>();
+            if (_isLink) return result;
+            var byType = new Dictionary<long, (string Name, int Count)>();
+            foreach (RevitLinkInstance inst in new FilteredElementCollector(_doc).OfClass(typeof(RevitLinkInstance)))
+            {
+                var linkDoc = inst.GetLinkDocument();
+                if (linkDoc == null) continue;
+                var typeId = inst.GetTypeId().Value();
+                var name = Path.GetFileNameWithoutExtension(linkDoc.Title);
+                byType[typeId] = byType.TryGetValue(typeId, out var seen) ? (seen.Name, seen.Count + 1) : (name, 1);
+            }
+            foreach (var kv in byType) result.Add(new LinkSource(kv.Key, kv.Value.Name, kv.Value.Count));
+            result.Sort((a, b) => Core.Text.NaturalComparer.Instance.Compare(a.Name, b.Name));
+            return result;
+        }
+
+        public IModel? OpenLink(long linkId)
+        {
+            if (_isLink) return null;
+            foreach (RevitLinkInstance inst in new FilteredElementCollector(_doc).OfClass(typeof(RevitLinkInstance)))
+            {
+                if (inst.GetTypeId().Value() != linkId) continue;
+                var linkDoc = inst.GetLinkDocument();
+                if (linkDoc != null) return new RevitModel(_uidoc, linkDoc);
+            }
+            return null;
+        }
+
         public string Title => string.IsNullOrEmpty(_doc.Title) ? "Model" : Path.GetFileNameWithoutExtension(_doc.Title);
 
-        public IReadOnlyList<long> Selection => _uidoc.Selection.GetElementIds().Select(i => i.Value()).ToList();
+        public IReadOnlyList<long> Selection => _isLink ? (IReadOnlyList<long>)Array.Empty<long>() : _uidoc.Selection.GetElementIds().Select(i => i.Value()).ToList();
 
         private Element? Get(long id)
         {
@@ -53,7 +95,7 @@ namespace CamelRoots.Host
 
         public List<CategoryInfo> Categories(Scope scope, bool includeAnnotation)
         {
-            var elements = ModelData.Elements(_uidoc, scope, includeAnnotation);
+            var elements = ModelData.Elements(_doc, _isLink ? null : _uidoc, scope, includeAnnotation);
             _seen.Clear();
             foreach (var e in elements) _seen[e.Id.Value()] = e;
             return ModelData.Categories(elements);
@@ -88,8 +130,16 @@ namespace CamelRoots.Host
             return ModelData.Read(_doc, edited.Name, elements, columns);
         }
 
-        public WriteResult Apply(IReadOnlyList<CellChange> changes, string undoName, Action<double>? progress = null) =>
-            ModelData.Apply(_doc, changes, undoName, progress);
+        public WriteResult Apply(IReadOnlyList<CellChange> changes, string undoName, Action<double>? progress = null)
+        {
+            if (_isLink)
+            {
+                var r = new WriteResult();
+                r.Failures.Add("A linked model is read only. Open it to change its values.");
+                return r;
+            }
+            return ModelData.Apply(_doc, changes, undoName, progress);
+        }
 
         public void Report(string title, string text) => TaskDialog.Show(title, text);
 

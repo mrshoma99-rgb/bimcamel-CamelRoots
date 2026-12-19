@@ -28,7 +28,7 @@ All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 | **Rename** | Rename families, types, views and sheets with a rule chain: find/replace (regex), prefix/suffix with counters, case changes, tidy spaces, trim. A live preview flags duplicates and characters Revit refuses; swaps are written safely. |
 | **Sheet Maker** | Create sheets from a pasted list (Excel, CSV or tab separated) or a numbered series, with a title block, after checking for duplicates. |
 | **Section Box** | Fit a 3D section box around the selection with a margin, in the active 3D view or a dedicated one. |
-| **Bulk Edit** | Change one parameter on many elements: set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another parameter, build from other parameters (`{Level} - {Mark}`), change case, clear, optionally only where empty. Reviewed before writing; type values written once per type. |
+| **Bulk Edit** | Change one parameter on many elements: set, find and replace, prefix and suffix, add or multiply numbers (units kept), copy from another parameter, build from other parameters (`{Level} - {Mark}`), change case, clear, optionally only where empty or only where conditions match (the same rules as Smart Filter, and rule sets load in either tool). Reviewed before writing; type values written once per type. |
 | **Parameter Manager** | Every project parameter with its categories in one list; add shared parameters to many categories at once; create shared parameters from a pasted list; remove parameters in bulk. |
 | **View Maker** | Plans for many levels and view types from a name pattern, duplicates of many views (plain, with detailing, as dependents), dependent views per scope box, and a view template applied to many views. Names checked first. |
 | **View Manager** | All views and sheets in one filterable list: open, delete, find views not on a sheet. Hide or show the selection in many views at once. |
@@ -39,7 +39,7 @@ All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 | **Family Editor** | Family types and parameters across many families at once, through Revit's family editor in the background. |
 | **Settings** | Light, dark or match Revit's theme; the UI language. |
 
-Data Link also exports one row per type (with instance counts), exports schedules exactly as Revit lays them out or one row per element for editing, and imports edited schedules back.
+Data Link also exports one row per type (with instance counts), exports schedules exactly as Revit lays them out or one row per element for editing, and imports edited schedules back. It can also read loaded links: pick a link as the source and export its values (links are read only, so a workbook from a link is never imported).
 
 Every name pattern is built from tokens: pick or drag tokens like *Level* or *Sheet number*, drag them to reorder, add your own text, or edit the pattern as text.
 

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using CamelRoots.Core.Data;
+using CamelRoots.Core.Filtering;
 using CamelRoots.Model;
 using CamelRoots.UI;
 
@@ -37,6 +38,8 @@ namespace CamelRoots.Tools
         private readonly ValueEdit _edit = new ValueEdit();
         private ComboBox? _source;
         private bool _onlyEmpty;
+        // "Only where": the same rule editor as Smart Filter, so rule sets load in either tool.
+        private readonly RuleEditor _where = new RuleEditor("Add condition", compact: true);
         private readonly Dictionary<EditOp, FrameworkElement> _fields = new Dictionary<EditOp, FrameworkElement>();
 
         public BulkEditWindow(IModel model, IntPtr owner)
@@ -103,10 +106,58 @@ namespace CamelRoots.Tools
             foreach (var kv in _fields) o.Children.Add(kv.Value);
 
             o.Children.Add(Ui.Divider());
+            o.Children.Add(Ui.Eyebrow("Only where"));
+            o.Children.Add(Ui.Muted("Leave this empty to change every element of the ticked categories."));
+            var whereHead = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 6, 0, 6) };
+            whereHead.Children.Add(_where.MatchRow);
+            var load = Ui.Button("", LoadRules, Weight.Quiet, Glyphs.Folder, "Load a rule set saved in Smart Filter or here");
+            var save = Ui.Button("", SaveRules, Weight.Quiet, Glyphs.Save, "Save these conditions as a rule set");
+            DockPanel.SetDock(save, Dock.Right);
+            DockPanel.SetDock(load, Dock.Right);
+            whereHead.Children.Add(save);
+            whereHead.Children.Add(load);
+            o.Children.Add(whereHead);
+            o.Children.Add(_where.Rows);
+            o.Children.Add(_where.AddButton);
+            _where.Changed += WhereChanged;
+            o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Check("Only change empty values", false, v => _onlyEmpty = v, "Leave elements that already have a value alone"));
             o.Children.Add(Ui.Muted("Nothing is written until you have seen every change. The whole edit is one undo step."));
             Show(EditOp.Set);
             return o;
+        }
+
+        private void WhereChanged()
+        {
+            if (!_where.Rules.HasRules) return;
+            var cats = _categories.Where(c => c.On).Select(c => c.Item).ToList();
+            if (cats.Count == 0) return;
+            int total = cats.Sum(c => c.Count);
+            int hit = Where(cats.SelectMany(c => c.Elements)).Count;
+            Status(hit.ToString("N0", CultureInfo.CurrentCulture) + " of " + total.ToString("N0", CultureInfo.CurrentCulture) + " elements match the conditions.", hit == 0 ? Tone.Warn : Tone.Neutral);
+        }
+
+        private List<long> Where(IEnumerable<long> ids)
+        {
+            var reader = _model.Reader();
+            return _where.Rules.Matching(ids, reader.For);
+        }
+
+        private void SaveRules()
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder(), FileName = "Filter.json" };
+            if (dlg.ShowDialog(this) != true) return;
+            System.IO.File.WriteAllText(dlg.FileName, _where.Rules.ToJson());
+            Status("Saved " + System.IO.Path.GetFileName(dlg.FileName), Tone.Good);
+        }
+
+        private void LoadRules()
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder() };
+            if (dlg.ShowDialog(this) != true) return;
+            try { _where.Load(RuleGroup.FromJson(System.IO.File.ReadAllText(dlg.FileName))); }
+            catch (Exception ex) { Status("Could not read the rule set: " + ex.Message, Tone.Bad); return; }
+            Status("Loaded " + System.IO.Path.GetFileName(dlg.FileName), Tone.Good);
         }
 
         private static double Num(string t) => double.TryParse(t.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0;
@@ -174,6 +225,11 @@ namespace CamelRoots.Tools
             var all = (common ?? new Dictionary<string, ParamInfo>()).Values.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             foreach (var p in all) _params.Add(new PickRow<ParamInfo>(p, p.Name, p.KindLabel, dot: Lists.KindBrush(p.Kind)));
             _paramCount.Text = picked.Count == 0 ? "tick a category" : _params.Count + (picked.Count > 1 ? " shared by all ticked" : "");
+            var names = new List<string>(Pseudo.All);
+            foreach (var p in all) if (!names.Contains(p.Name)) names.Add(p.Name);
+            // Conditions can test any parameter of the ticked categories, not only shared ones.
+            foreach (var c in picked) foreach (var p in _cache[c.Id]) if (!names.Contains(p.Name)) names.Add(p.Name);
+            _where.SetParameters(names);
             if (_source != null)
             {
                 _source.ItemsSource = all.Select(p => p.Name).ToList();
@@ -220,7 +276,10 @@ namespace CamelRoots.Tools
                         var p = known.Where(k => string.Equals(k.Name, name, StringComparison.CurrentCultureIgnoreCase)).OrderBy(k => k.OnType).FirstOrDefault();
                         if (p != null && cols.All(x => x.Key != p.Key)) cols.Add(p.ToColumn());
                     }
-                var table = _model.Read(c.Name, c.Elements, cols);
+                // Conditions narrow the elements before anything is read, so a tight rule is also a fast one.
+                var ids = _where.Rules.HasRules ? Where(c.Elements) : c.Elements;
+                if (ids.Count == 0) continue;
+                var table = _model.Read(c.Name, ids, cols);
                 HashSet<long>? only = null;
                 if (_onlyEmpty)
                 {

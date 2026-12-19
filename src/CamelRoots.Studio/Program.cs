@@ -34,6 +34,8 @@ namespace CamelRoots.Studio
             ("sheet-maker", "Sheet Maker", SheetMaker),
             ("data-link-schedules", "Data Link: schedules", DataLinkSchedules),
             ("bulk-edit", "Bulk Edit", BulkEdit),
+            ("bulk-edit-where", "Bulk Edit: only where conditions match", BulkEditWhere),
+            ("data-link-linked", "Data Link: reading a linked model", DataLinkLinked),
             ("parameter-manager", "Parameter Manager: project parameters", ParamsProject),
             ("parameter-manager-add", "Parameter Manager: add from a shared file", ParamsAdd),
             ("parameter-manager-create", "Parameter Manager: create shared parameters", ParamsCreate),
@@ -189,6 +191,26 @@ namespace CamelRoots.Studio
             w.Demo(new[] { "Doors", "Windows" }, "Mark");
             Set(w, "Operation", "Add prefix and suffix");
             Set(w, "Prefix", "L1-");
+            return w;
+        }
+
+        private static Window BulkEditWhere()
+        {
+            var w = new BulkEditWindow(NoSelection(), IntPtr.Zero);
+            w.Demo(new[] { "Doors" }, "Comments");
+            Set(w, "Operation", "Set to");
+            Set(w, "Value", "Check fire rating");
+            w.DemoWhere(true,
+                new Core.Filtering.Condition("Level", Core.Filtering.Op.Equals, "Level 1"),
+                new Core.Filtering.Condition("Fire Rating", Core.Filtering.Op.HasNoValue));
+            return w;
+        }
+
+        private static Window DataLinkLinked()
+        {
+            var w = new DataLinkWindow(NoSelection(), IntPtr.Zero);
+            w.DemoLink("Riverside Office - Structure");
+            w.Demo(new[] { "Structural Columns" }, new[] { "Mark", "Comments", "Type Mark", "Description" }, Array.Empty<string>());
             return w;
         }
 

@@ -43,10 +43,9 @@ namespace CamelRoots.Tools
         internal void Demo(string[] categories, IEnumerable<Condition> conditions, bool matchAll, string colourBy)
         {
             foreach (var c in _categories) c.On = categories.Contains(c.Name);
-            _rules.Conditions.Clear();
-            _ruleRows.Children.Clear();
-            _rules.MatchAll = matchAll;
-            foreach (var c in conditions) AddCondition(c);
+            var group = new RuleGroup { MatchAll = matchAll };
+            group.Conditions.AddRange(conditions);
+            _editor.Load(group);
             if (_colourBy != null) _colourBy.SelectedItem = colourBy;
             Find();
         }

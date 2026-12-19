@@ -33,6 +33,9 @@ real project.
 - [ ] "Edit here" grid edits write back the same way.
 - [ ] One row per type: export doors, edit a type value, import; it is written once to the type.
 - [ ] Schedules tab: export two schedules; each sheet matches Revit's layout, numbers sum in Excel.
+- [ ] Linked models: with a loaded link, the Source picker lists it (once, even with two instances). Pick it: the scope choice, Edit here and Import turn off and the banner shows. Export its walls; the workbook's Read me names the link.
+- [ ] Try to import that workbook into the host: it is refused with a note, and nothing is written.
+- [ ] Unload the link while the window is closed, reopen: the link is not listed.
 
 **Smart Filter**
 - [ ] Rules on text, number (with units, e.g. `3000 mm`), Yes/No and missing values.
@@ -57,6 +60,8 @@ real project.
 - [ ] Prefix marks on doors and windows; the review lists every change; one undo step.
 - [ ] Add 100 to a length (e.g. Head Height); the unit is kept and the value reads back right.
 - [ ] Set a type parameter; it is written once per type. "Only change empty values" leaves filled ones alone.
+- [ ] Only where: set Comments on doors where Level equals Level 1 and Fire Rating has no value; only those doors are in the review. Switch to "Any condition" and the count grows.
+- [ ] Save the conditions, open Smart Filter and load the same file; it finds the same doors.
 
 **Parameter Manager**
 - [ ] The list matches Manage > Project Parameters (name, instance/type, shared, group, categories).

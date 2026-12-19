@@ -23,14 +23,18 @@ namespace CamelRoots.Host
         public const string FamilyKey = "@family";
         public const string TypeKey = "@type";
 
-        public static ICollection<Element> Elements(UIDocument uidoc, Scope scope, bool includeAnnotation = false)
+        public static ICollection<Element> Elements(UIDocument uidoc, Scope scope, bool includeAnnotation = false) =>
+            Elements(uidoc.Document, uidoc, scope, includeAnnotation);
+
+        /// <summary>With no UIDocument (a linked model) the scope is always the whole model.</summary>
+        public static ICollection<Element> Elements(Document doc, UIDocument? uidoc, Scope scope, bool includeAnnotation = false)
         {
-            var doc = uidoc.Document;
+            if (uidoc == null) scope = Scope.WholeModel;
             IEnumerable<Element> source;
             switch (scope)
             {
                 case Scope.Selection:
-                    source = uidoc.Selection.GetElementIds().Select(id => doc.GetElement(id)).Where(e => e != null && !(e is ElementType));
+                    source = uidoc!.Selection.GetElementIds().Select(id => doc.GetElement(id)).Where(e => e != null && !(e is ElementType));
                     break;
                 case Scope.ActiveView:
                     source = new FilteredElementCollector(doc, doc.ActiveView.Id).WhereElementIsNotElementType();

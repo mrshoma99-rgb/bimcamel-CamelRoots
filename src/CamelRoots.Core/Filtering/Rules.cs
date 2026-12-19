@@ -205,6 +205,30 @@ namespace CamelRoots.Core.Filtering
             return MatchAll;
         }
 
+        /// <summary>
+        /// The ids whose values pass the rules, in their given order. Rules with no filled-in
+        /// condition pass every id, so a blank row just added never hides everything.
+        /// </summary>
+        public List<long> Matching(IEnumerable<long> ids, Func<long, IValueSource> values)
+        {
+            var result = new List<long>();
+            bool all = !HasRules;
+            foreach (var id in ids)
+                if (all || Evaluate(values(id))) result.Add(id);
+            return result;
+        }
+
+        /// <summary>True when at least one condition names a parameter, here or in a sub-group.</summary>
+        public bool HasRules
+        {
+            get
+            {
+                foreach (var c in Conditions) if (!string.IsNullOrEmpty(c.Parameter)) return true;
+                if (Groups != null) foreach (var g in Groups) if (g.HasRules) return true;
+                return false;
+            }
+        }
+
         /// <summary>Every parameter name the rules read, so the adapter fetches only those.</summary>
         public HashSet<string> Parameters()
         {

@@ -41,8 +41,8 @@ namespace CamelRoots.Tools
         private readonly IModel _model;
         private Scope _scope;
         private readonly ObservableCollection<PickRow<CategoryInfo>> _categories = new ObservableCollection<PickRow<CategoryInfo>>();
-        private readonly RuleGroup _rules = new RuleGroup();
-        private readonly StackPanel _ruleRows = new StackPanel();
+        private readonly RuleEditor _editor = new RuleEditor();
+        private RuleGroup _rules => _editor.Rules;
         private readonly List<string> _paramNames = new List<string>();
         private readonly ObservableCollection<Hit> _hits = new ObservableCollection<Hit>();
         private readonly TextBlock _hitCount = Ui.Text("", Ui.Small, "Faint");
@@ -57,7 +57,7 @@ namespace CamelRoots.Tools
 
             SetBody(Build());
             LoadCategories();
-            AddCondition(new Condition(Pseudo.Type, Op.Contains, ""));
+            _editor.Add(new Condition(Pseudo.Type, Op.Contains, ""));
 
             AddAction(Ui.Button("Colour by value", ColourByValue, glyph: Glyphs.Model, tip: "Give each value of the chosen parameter its own colour in the active view"));
             AddAction(Ui.Button("Reset colours", ResetColours, Weight.Quiet, tip: "Remove the colours this tool set in the active view"));
@@ -74,10 +74,10 @@ namespace CamelRoots.Tools
             var cats = Widgets.TickList("Categories", _categories, () => { RefreshParamNames(); Find(); }, out _, "Elements");
 
             // Rules card.
-            var match = Ui.Segments(new[] { "All conditions", "Any condition" }, 0, i => { _rules.MatchAll = i == 0; Find(); });
+            _editor.Submitted += Find;
             var head = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8) };
             head.Children.Add(Ui.Eyebrow("Rules"));
-            var matchRow = Widgets.Row(Ui.Text("Match", Ui.Small, "Muted"), match);
+            var matchRow = _editor.MatchRow;
             matchRow.Margin = new Thickness(16, -6, 0, 0);
             head.Children.Add(matchRow);
             var load = Ui.Button("Load", LoadPreset, Weight.Quiet, Glyphs.Folder, "Load a saved rule set");
@@ -87,8 +87,7 @@ namespace CamelRoots.Tools
             head.Children.Add(save);
             head.Children.Add(load);
 
-            var add = Ui.Button("Add condition", () => AddCondition(new Condition("", Op.Equals, "")), Weight.Quiet, Glyphs.Add);
-            add.HorizontalAlignment = HorizontalAlignment.Left;
+            var add = _editor.AddButton;
             var findBtn = Ui.Button("Find", Find, glyph: Glyphs.Find);
             findBtn.HorizontalAlignment = HorizontalAlignment.Right;
             var actions = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 4, 0, 0) };
@@ -96,7 +95,7 @@ namespace CamelRoots.Tools
             actions.Children.Add(findBtn);
             actions.Children.Add(add);
 
-            var rulesCard = Ui.Card(Widgets.Stack(head, _ruleRows, actions));
+            var rulesCard = Ui.Card(Widgets.Stack(head, _editor.Rows, actions));
             rulesCard.Margin = new Thickness(0, 0, 0, 12);
 
             // Results.
@@ -149,14 +148,7 @@ namespace CamelRoots.Tools
                     names.Add(p.Name);
             foreach (var n in names) if (!_paramNames.Contains(n)) _paramNames.Add(n);
 
-            foreach (var child in _ruleRows.Children.OfType<FrameworkElement>())
-                if (child.Tag is ComboBox combo)
-                {
-                    var text = combo.SelectedItem as string ?? combo.Text;
-                    combo.ItemsSource = null;
-                    combo.ItemsSource = _paramNames;
-                    combo.SelectedItem = _paramNames.Contains(text) ? text : null;
-                }
+            _editor.SetParameters(_paramNames);
 
             if (_colourBy != null)
             {
@@ -165,40 +157,6 @@ namespace CamelRoots.Tools
                 _colourBy.ItemsSource = _paramNames;
                 _colourBy.SelectedItem = !string.IsNullOrEmpty(keep) && _paramNames.Contains(keep!) ? keep : Pseudo.Type;
             }
-        }
-
-        private static readonly Op[] Ops = (Op[])Enum.GetValues(typeof(Op));
-
-        private void AddCondition(Condition c)
-        {
-            _rules.Conditions.Add(c);
-
-            var param = Ui.Dress(new ComboBox { IsEditable = false, IsTextSearchEnabled = true, Width = 200, ItemsSource = _paramNames, SelectedItem = c.Parameter, Margin = new Thickness(0, 0, 8, 0) });
-            param.SelectionChanged += (s, e) => { if (param.SelectedItem is string v) c.Parameter = v; };
-
-            var op = Ui.Dress(new ComboBox { Width = 150, Margin = new Thickness(0, 0, 8, 0) });
-            foreach (var o in Ops) op.Items.Add(Condition.Describe(o));
-            op.SelectedIndex = Array.IndexOf(Ops, c.Op);
-
-            var value = Ui.Field(c.Value, "value");
-            value.TextChanged += (s, e) => c.Value = value.Text;
-            value.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) Find(); };
-            op.SelectionChanged += (s, e) =>
-            {
-                c.Op = Ops[Math.Max(0, op.SelectedIndex)];
-                value.IsEnabled = c.NeedsValue;
-            };
-
-            var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 0, 0, 6), Tag = param };
-            var remove = Ui.Button("", () => { _rules.Conditions.Remove(c); _ruleRows.Children.Remove(row); Find(); }, Weight.Quiet, Glyphs.Close, "Remove this condition");
-            DockPanel.SetDock(param, Dock.Left);
-            DockPanel.SetDock(op, Dock.Left);
-            DockPanel.SetDock(remove, Dock.Right);
-            row.Children.Add(param);
-            row.Children.Add(op);
-            row.Children.Add(remove);
-            row.Children.Add(value);
-            _ruleRows.Children.Add(row);
         }
 
         private void Find()
@@ -279,16 +237,9 @@ namespace CamelRoots.Tools
             Status("Cleared overrides on " + _hits.Count + " elements.", Tone.Good);
         }
 
-        private static string PresetFolder()
-        {
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BIMCamel", "CamelRoots", "Filters");
-            Directory.CreateDirectory(dir);
-            return dir;
-        }
-
         private void SavePreset()
         {
-            var dlg = new SaveFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = PresetFolder(), FileName = "Filter.json" };
+            var dlg = new SaveFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder(), FileName = "Filter.json" };
             if (dlg.ShowDialog(this) != true) return;
             File.WriteAllText(dlg.FileName, _rules.ToJson());
             Status("Saved " + Path.GetFileName(dlg.FileName), Tone.Good);
@@ -296,16 +247,13 @@ namespace CamelRoots.Tools
 
         private void LoadPreset()
         {
-            var dlg = new OpenFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = PresetFolder() };
+            var dlg = new OpenFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder() };
             if (dlg.ShowDialog(this) != true) return;
             RuleGroup loaded;
             try { loaded = RuleGroup.FromJson(File.ReadAllText(dlg.FileName)); }
             catch (Exception ex) { Status("Could not read the filter: " + ex.Message, Tone.Bad); return; }
 
-            _rules.Conditions.Clear();
-            _ruleRows.Children.Clear();
-            _rules.MatchAll = loaded.MatchAll;
-            foreach (var c in loaded.Conditions) AddCondition(c);
+            _editor.Load(loaded);
             Find();
             Status("Loaded " + Path.GetFileName(dlg.FileName), Tone.Good);
         }

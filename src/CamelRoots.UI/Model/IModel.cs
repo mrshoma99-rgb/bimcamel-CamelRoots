@@ -70,6 +70,17 @@ namespace CamelRoots.Model
         public List<string> Failures { get; } = new List<string>();
     }
 
+    /// <summary>A loaded Revit link whose elements can be read (never written).</summary>
+    internal sealed class LinkSource
+    {
+        public LinkSource(long id, string name, int instances) { Id = id; Name = name; Instances = instances; }
+        /// <summary>The link type's id in the host model.</summary>
+        public long Id { get; }
+        public string Name { get; }
+        public int Instances { get; }
+        public override string ToString() => Name;
+    }
+
     /// <summary>Something Rename can rename: a family, type, view or sheet.</summary>
     internal sealed class NamedItem
     {
@@ -135,6 +146,15 @@ namespace CamelRoots.Model
     {
         /// <summary>The document's title, without extension.</summary>
         string Title { get; }
+
+        /// <summary>True for a linked model: everything can be read, nothing can be written.</summary>
+        bool IsReadOnly { get; }
+
+        /// <summary>The loaded links of this model, one per link type.</summary>
+        List<LinkSource> Links();
+
+        /// <summary>A read-only model over a loaded link, or null when it is no longer loaded.</summary>
+        IModel? OpenLink(long linkId);
 
         /// <summary>The ids in the user's selection, in the order Revit reports them.</summary>
         IReadOnlyList<long> Selection { get; }

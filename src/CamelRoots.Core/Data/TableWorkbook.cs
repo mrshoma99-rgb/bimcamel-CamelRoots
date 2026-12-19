@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.IO;
 using CamelRoots.Core.Xlsx;
 
@@ -90,7 +91,9 @@ namespace CamelRoots.Core.Data
             w.WriteRow(new XlsxCell[] { "format", Format, FormatVersion });
             for (int t = 0; t < tables.Count; t++)
             {
-                w.WriteRow(new XlsxCell[] { "table", sheetNames[t], tables[t].Name });
+                w.WriteRow(tables[t].Source == null
+                    ? new XlsxCell[] { "table", sheetNames[t], tables[t].Name }
+                    : new XlsxCell[] { "table", sheetNames[t], tables[t].Name, tables[t].Source! });
                 foreach (var c in tables[t].Columns)
                     w.WriteRow(new XlsxCell[] { "column", sheetNames[t], c.Name, c.Key, c.Kind.ToString(), c.ValueKind.ToString() });
             }
@@ -111,13 +114,13 @@ namespace CamelRoots.Core.Data
             var meta = sheets.Find(s => string.Equals(s.Name, MetaSheet, StringComparison.OrdinalIgnoreCase));
 
             // sheet name -> (table name, header -> column)
-            var known = new Dictionary<string, (string TableName, Dictionary<string, ParamColumn> Columns)>(StringComparer.OrdinalIgnoreCase);
+            var known = new Dictionary<string, (string TableName, string? Source, Dictionary<string, ParamColumn> Columns)>(StringComparer.OrdinalIgnoreCase);
             if (meta != null)
             {
                 foreach (var r in meta.Rows)
                 {
                     if (r.Length >= 3 && r[0] == "table" && r[1] != null)
-                        known[r[1]!] = (r[2] ?? r[1]!, new Dictionary<string, ParamColumn>(StringComparer.OrdinalIgnoreCase));
+                        known[r[1]!] = (r[2] ?? r[1]!, r.Length > 3 && !string.IsNullOrEmpty(r[3]) ? r[3] : null, new Dictionary<string, ParamColumn>(StringComparer.OrdinalIgnoreCase));
                     else if (r.Length >= 4 && r[0] == "column" && r[1] != null && r[2] != null && r[3] != null && known.TryGetValue(r[1]!, out var entry))
                     {
                         var kind = r.Length > 4 && Enum.TryParse<ColumnKind>(r[4], out var k) ? k : ColumnKind.Instance;
@@ -138,7 +141,7 @@ namespace CamelRoots.Core.Data
                 if (!isKnown && !(header.Length > 0 && string.Equals(header[0]?.Trim(), IdHeader, StringComparison.OrdinalIgnoreCase)))
                     continue;
 
-                var table = new ParamTable(isKnown ? info.TableName : sheet.Name);
+                var table = new ParamTable(isKnown ? info.TableName : sheet.Name) { Source = isKnown ? info.Source : null };
                 var map = new int[header.Length];
                 int idAt = -1;
                 for (int c = 0; c < header.Length; c++)
@@ -249,6 +252,12 @@ namespace CamelRoots.Core.Data
             w.BeginSheet(ReadMeSheet, new SheetOptions { ColumnWidths = new double[] { 26, 90 } });
             w.WriteRow(new[] { new XlsxCell("CamelRoots Data Link", CellStyle.Bold), new XlsxCell("A BIMCamel tool. https://bimcamel.com") });
             w.WriteRow(new XlsxCell[0]);
+            var source = tables.Select(t => t.Source).FirstOrDefault(x => x != null);
+            if (source != null)
+            {
+                w.WriteRow(new[] { new XlsxCell("Linked model", CellStyle.Bold), new XlsxCell("Read from the link " + source + ". A linked model is read only, so this workbook cannot be imported.", CellStyle.Wrap) });
+                w.WriteRow(new XlsxCell[0]);
+            }
             w.WriteRow(new[] { new XlsxCell("How to use", CellStyle.Bold) });
             w.WriteRow(new XlsxCell[] { "1", new XlsxCell("Edit values on the category sheets. Keep the Element Id column as it is.", CellStyle.Wrap) });
             w.WriteRow(new XlsxCell[] { "2", new XlsxCell("Save the file, then in Revit open Data Link and choose Import. You see every change before anything is written.", CellStyle.Wrap) });

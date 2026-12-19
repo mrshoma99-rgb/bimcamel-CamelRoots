@@ -2,8 +2,9 @@
 
 Shipped:
 
-- **Data:** Data Link (elements, types, schedules out and back in), Bulk Edit
-  (with formulas from other parameters), Renumber, Parameter Manager.
+- **Data:** Data Link (elements, types, schedules out and back in; linked
+  models read only), Bulk Edit (formulas from other parameters, "only where"
+  conditions shared with Smart Filter), Renumber, Parameter Manager.
 - **Model:** Smart Filter, Rename, Family Editor, Section Box.
 - **Views and sheets:** Sheet Maker, View Maker (plans per level, duplicates,
   dependents per scope box, templates), View Manager, Align Views (box, corners,
@@ -16,10 +17,6 @@ Shipped:
   optional code signing in the release.
 
 Next, once the in-Revit checks in [TESTING.md](TESTING.md) pass on 2023 and 2027:
-
-## Data
-- **Data Link: linked models.** Read parameters of elements in links (read only).
-- **Bulk Edit: conditions.** Change only where another parameter matches a rule.
 
 ## Views and sheets
 - **Sheet Maker: placeholders and revisions.** Placeholder sheets, and revisions on many sheets at once.

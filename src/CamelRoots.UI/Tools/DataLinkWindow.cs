@@ -27,7 +27,14 @@ namespace CamelRoots.Tools
     /// </summary>
     internal sealed partial class DataLinkWindow : ToolWindow
     {
-        private readonly IModel _model;
+        // The open model, and the one being read: the open model or one of its links.
+        private readonly IModel _host;
+        private IModel _model;
+        private List<LinkSource> _links = new List<LinkSource>();
+        private FrameworkElement? _scopeSegments;
+        private ComboBox? _sourceCombo;
+        private Border? _linkBanner;
+        private Button? _editHere, _import;
         private Scope _scope;
         private bool _annotation;
         private bool _perType;
@@ -42,6 +49,7 @@ namespace CamelRoots.Tools
         public DataLinkWindow(IModel model, IntPtr owner)
             : base("Data Link", "Parameters to Excel and back", "Fam.Data", Glyphs.DataLink, owner)
         {
+            _host = model;
             _model = model;
             _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
 
@@ -49,8 +57,10 @@ namespace CamelRoots.Tools
             AddTab("Annotation categories", Main);
             AddTab("Schedules", SchedulesTab);
 
-            AddAction(Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit"), 0, 1);
-            AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook, review the changes, then write them"), 0, 1);
+            _editHere = Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit");
+            _import = Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook, review the changes, then write them");
+            AddAction(_editHere, 0, 1);
+            AddAction(_import, 0, 1);
             AddAction(Ui.Button("Export to Excel", Export, Weight.Primary, Glyphs.Onward), 0, 1);
             AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook (exported as editable), review the changes, then write them"), 2);
             AddAction(Ui.Button("Export schedules", ExportSchedules, Weight.Primary, Glyphs.Onward), 2);
@@ -77,10 +87,24 @@ namespace CamelRoots.Tools
             if (_main != null) return _main;
 
             var scope = Ui.Segments(new[] { "Whole model", "Active view", "Current selection" }, (int)_scope, i => { _scope = (Scope)i; LoadCategories(); });
+            _scopeSegments = scope;
             var perLabel = Ui.Text("One row per", Ui.Small, "Muted");
             perLabel.Margin = new Thickness(24, 0, 8, 0);
             var per = Ui.Segments(new[] { "Element", "Type" }, 0, i => { _perType = i == 1; Status(_perType ? "One row per type: only type parameters are exported, with how many instances each type has." : ""); });
             var scopeRow = Widgets.Row(Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
+            _links = _host.Links();
+            if (_links.Count > 0)
+            {
+                // Links are read like the open model; their values can be exported, never written.
+                var names = new List<string> { ThisModel };
+                names.AddRange(_links.Select(l => l.Instances > 1 ? l.Name + " (" + l.Instances + " instances)" : l.Name));
+                var source = Ui.Combo(names, ThisModel, ChangeSource, 260);
+                _sourceCombo = source;
+                var sourceLabel = Ui.Text("Source", Ui.Small, "Muted");
+                var gap = Ui.Text("", Ui.Small, "Muted");
+                gap.Margin = new Thickness(24, 0, 0, 0);
+                scopeRow = Widgets.Row(sourceLabel, source, gap, Ui.Text("Elements in", Ui.Small, "Muted"), scope, perLabel, per);
+            }
             scopeRow.Margin = new Thickness(0, 0, 0, 10);
 
             var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements");
@@ -102,8 +126,33 @@ namespace CamelRoots.Tools
             DockPanel.SetDock((UIElement)((DockPanel)right).Children[0], Dock.Bottom);
 
             var body = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, right);
-            _main = Widgets.Fill(body, scopeRow);
+            // Built here, not as a field, so it is translated once the window has loaded the language.
+            _linkBanner = Ui.Banner("Reading a linked model. Its values can be exported to Excel, but nothing can be written back to it: open the linked file itself to change it.", Tone.Info);
+            _linkBanner.Visibility = Visibility.Collapsed;
+            _linkBanner.Margin = new Thickness(0, 0, 0, 10);
+            _main = Widgets.Fill(body, scopeRow, _linkBanner);
             return _main;
+        }
+
+        private const string ThisModel = "This model";
+
+        private void ChangeSource(string name)
+        {
+            var link = _links.FirstOrDefault(l => name == l.Name || name.StartsWith(l.Name + " (", StringComparison.Ordinal));
+            IModel? next = link == null ? _host : _host.OpenLink(link.Id);
+            if (next == null)
+            {
+                Status("That link is no longer loaded. Reload it in Manage Links, then try again.", Tone.Bad);
+                return;
+            }
+            _model = next;
+            if (_scopeSegments != null) _scopeSegments.IsEnabled = !_model.IsReadOnly;
+            if (_editHere != null) _editHere.IsEnabled = !_model.IsReadOnly;
+            if (_import != null) _import.IsEnabled = !_model.IsReadOnly;
+            if (_linkBanner != null) _linkBanner.Visibility = _model.IsReadOnly ? Visibility.Visible : Visibility.Collapsed;
+            LoadCategories();
+            if (_model.IsReadOnly)
+                Status(_model.Title + " is a link: its whole model is read, and its values can be exported but not written.");
         }
 
         private static UIElement Spaced(FrameworkElement e)
@@ -192,7 +241,7 @@ namespace CamelRoots.Tools
 
         private UIElement SchedulesTab()
         {
-            foreach (var s in _model.Schedules().OrderBy(s => s.Name, Core.Text.NaturalComparer.Instance))
+            foreach (var s in _host.Schedules().OrderBy(s => s.Name, Core.Text.NaturalComparer.Instance))
                 _schedules.Add(new PickRow<ScheduleItem>(s, s.Name, s.Category));
             var list = Widgets.TickList("Schedules", _schedules, ScheduleStatus, out var grid, "", showDetail: true, detailHeader: "Category");
             grid.SelectionChanged += (s, e) => { if (grid.SelectedItem is PickRow<ScheduleItem> r) PreviewSchedule(r.Item); };
@@ -208,7 +257,7 @@ namespace CamelRoots.Tools
 
         private void PreviewSchedule(ScheduleItem s)
         {
-            var rows = _model.ReadSchedule(s.Id);
+            var rows = _host.ReadSchedule(s.Id);
             RowsGrid.Fill(_schedulePreview, rows, true, 300);
             _scheduleTitle.Text = s.Name + " · " + Math.Max(0, rows.Count - 1) + " rows";
         }
@@ -224,12 +273,12 @@ namespace CamelRoots.Tools
         {
             var ticked = _schedules.Where(s => s.On).Select(s => s.Item).ToList();
             if (ticked.Count == 0) { ScheduleStatus(); return; }
-            var dlg = new SaveFileDialog { Filter = "Excel workbook (*.xlsx)|*.xlsx", FileName = _model.Title + " - Schedules.xlsx", OverwritePrompt = true };
+            var dlg = new SaveFileDialog { Filter = "Excel workbook (*.xlsx)|*.xlsx", FileName = _host.Title + " - Schedules.xlsx", OverwritePrompt = true };
             if (dlg.ShowDialog(this) != true) return;
             try
             {
-                if (_scheduleEditable) TableWorkbook.WriteFile(dlg.FileName, ticked.Select(s => _model.ReadScheduleTable(s.Id)).ToList());
-                else ScheduleWorkbook.WriteFile(dlg.FileName, ticked.Select(s => new KeyValuePair<string, List<string?[]>>(s.Name, _model.ReadSchedule(s.Id))).ToList());
+                if (_scheduleEditable) TableWorkbook.WriteFile(dlg.FileName, ticked.Select(s => _host.ReadScheduleTable(s.Id)).ToList());
+                else ScheduleWorkbook.WriteFile(dlg.FileName, ticked.Select(s => new KeyValuePair<string, List<string?[]>>(s.Name, _host.ReadSchedule(s.Id))).ToList());
             }
             catch (IOException ex) { Status("Could not write the file. Is it open in Excel? " + ex.Message, Tone.Bad); return; }
             Status("Exported " + ticked.Count + " schedules to " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
@@ -255,6 +304,7 @@ namespace CamelRoots.Tools
                 done++;
             }
             Progress(-1);
+            if (_model.IsReadOnly) foreach (var t in tables) t.Source = _model.Title;
             return tables;
         }
 
@@ -309,7 +359,15 @@ namespace CamelRoots.Tools
                 return;
             }
 
-            var current = edited.Select(_model.CurrentFor).ToList();
+            var fromLink = edited.Select(t => t.Source).FirstOrDefault(x => x != null);
+            if (fromLink != null)
+            {
+                Status("This workbook was read from the link " + fromLink + ". Its element ids belong to that model, so it can't be imported here.", Tone.Warn);
+                return;
+            }
+            // On the model tabs Import is off while a link is the source; the Schedules tab always writes to the open model.
+            var target = _model.IsReadOnly ? _host : _model;
+            var current = edited.Select(target.CurrentFor).ToList();
             var set = TableDiff.Compute(current, edited);
             WriteReviewed(set, readNotes);
         }
@@ -318,13 +376,14 @@ namespace CamelRoots.Tools
         {
             if (!ChangeReview.Confirm(set, this, readNotes)) { Status("Nothing was written."); return; }
 
-            var result = _model.Apply(set.Changes, "CamelRoots Data Link", f => Progress(f));
+            var target = _model.IsReadOnly ? _host : _model;
+            var result = target.Apply(set.Changes, "CamelRoots Data Link", f => Progress(f));
             Progress(-1);
             if (result.Failures.Count == 0) Status("Wrote " + result.Written + " values.", Tone.Good);
             else
             {
                 Status("Wrote " + result.Written + " values; " + result.Failures.Count + " could not be written.", Tone.Warn);
-                _model.Report("CamelRoots Data Link", "These values were not written:\n\n" + string.Join("\n", result.Failures.Take(40)) + (result.Failures.Count > 40 ? "\n…and " + (result.Failures.Count - 40) + " more." : ""));
+                target.Report("CamelRoots Data Link", "These values were not written:\n\n" + string.Join("\n", result.Failures.Take(40)) + (result.Failures.Count > 40 ? "\n…and " + (result.Failures.Count - 40) + " more." : ""));
             }
             _paramCache.Clear();
         }

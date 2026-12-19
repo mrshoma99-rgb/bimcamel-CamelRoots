@@ -30,6 +30,21 @@ public class DataLinkTests
     }
 
     [Fact]
+    public void LinkedSourceSurvivesTheRoundTrip()
+    {
+        var t = Walls();
+        t.Source = "Riverside - Structure";
+        var back = RoundTrip(t).Single();
+        Assert.Equal("Riverside - Structure", back.Source);
+    }
+
+    [Fact]
+    public void OpenModelTablesHaveNoSource()
+    {
+        Assert.Null(RoundTrip(Walls()).Single().Source);
+    }
+
+    [Fact]
     public void UnchangedWorkbookProducesNoChanges()
     {
         var back = RoundTrip(Walls());
