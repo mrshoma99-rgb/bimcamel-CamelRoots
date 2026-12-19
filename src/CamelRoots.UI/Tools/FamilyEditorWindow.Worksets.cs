@@ -317,6 +317,11 @@ namespace CamelRoots.Tools
         {
             if (_health.Count == 0) { Status("The project has no editable loadable families.", Tone.Warn); return; }
             if (_model.RevitYear >= 2027 && !Confirm("Revit 2027 may close unexpectedly while it opens many families. Save your project first. Continue?", "Run")) return;
+            CheckHealthNow();
+        }
+
+        private void CheckHealthNow()
+        {
             _cancelHealth = false;
             var results = _model.CheckHealth(_health.Select(h => h.Item).ToList(), f => Progress(f), () => _cancelHealth);
             Progress(-1);

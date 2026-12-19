@@ -279,7 +279,7 @@ namespace CamelRoots.Tools
         internal void DemoHealth()
         {
             ShowTab(4);
-            RunHealth();
+            CheckHealthNow();
         }
 
         internal void DemoRename(string[] families, string find, string with)
