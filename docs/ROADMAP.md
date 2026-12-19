@@ -6,7 +6,8 @@ Shipped:
   models read only), Bulk Edit (formulas from other parameters, "only where"
   conditions shared with Smart Filter), Renumber, Parameter Manager.
 - **Model:** Smart Filter, Rename, Family Editor, Model Audit (unused families,
-  loose views, warnings, Excel report), Section Box.
+  loose views, warnings, Excel report), IDS Checker (buildingSMART IDS 1.0,
+  elements read as the IFC exporter writes them, Excel report), Section Box.
 - **Views and sheets:** Sheet Maker (sheets, placeholders, revisions on many
   sheets), View Maker (plans per level, duplicates,
   dependents per scope box, templates), View Manager, Align Views (box, corners,
@@ -19,10 +20,6 @@ Shipped:
   optional code signing in the release.
 
 Next, once the in-Revit checks in [TESTING.md](TESTING.md) pass on 2023 and 2027:
-
-## Model
-- **IDS Checker.** Check the model against a buildingSMART IDS file: requirements
-  per element, pass and fail, select failures, Excel report.
 
 ## Gaps against the reference workflows
 - **View Maker: per room and per element.** Room elevations, callouts and 3D views per room.

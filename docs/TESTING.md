@@ -33,6 +33,7 @@ that differ between years, and the dark theme. The full list follows.
 12. [ ] **Model Audit.** Counts look right against Purge Unused and Warnings; purge one unused family; Undo brings it back.
 13. [ ] **Points.** Export coordinates of columns; place three points from a pasted list.
 14. [ ] **Family Editor.** Change a type parameter in two door families; both reload with the new value.
+15. [ ] **IDS Checker.** Open an IDS file with a door fire rating and an external wall width rule; Check model; the failing doors are the ones with no rating; Select failing selects them.
 
 Note anything slow (over 5 seconds) with the model size.
 
@@ -87,6 +88,15 @@ real project.
 - [ ] Delete two loose views; the counts update.
 - [ ] Tick a warning group, Select elements: the window closes with those elements selected.
 - [ ] Save report: the workbook has Summary, Unused families, Views on no sheet and Warnings sheets.
+
+**IDS Checker**
+- [ ] Doors, walls, rooms and generic models get IFCDOOR, IFCWALL, IFCSPACE and IFCBUILDINGELEMENTPROXY; an IfcExportAs value on the type changes the class; DontExport leaves the element out.
+- [ ] A shared parameter named Pset_DoorCommon.FireRating, and a plain FireRating parameter, both satisfy a Pset_DoorCommon FireRating rule.
+- [ ] Wall Width compares in metres (a 290 mm wall passes "at least 0.25").
+- [ ] Walls with Function = Exterior have IsExternal TRUE.
+- [ ] 2023: Assembly Code reads as Uniformat. 2027: note what system the Classification Code should be named, so the checker can use the same name.
+- [ ] A whole model of 20,000 elements checks in under 15 seconds; note the time.
+- [ ] Compare one result with the same IDS in another checker on the exported IFC; note differences.
 
 **Section Box**
 - [ ] With a selection, fits the box in the active 3D view; from a plan, uses the CamelRoots 3D view.

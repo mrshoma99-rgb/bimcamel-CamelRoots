@@ -110,6 +110,12 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class IdsCheckerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new IdsCheckerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class PointsCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new PointsWindow(m, owner));

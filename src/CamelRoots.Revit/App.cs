@@ -70,6 +70,10 @@ namespace CamelRoots
                     "Unused families, views on no sheet and warnings, in one report.",
                     "Purge unused families and types, delete loose views, select the elements behind each kind of warning, " +
                     "and save everything as an Excel report.");
+                Add(model, "IdsChecker", "IDS\nChecker", typeof(Commands.IdsCheckerCommand), Glyphs.IdsChecker, "Fam.Model",
+                    "Check the model against a buildingSMART IDS file before exporting to IFC.",
+                    "Elements are read as the IFC exporter writes them. Every specification shows pass or fail, the failing " +
+                    "elements can be selected in Revit, and the results saved as an Excel report.");
                 Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Inspect",
                     "Box the selection in a 3D view.",
                     "Uses the active 3D view, or a 'CamelRoots Section Box' view made once per project.");

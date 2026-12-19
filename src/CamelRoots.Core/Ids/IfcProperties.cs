@@ -74,5 +74,21 @@ namespace CamelRoots.Core.Ids
         /// <summary>Revit shows Yes/No; IFC writes TRUE/FALSE.</summary>
         public static string Bool(string v) =>
             v.Equals("Yes", StringComparison.OrdinalIgnoreCase) ? "TRUE" : v.Equals("No", StringComparison.OrdinalIgnoreCase) ? "FALSE" : v;
+
+        /// <summary>The exporter's ClassificationCode text, "[System]Code:Description", as system and code.</summary>
+        public static (string System, string Code)? ClassificationCode(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var v = raw!.Trim();
+            string system = "";
+            if (v.StartsWith("[", StringComparison.Ordinal))
+            {
+                int close = v.IndexOf(']');
+                if (close > 0) { system = v.Substring(1, close - 1).Trim(); v = v.Substring(close + 1).Trim(); }
+            }
+            int colon = v.IndexOf(':');
+            if (colon > 0) v = v.Substring(0, colon).Trim();
+            return v.Length == 0 ? null : (system, v);
+        }
     }
 }

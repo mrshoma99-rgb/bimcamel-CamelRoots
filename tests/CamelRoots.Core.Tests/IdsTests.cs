@@ -111,6 +111,9 @@ public class IdsTests
     [InlineData("Doors", "IfcDoorType.GATE", "IFCDOOR", "GATE")]
     [InlineData("Generic Models", "IfcFurniture", "IFCFURNITURE", "")]
     [InlineData("Walls", "DontExport", "", "")]
+    [InlineData("OST_GenericModel", null, "IFCBUILDINGELEMENTPROXY", "")]
+    [InlineData("OST_MEPSpaces", null, "IFCSPACE", "")]
+    [InlineData("OST_DuctCurves", null, "IFCDUCTSEGMENT", "")]
     [InlineData("Unknown Things", null, "IFCBUILDINGELEMENTPROXY", "")]
     public void MapsCategoriesAndOverrides(string category, string? exportAs, string entity, string predefined)
     {
@@ -163,5 +166,26 @@ public class IfcPropertiesTests
         Assert.Equal("D12", e.Properties["Identity Data"]["Mark"]);
         Assert.Equal("Acme", e.Properties["Pset_ManufacturerTypeInformation"]["Manufacturer"]);
         Assert.False(e.Properties["Pset_DoorCommon"].ContainsKey("Mark"));
+    }
+}
+
+public class ClassificationCodeTests
+{
+    [Theory]
+    [InlineData("[Uniclass]EF_25_10:Walls", "Uniclass", "EF_25_10")]
+    [InlineData("[Uniclass 2015] Pr_30_59 : Doors", "Uniclass 2015", "Pr_30_59")]
+    [InlineData("23.30.10.00", "", "23.30.10.00")]
+    public void ReadsSystemAndCode(string raw, string system, string code)
+    {
+        Assert.Equal((system, code), CamelRoots.Core.Ids.IfcProperties.ClassificationCode(raw));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("[Uniclass]")]
+    public void EmptyIsNothing(string raw)
+    {
+        Assert.Null(CamelRoots.Core.Ids.IfcProperties.ClassificationCode(raw));
     }
 }

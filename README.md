@@ -38,6 +38,7 @@ All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 | **Points** | Export element coordinates in survey coordinates to CSV, place setting-out points from a CSV. Link ReCap point clouds by shared coordinates or origin, relink missing ones, show, hide or remove them. |
 | **Family Editor** | Family types and parameters across many families at once, through Revit's family editor in the background. |
 | **Model Audit** | Unused families and types, views on no sheet, and warnings grouped by text, in one window. Purge the unused, delete loose views, select the elements behind a warning, and save it all as an Excel report. |
+| **IDS Checker** | Check the model against a buildingSMART IDS file (1.0) before exporting to IFC. Elements are read as the IFC exporter writes them (IfcExportAs, Pset_ parameters, common properties, classification codes, materials). Pass or fail per specification, the failing elements and why, select them in Revit, save an Excel report. |
 | **Settings** | Light, dark or match Revit's theme; the UI language. |
 
 Data Link also exports one row per type (with instance counts), exports schedules exactly as Revit lays them out or one row per element for editing, and imports edited schedules back. It can also read loaded links: pick a link as the source and export its values (links are read only, so a workbook from a link is never imported).

@@ -159,6 +159,15 @@ namespace CamelRoots.Model
 
     // ── Model Audit ──
 
+    internal interface IIdsModel
+    {
+        /// <summary>
+        /// The elements in scope as the IFC exporter would write them: IFC class, attributes,
+        /// property sets, classifications, materials and containers. One read, then checked in memory.
+        /// </summary>
+        List<Core.Ids.IdsElement> IdsElements(Scope scope, Action<double>? progress = null);
+    }
+
     internal interface IAuditModel
     {
         /// <summary>Every loadable family type with how many instances are placed.</summary>

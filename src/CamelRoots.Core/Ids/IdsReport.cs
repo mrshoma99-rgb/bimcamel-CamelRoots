@@ -57,8 +57,29 @@ namespace CamelRoots.Core.Ids
             ["Mass"] = "IFCBUILDINGELEMENTPROXY", ["Specialty Equipment"] = "IFCBUILDINGELEMENTPROXY",
         };
 
+        /// <summary>Revit's built-in category names (language independent) for the categories above.</summary>
+        private static readonly Dictionary<string, string> BuiltIn = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["OST_Walls"] = "Walls", ["OST_Floors"] = "Floors", ["OST_Roofs"] = "Roofs", ["OST_Ceilings"] = "Ceilings",
+            ["OST_Doors"] = "Doors", ["OST_Windows"] = "Windows", ["OST_Stairs"] = "Stairs", ["OST_StairsRailing"] = "Railings",
+            ["OST_Ramps"] = "Ramps", ["OST_Columns"] = "Columns", ["OST_StructuralColumns"] = "Structural Columns",
+            ["OST_StructuralFraming"] = "Structural Framing", ["OST_StructuralFoundation"] = "Structural Foundations",
+            ["OST_CurtainWallPanels"] = "Curtain Panels", ["OST_CurtainWallMullions"] = "Curtain Wall Mullions",
+            ["OST_Furniture"] = "Furniture", ["OST_FurnitureSystems"] = "Furniture Systems", ["OST_Casework"] = "Casework",
+            ["OST_GenericModel"] = "Generic Models", ["OST_Rooms"] = "Rooms", ["OST_Areas"] = "Areas", ["OST_MEPSpaces"] = "Spaces",
+            ["OST_PlumbingFixtures"] = "Plumbing Fixtures", ["OST_LightingFixtures"] = "Lighting Fixtures",
+            ["OST_ElectricalFixtures"] = "Electrical Fixtures", ["OST_ElectricalEquipment"] = "Electrical Equipment",
+            ["OST_MechanicalEquipment"] = "Mechanical Equipment", ["OST_DuctCurves"] = "Ducts", ["OST_DuctFitting"] = "Duct Fittings",
+            ["OST_DuctTerminal"] = "Air Terminals", ["OST_PipeCurves"] = "Pipes", ["OST_PipeFitting"] = "Pipe Fittings",
+            ["OST_PipeAccessory"] = "Pipe Accessories", ["OST_Sprinklers"] = "Sprinklers", ["OST_CableTray"] = "Cable Trays",
+            ["OST_Conduit"] = "Conduits", ["OST_Topography"] = "Topography", ["OST_Toposolid"] = "Toposolid", ["OST_Site"] = "Site",
+            ["OST_Parking"] = "Parking", ["OST_Planting"] = "Planting", ["OST_Levels"] = "Levels", ["OST_Grids"] = "Grids",
+            ["OST_Rebar"] = "Structural Rebar", ["OST_Mass"] = "Mass", ["OST_SpecialityEquipment"] = "Specialty Equipment",
+        };
+
         /// <summary>
-        /// The IFC class for an element. <paramref name="exportAs"/> is the "IfcExportAs" value
+        /// The IFC class for an element. <paramref name="category"/> is the English category name
+        /// or Revit's built-in name ("OST_Doors"), which is the same in every language. <paramref name="exportAs"/> is the "IfcExportAs" value
         /// ("IfcWallType", "IfcDoor.GATE", "DontExport"); <paramref name="category"/> the Revit category.
         /// Returns the class upper case, and the predefined type when the override names one.
         /// </summary>
@@ -74,6 +95,7 @@ namespace CamelRoots.Core.Ids
                 if (v.EndsWith("Type", StringComparison.OrdinalIgnoreCase) && v.Length > 7) v = v.Substring(0, v.Length - 4);
                 return (v.ToUpperInvariant(), predefined);
             }
+            if (BuiltIn.TryGetValue(category, out var english)) category = english;
             return (Defaults.TryGetValue(category, out var e) ? e : "IFCBUILDINGELEMENTPROXY", "");
         }
     }

@@ -54,6 +54,9 @@ namespace CamelRoots.Studio
             ("family-editor", "Family Editor", FamilyEditor),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
+            ("ids-checker", "IDS Checker: results", IdsChecker),
+            ("ids-checker-walls", "IDS Checker: external walls", IdsCheckerWalls),
+            ("ids-checker-open", "IDS Checker: file loaded", IdsCheckerOpen),
             ("it-data-link", "In Italian: Data Link", () => Italian(DataLink)),
             ("it-bulk-edit-where", "In Italian: Bulk Edit", () => Italian(BulkEditWhere)),
             ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(SheetMakerRevisions)),
@@ -343,6 +346,27 @@ namespace CamelRoots.Studio
         {
             var w = new ModelAuditWindow(NoSelection(), IntPtr.Zero);
             w.DemoTickUnused(4);
+            return w;
+        }
+
+        private static Window IdsChecker()
+        {
+            var w = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoLoad(true);
+            return w;
+        }
+
+        private static Window IdsCheckerWalls()
+        {
+            var w = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoLoad(true, "External walls are at least 250 mm thick");
+            return w;
+        }
+
+        private static Window IdsCheckerOpen()
+        {
+            var w = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoLoad(false);
             return w;
         }
 

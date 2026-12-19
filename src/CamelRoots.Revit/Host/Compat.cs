@@ -66,6 +66,38 @@ namespace CamelRoots.Host
             }
         }
 
+        /// <summary>
+        /// A length, area, volume or angle in SI units (m, m², m³, rad), as IDS compares them;
+        /// null for any other kind, which is then compared as Revit shows it.
+        /// </summary>
+        public static double? SiValue(Parameter p)
+        {
+            try
+            {
+                double v = p.AsDouble();
+#if REVIT2022_OR_GREATER
+                var spec = p.Definition.GetDataType();
+                if (spec == SpecTypeId.Length) return v * 0.3048;
+                if (spec == SpecTypeId.Area) return v * 0.09290304;
+                if (spec == SpecTypeId.Volume) return v * 0.028316846592;
+                if (spec == SpecTypeId.Angle) return v;
+#else
+                switch (p.Definition.ParameterType)
+                {
+                    case ParameterType.Length: return v * 0.3048;
+                    case ParameterType.Area: return v * 0.09290304;
+                    case ParameterType.Volume: return v * 0.028316846592;
+                    case ParameterType.Angle: return v;
+                }
+#endif
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         /// <summary>The parameter's data type as Revit labels it ("Text", "Length", "Yes/No").</summary>
         public static string DataTypeLabel(Definition definition)
         {

@@ -40,6 +40,18 @@ namespace CamelRoots.Tools
         }
     }
 
+    internal sealed partial class IdsCheckerWindow
+    {
+        internal void DemoLoad(bool check, string? highlight = null)
+        {
+            using var s = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(CamelRoots.Studio.SampleModel.SampleIds));
+            Load(Core.Ids.IdsReader.Read(s), @"C:\Projects\Riverside\Riverside handover.ids");
+            if (!check) return;
+            Run(_model.IdsElements(Scope.WholeModel));
+            if (highlight != null && _specGrid != null) _specGrid.SelectedItem = _specs.FirstOrDefault(r => r.Result.Spec.Name == highlight);
+        }
+    }
+
     internal sealed partial class ModelAuditWindow
     {
         internal void DemoTickUnused(int count)
