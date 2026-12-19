@@ -232,6 +232,35 @@ namespace CamelRoots.Host
             return r;
         }
 
+        public List<KeyValuePair<string, long>> ScopeBoxes() =>
+            new FilteredElementCollector(_doc).OfCategory(BuiltInCategory.OST_VolumeOfInterest).WhereElementIsNotElementType()
+                .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(e => new KeyValuePair<string, long>(e.Name, e.Id.Value())).ToList();
+
+        public WriteResult DependentsByScopeBox(IReadOnlyList<(long View, long ScopeBox, string Name)> items)
+        {
+            var r = new WriteResult();
+            var t = Quiet("CamelRoots dependents by scope box");
+            foreach (var it in items)
+            {
+                if (!(_doc.GetElement(Compat.Id(it.View)) is View v)) continue;
+                try
+                {
+                    if (!v.CanViewBeDuplicated(ViewDuplicateOption.AsDependent)) { r.Failures.Add(v.Name + ": cannot have dependent views."); continue; }
+                    var dep = (View)_doc.GetElement(v.Duplicate(ViewDuplicateOption.AsDependent));
+                    var box = dep.get_Parameter(BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP);
+                    if (box == null || box.IsReadOnly) r.Failures.Add(it.Name + ": made, but the scope box could not be set.");
+                    else box.Set(Compat.Id(it.ScopeBox));
+                    dep.CropBoxActive = true;
+                    try { dep.Name = it.Name; } catch (Exception ex) { r.Failures.Add(it.Name + ": made as '" + dep.Name + "' (" + ex.Message + ")"); }
+                    r.Written++;
+                }
+                catch (Exception ex) { r.Failures.Add(v.Name + ": " + ex.Message); }
+            }
+            Finish(t, r);
+            return r;
+        }
+
         // ── Align Views ──
 
         public List<SheetItem> Sheets()
@@ -245,17 +274,40 @@ namespace CamelRoots.Host
                 {
                     if (!(_doc.GetElement(id) is Viewport vp) || !(_doc.GetElement(vp.ViewId) is View v)) continue;
                     var o = vp.GetBoxOutline();
-                    item.Viewports.Add(new ViewportItem
+                    var item2 = new ViewportItem
                     {
                         Id = vp.Id.Value(),
                         View = v.Name,
                         Kind = KindOf(v),
                         Box = new Box2(o.MinimumPoint.X * MmPerFoot, o.MinimumPoint.Y * MmPerFoot, o.MaximumPoint.X * MmPerFoot, o.MaximumPoint.Y * MmPerFoot),
-                    });
+                    };
+                    ModelOrigin(vp, v, item2);
+                    item.Viewports.Add(item2);
                 }
                 list.Add(item);
             }
             return list;
+        }
+
+        /// <summary>
+        /// Where the model origin lands on the sheet: the viewport centre is the crop box centre,
+        /// so the origin sits at centre + (origin - crop centre) projected on the view's right and
+        /// up directions, divided by the scale. Works on every release; needs an active crop.
+        /// </summary>
+        private static void ModelOrigin(Viewport vp, View v, ViewportItem item)
+        {
+            try
+            {
+                item.Scale = v.Scale;
+                if (!v.CropBoxActive || v.Scale <= 0 || v is ViewSheet || v is ViewSchedule || v is View3D) return;
+                var crop = v.CropBox;
+                var c = crop.Transform.OfPoint((crop.Min + crop.Max) / 2);
+                var d = XYZ.Zero - c;
+                var centre = vp.GetBoxCenter();
+                item.OriginX = (centre.X + d.DotProduct(v.RightDirection) / v.Scale) * MmPerFoot;
+                item.OriginY = (centre.Y + d.DotProduct(v.UpDirection) / v.Scale) * MmPerFoot;
+            }
+            catch (Exception) { }
         }
 
         public WriteResult MoveViewports(IReadOnlyList<(long Viewport, double DX, double DY)> moves)

@@ -47,6 +47,8 @@ namespace CamelRoots.Studio
             ("points", "Points: export coordinates", PointsExport),
             ("points-place", "Points: place points", PointsPlace),
             ("point-clouds", "Points: point clouds", PointClouds),
+            ("family-editor", "Family Editor", FamilyEditor),
+            ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
         };
 
         [STAThread]
@@ -274,6 +276,20 @@ namespace CamelRoots.Studio
         {
             var w = new PointsWindow(NoSelection(), IntPtr.Zero);
             w.DemoPlace("Name,East,North,Level\nSP01,530412.250,181215.100,12.000\nSP02,530440.800,181215.100,12.000\nSP03,530440.800,181251.650,12.000\nSP04,530412.250,181251.650\nSP05,530426.5,north,12\nSP02,530450.000,181230.000,12.000");
+            return w;
+        }
+
+        private static Window FamilyEditor()
+        {
+            var w = new FamilyEditorWindow(NoSelection(), IntPtr.Zero);
+            w.Demo(new[] { "Single-Flush", "Single-Flush Vision", "Double-Glass" }, new[] { "Width", "Height", "Fire Rating", "Manufacturer" });
+            return w;
+        }
+
+        private static Window ViewMakerScope()
+        {
+            var w = new ViewMakerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoScope(v => v.Kind == "Floor Plan" && !v.Name.Contains("Furniture") && v.Level != "Roof");
             return w;
         }
 

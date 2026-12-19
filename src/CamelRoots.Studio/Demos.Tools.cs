@@ -41,6 +41,13 @@ namespace CamelRoots.Tools
             foreach (var t in _types) t.On = types.Contains(t.Name);
         }
 
+        internal void DemoScope(Func<ViewItem, bool> which)
+        {
+            ShowTab(3);
+            _scopeList?.Tick(which);
+            foreach (var b in _boxes) b.On = true;
+        }
+
         internal void DemoDuplicate(Func<ViewItem, bool> which)
         {
             ShowTab(1);
@@ -98,6 +105,16 @@ namespace CamelRoots.Tools
         {
             ShowTab(2);
             if (_clouds.Count > 2) _clouds[2].On = true;
+        }
+    }
+
+    internal sealed partial class FamilyEditorWindow
+    {
+        internal void Demo(string[] families, string[] parameters)
+        {
+            foreach (var f in _families) f.On = families.Contains(f.Name);
+            LoadParams();
+            foreach (var p in _params) p.On = parameters.Contains(p.Name);
         }
     }
 

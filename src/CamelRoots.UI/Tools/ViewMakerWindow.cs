@@ -59,9 +59,11 @@ namespace CamelRoots.Tools
             AddTab("Plans per level", PlansTab);
             AddTab("Duplicate views", DuplicateTab);
             AddTab("Apply a template", TemplateTab);
+            AddTab("Dependents by scope box", ScopeTab);
             AddAction(Ui.Button("Create views", CreatePlans, Weight.Primary, Glyphs.Add), 0);
             AddAction(Ui.Button("Duplicate", Duplicate, Weight.Primary, Glyphs.Copy), 1);
             AddAction(Ui.Button("Apply template", ApplyTemplate, Weight.Primary, Glyphs.Tick), 2);
+            AddAction(Ui.Button("Create dependents", CreateDependents, Weight.Primary, Glyphs.Add), 3);
         }
 
         protected override void OnTabShown(int index)
@@ -69,6 +71,7 @@ namespace CamelRoots.Tools
             if (index == 0) PreviewPlans();
             if (index == 1) Status(DupStatus());
             if (index == 2) Status("Tick the views, then pick the template.");
+            if (index == 3) Status(ScopeStatus());
         }
 
         private List<string> TemplateNames(bool none)
@@ -235,6 +238,63 @@ namespace CamelRoots.Tools
             var r = _model.ApplyTemplate(ids, _template);
             _tplList.RefreshRows();
             Done(r, "Updated", "views");
+        }
+
+        // ── Dependents by scope box ──
+
+        private ViewList? _scopeList;
+        private readonly ObservableCollection<PickRow<long>> _boxes = new ObservableCollection<PickRow<long>>();
+        private string _scopePattern = "{name} - {box}";
+
+        private UIElement ScopeTab()
+        {
+            _scopeList = new ViewList(v => v.CanHaveDependents && !v.IsTemplate && !v.IsSheet, () => Status(ScopeStatus()));
+            _scopeList.Load(_views);
+            foreach (var b in _model.ScopeBoxes()) _boxes.Add(new PickRow<long>(b.Value, b.Key));
+            var boxes = Widgets.TickList("Scope boxes", _boxes, () => Status(ScopeStatus()), out _, "");
+            var o = new StackPanel();
+            o.Children.Add(Ui.Eyebrow("Name"));
+            var pattern = Ui.Field(_scopePattern);
+            pattern.TextChanged += (s, e) => { _scopePattern = pattern.Text; Status(ScopeStatus()); };
+            System.Windows.Automation.AutomationProperties.SetName(pattern, "Dependent name");
+            o.Children.Add(pattern);
+            o.Children.Add(Ui.Muted("{name} is the parent view, {box} the scope box, {level} the level."));
+            o.Children.Add(Ui.Divider());
+            o.Children.Add(Ui.Muted("Each ticked view gets one dependent per ticked scope box, cropped to the box. Annotation stays with the parent."));
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(2, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, _scopeList.Build("Parent views", showUnplaced: true, showSheet: false), boxes);
+            return ToolWindow.DataWithOptions(lists, o, 280);
+        }
+
+        private List<(long View, long ScopeBox, string Name)> ScopeItems()
+        {
+            var list = new List<(long, long, string)>();
+            if (_scopeList == null) return list;
+            var taken = _views.GroupBy(v => v.Kind).ToDictionary(g => g.Key, g => new HashSet<string>(g.Select(v => v.Name), StringComparer.OrdinalIgnoreCase));
+            foreach (var v in _scopeList.Ticked)
+                foreach (var b in _boxes.Where(x => x.On))
+                {
+                    if (!taken.TryGetValue(v.Kind, out var set)) taken[v.Kind] = set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var name = NamePattern.Format(_scopePattern, new Dictionary<string, string> { ["name"] = v.Name, ["box"] = b.Name, ["level"] = v.Level }).Trim();
+                    list.Add((v.Id, b.Item, NamePattern.Unique(name.Length == 0 ? v.Name : name, set)));
+                }
+            return list;
+        }
+
+        private string ScopeStatus()
+        {
+            if (_boxes.Count == 0 && _scopeList != null) return "The project has no scope boxes.";
+            int n = ScopeItems().Count;
+            return n == 0 ? "Tick the parent views and the scope boxes." : n + " dependent views will be made.";
+        }
+
+        private void CreateDependents()
+        {
+            var items = ScopeItems();
+            if (items.Count == 0) { Status(ScopeStatus(), Tone.Warn); return; }
+            var r = _model.DependentsByScopeBox(items);
+            _views = _model.Views();
+            _scopeList?.Load(_views);
+            Done(r, "Made", "dependent views");
         }
 
         private void Done(WriteResult r, string verb, string what)

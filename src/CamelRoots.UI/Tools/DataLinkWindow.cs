@@ -52,6 +52,7 @@ namespace CamelRoots.Tools
             AddAction(Ui.Button("Edit here", EditInPlace, glyph: Glyphs.Table, tip: "Open the selected parameters in a grid, edit, and write back without leaving Revit"), 0, 1);
             AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook, review the changes, then write them"), 0, 1);
             AddAction(Ui.Button("Export to Excel", Export, Weight.Primary, Glyphs.Onward), 0, 1);
+            AddAction(Ui.Button("Import…", Import, glyph: Glyphs.Folder, tip: "Read an edited workbook (exported as editable), review the changes, then write them"), 2);
             AddAction(Ui.Button("Export schedules", ExportSchedules, Weight.Primary, Glyphs.Onward), 2);
         }
 
@@ -183,6 +184,7 @@ namespace CamelRoots.Tools
         private readonly ObservableCollection<PickRow<ScheduleItem>> _schedules = new ObservableCollection<PickRow<ScheduleItem>>();
         private readonly DataGrid _schedulePreview = RowsGrid.Make();
         private readonly TextBlock _scheduleTitle = Ui.Text("", Ui.Small, "Faint");
+        private bool _scheduleEditable;
 
         private UIElement SchedulesTab()
         {
@@ -190,7 +192,11 @@ namespace CamelRoots.Tools
                 _schedules.Add(new PickRow<ScheduleItem>(s, s.Name, s.Category));
             var list = Widgets.TickList("Schedules", _schedules, ScheduleStatus, out var grid, "", showDetail: true, detailHeader: "Category");
             grid.SelectionChanged += (s, e) => { if (grid.SelectedItem is PickRow<ScheduleItem> r) PreviewSchedule(r.Item); };
-            var preview = Widgets.Fill(_schedulePreview, ToolWindow.ListHeader("Preview", _scheduleTitle));
+            var modeLabel = Ui.Text("Export", Ui.Small, "Muted");
+            var mode = Ui.Segments(new[] { "As laid out in Revit", "Editable, one row per element" }, 0, i => { _scheduleEditable = i == 1; ScheduleStatus(); });
+            var modeRow = Widgets.Row(modeLabel, mode);
+            modeRow.Margin = new Thickness(0, 0, 0, 8);
+            var preview = Widgets.Fill(_schedulePreview, ToolWindow.ListHeader("Preview", _scheduleTitle), modeRow);
             var first = _schedules.FirstOrDefault();
             if (first != null) PreviewSchedule(first.Item);
             return Widgets.ColumnsSized(14, new[] { new GridLength(340), new GridLength(1, GridUnitType.Star) }, list, preview);
@@ -206,7 +212,8 @@ namespace CamelRoots.Tools
         private void ScheduleStatus()
         {
             int n = _schedules.Count(s => s.On);
-            Status(n == 0 ? "Tick the schedules to export. Each one becomes a sheet, exactly as Revit shows it." : n + (n == 1 ? " schedule" : " schedules") + " to export.");
+            Status(n == 0 ? (_scheduleEditable ? "Tick the schedules to export. Each becomes a sheet of its elements and fields; edit it in Excel and import it back." : "Tick the schedules to export. Each one becomes a sheet, exactly as Revit shows it.")
+                : n + (n == 1 ? " schedule" : " schedules") + " to export" + (_scheduleEditable ? " as editable sheets." : "."));
         }
 
         private void ExportSchedules()
@@ -215,8 +222,11 @@ namespace CamelRoots.Tools
             if (ticked.Count == 0) { ScheduleStatus(); return; }
             var dlg = new SaveFileDialog { Filter = "Excel workbook (*.xlsx)|*.xlsx", FileName = _model.Title + " - Schedules.xlsx", OverwritePrompt = true };
             if (dlg.ShowDialog(this) != true) return;
-            var data = ticked.Select(s => new KeyValuePair<string, List<string?[]>>(s.Name, _model.ReadSchedule(s.Id))).ToList();
-            try { ScheduleWorkbook.WriteFile(dlg.FileName, data); }
+            try
+            {
+                if (_scheduleEditable) TableWorkbook.WriteFile(dlg.FileName, ticked.Select(s => _model.ReadScheduleTable(s.Id)).ToList());
+                else ScheduleWorkbook.WriteFile(dlg.FileName, ticked.Select(s => new KeyValuePair<string, List<string?[]>>(s.Name, _model.ReadSchedule(s.Id))).ToList());
+            }
             catch (IOException ex) { Status("Could not write the file. Is it open in Excel? " + ex.Message, Tone.Bad); return; }
             Status("Exported " + ticked.Count + " schedules to " + Path.GetFileName(dlg.FileName) + ".", Tone.Good);
             try { Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); } catch (Exception) { }

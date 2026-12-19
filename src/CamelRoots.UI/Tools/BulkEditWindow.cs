@@ -24,7 +24,7 @@ namespace CamelRoots.Tools
         private static readonly string[] Ops =
         {
             "Set to", "Find and replace", "Add prefix and suffix", "Add a number", "Multiply by",
-            "Copy from another parameter", "UPPER CASE", "lower case", "Clear the value",
+            "Copy from another parameter", "UPPER CASE", "lower case", "Clear the value", "Build from other parameters",
         };
 
         private readonly IModel _model;
@@ -93,6 +93,8 @@ namespace CamelRoots.Tools
             Fields(EditOp.Multiply, Field("Multiply by", "1", t => _edit.Number = Num(t)), Ui.Muted("1.1 adds ten per cent. The result keeps the value's decimals."));
             _source = Ui.Combo(Array.Empty<string>());
             System.Windows.Automation.AutomationProperties.SetName(_source, "Source");
+            Fields(EditOp.Formula, Field("Formula", "{Level} - {value}", t => _edit.Text = t),
+                Ui.Muted("Any parameter by name in braces: {Level} - {Mark}. {value} is the current value, {n} or {nnn} the position."));
             Fields(EditOp.CopyFrom, Ui.Labelled("From", _source, 90), Field("Prefix", "", t => _edit.Prefix = t), Field("Suffix", "", t => _edit.Suffix = t));
             foreach (var kv in _fields) o.Children.Add(kv.Value);
 
@@ -207,6 +209,12 @@ namespace CamelRoots.Tools
             {
                 var cols = new List<ParamColumn> { target.ToColumn() };
                 if (source != null && source.Key != target.Key) cols.Add(source.ToColumn());
+                if (_edit.Op == EditOp.Formula && _cache.TryGetValue(c.Id, out var known))
+                    foreach (var name in BulkEdit.Tokens(_edit.Text))
+                    {
+                        var p = known.Where(k => string.Equals(k.Name, name, StringComparison.CurrentCultureIgnoreCase)).OrderBy(k => k.OnType).FirstOrDefault();
+                        if (p != null && cols.All(x => x.Key != p.Key)) cols.Add(p.ToColumn());
+                    }
                 var table = _model.Read(c.Name, c.Elements, cols);
                 HashSet<long>? only = null;
                 if (_onlyEmpty)

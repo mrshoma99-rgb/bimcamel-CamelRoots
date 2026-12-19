@@ -560,12 +560,20 @@ namespace CamelRoots.UI
 
         public static DataGridCheckBoxColumn CheckColumn(string binding, string header = "")
         {
+            // Centred in the row, in both the shown and the editing state, so the box never rides
+            // up to the top of a tall row.
+            var centred = new Style(typeof(CheckBox));
+            centred.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center));
+            centred.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center));
+            centred.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0)));
             return new DataGridCheckBoxColumn
             {
                 Header = header,
                 Binding = new System.Windows.Data.Binding(binding) { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged },
-                Width = new DataGridLength(32),
+                Width = new DataGridLength(36),
                 IsReadOnly = false,
+                ElementStyle = centred,
+                EditingElementStyle = centred,
             };
         }
     }

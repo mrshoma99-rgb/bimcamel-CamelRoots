@@ -34,7 +34,8 @@ namespace CamelRoots.Tools
             public string Move { get => _move; set => Set(ref _move, value); }
         }
 
-        private static readonly string[] Anchors = { "Centre", "Top left", "Top right", "Bottom left", "Bottom right" };
+        private static readonly string[] Anchors = { "Centre", "Top left", "Top right", "Bottom left", "Bottom right", "Model position" };
+        private bool _byModel;
 
         private readonly IModel _model;
         private readonly ObservableCollection<VpRow> _rows = new ObservableCollection<VpRow>();
@@ -77,10 +78,16 @@ namespace CamelRoots.Tools
             o.Children.Add(_refText);
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Line up the"));
-            var anchor = Ui.Combo(Anchors, Anchors[0], v => { _anchor = (Anchor)Array.IndexOf(Anchors, v); Preview(); });
+            var anchor = Ui.Combo(Anchors, Anchors[0], v =>
+            {
+                int i = Array.IndexOf(Anchors, v);
+                _byModel = i == 5;
+                if (!_byModel) _anchor = (Anchor)i;
+                Preview();
+            });
             System.Windows.Automation.AutomationProperties.SetName(anchor, "Anchor");
             o.Children.Add(anchor);
-            o.Children.Add(Ui.Muted("of each viewport's box with the same point of the reference."));
+            o.Children.Add(Ui.Muted("of each viewport's box with the same point of the reference. Model position puts the same point of the building in the same place on every sheet (views at the same scale)."));
             o.Children.Add(Ui.Check("Only viewports of the same kind", true, v => { _sameKind = v; Preview(); }));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Eyebrow("Preview"));
@@ -133,6 +140,13 @@ namespace CamelRoots.Tools
             foreach (var r in _rows)
             {
                 if (!r.On || r == _reference || (_sameKind && r.Kind != _reference.Kind)) continue;
+                if (_byModel)
+                {
+                    var a = _reference.Vp; var b = r.Vp;
+                    if (a.OriginX == null || b.OriginX == null || (a.Scale != 0 && b.Scale != 0 && a.Scale != b.Scale)) continue;
+                    list.Add((r, a.OriginX.Value - b.OriginX.Value, a.OriginY!.Value - b.OriginY!.Value));
+                    continue;
+                }
                 var m = Alignment.Move(_reference.Vp.Box, r.Vp.Box, _anchor);
                 list.Add((r, m.DX, m.DY));
             }

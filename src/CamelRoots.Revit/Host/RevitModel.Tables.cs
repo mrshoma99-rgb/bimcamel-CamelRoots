@@ -92,6 +92,34 @@ namespace CamelRoots.Host
             return rows;
         }
 
+        public ParamTable ReadScheduleTable(long id)
+        {
+            if (!(_doc.GetElement(Compat.Id(id)) is ViewSchedule s)) return new ParamTable("Schedule");
+            var elements = new FilteredElementCollector(_doc, s.Id).WhereElementIsNotElementType().ToElements().ToList();
+            var infos = ModelData.Parameters(_doc, elements).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.First());
+            var columns = new List<ParamColumn>();
+            var def = s.Definition;
+            foreach (var fid in def.GetFieldOrder())
+            {
+                var f = def.GetField(fid);
+                var pid = f.ParameterId;
+                if (pid == null || pid == ElementId.InvalidElementId) continue;
+                string? rest = null;
+                long v = pid.Value();
+                if (v < 0) rest = "bip:" + v.ToString(CultureInfo.InvariantCulture);
+                else if (_doc.GetElement(pid) is SharedParameterElement sp) rest = "guid:" + sp.GuidValue.ToString("D");
+                else if (_doc.GetElement(pid) is ParameterElement pe) rest = "name:" + pe.GetDefinition().Name;
+                if (rest == null) continue;
+                bool onType = f.FieldType == ScheduleFieldType.ElementType;
+                if (!infos.TryGetValue((onType ? "t:" : "i:") + rest, out var info) && !infos.TryGetValue((onType ? "i:" : "t:") + rest, out info)) continue;
+                var c = info.ToColumn();
+                c.Name = string.IsNullOrEmpty(f.ColumnHeading) ? info.Name : f.ColumnHeading;
+                if (columns.All(x => x.Key != c.Key)) columns.Add(c);
+            }
+            foreach (var e in elements) _seen[e.Id.Value()] = e;
+            return ModelData.Read(_doc, s.Name, elements, columns);
+        }
+
         public ParamTable ReadTypes(string tableName, IReadOnlyList<long> ids, IReadOnlyList<ParamColumn> typeColumns)
         {
             var table = new ParamTable(tableName);

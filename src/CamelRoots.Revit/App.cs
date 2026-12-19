@@ -60,6 +60,9 @@ namespace CamelRoots
                     "Rename families, types, views and sheets in bulk.",
                     "Find and replace (with patterns), prefixes, suffixes, numbering tokens and case. Names that would " +
                     "clash or that Revit does not allow are flagged before anything is written.");
+                Add(model, "FamilyEditor", "Family\nEditor", typeof(Commands.FamilyEditorCommand), Glyphs.FamilyEditor, "Fam.Model",
+                    "Edit family types and parameters across many loaded families at once.",
+                    "One row per family type, edited in a grid; every change is reviewed, written into each family and loaded back.");
                 Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Inspect",
                     "Box the selection in a 3D view.",
                     "Uses the active 3D view, or a 'CamelRoots Section Box' view made once per project.");

@@ -181,6 +181,22 @@ namespace CamelRoots.Studio
 
         public WriteResult HideInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide) => new WriteResult { Written = views.Count };
 
+        public List<KeyValuePair<string, long>> ScopeBoxes() => new List<KeyValuePair<string, long>>
+        {
+            new KeyValuePair<string, long>("Zone A - North", 660001),
+            new KeyValuePair<string, long>("Zone B - Core", 660002),
+            new KeyValuePair<string, long>("Zone C - South", 660003),
+        };
+
+        public WriteResult DependentsByScopeBox(IReadOnlyList<(long View, long ScopeBox, string Name)> items)
+        {
+            var byId = Views().ToDictionary(v => v.Id);
+            foreach (var it in items)
+                if (byId.TryGetValue(it.View, out var v))
+                    Views().Add(new ViewItem { Id = _next++, Name = it.Name, Kind = v.Kind, Level = v.Level, Template = v.Template, CanHide = true, CanPrint = true });
+            return new WriteResult { Written = items.Count };
+        }
+
         // ── Align Views ──
 
         public List<SheetItem> Sheets()
@@ -195,7 +211,7 @@ namespace CamelRoots.Studio
                 // Plans sit at slightly different places on each sheet, as they do on a real project.
                 double dx = ((i * 37) % 11 - 5) * 6, dy = ((i * 23) % 9 - 4) * 7;
                 if (s.Name.Contains("Plan"))
-                    item.Viewports.Add(new ViewportItem { Id = vp++, View = (s.Name.StartsWith("Ground") ? "Level 0" : s.Name.StartsWith("First") ? "Level 1" : s.Name.StartsWith("Second") ? "Level 2" : "Level 3"), Kind = "Floor Plan", Box = new Box2(60 + dx, 80 + dy, 560 + dx, 520 + dy) });
+                    item.Viewports.Add(new ViewportItem { Id = vp++, View = (s.Name.StartsWith("Ground") ? "Level 0" : s.Name.StartsWith("First") ? "Level 1" : s.Name.StartsWith("Second") ? "Level 2" : "Level 3"), Kind = "Floor Plan", Box = new Box2(60 + dx, 80 + dy, 560 + dx, 520 + dy), OriginX = 120 + dx + i * 3, OriginY = 140 + dy - i * 2, Scale = 100 });
                 else if (s.Name.Contains("Elevations"))
                 {
                     item.Viewports.Add(new ViewportItem { Id = vp++, View = "North Elevation", Kind = "Elevation", Box = new Box2(40, 320, 400, 520) });
@@ -301,6 +317,73 @@ namespace CamelRoots.Studio
             return new WriteResult { Written = n };
         }
 
+        // ── Family Editor ──
+
+        private static readonly (string Family, string Category, string[] Types)[] SampleFamilies =
+        {
+            ("Single-Flush", "Doors", new[] { "0762 x 2032mm", "0864 x 2032mm", "0915 x 2134mm" }),
+            ("Single-Flush Vision", "Doors", new[] { "0915 x 2134mm" }),
+            ("Double-Glass", "Doors", new[] { "1830 x 2134mm" }),
+            ("Fixed", "Windows", new[] { "0610 x 1220mm", "0915 x 1220mm" }),
+            ("Casement 3x3", "Windows", new[] { "1200 x 1500mm" }),
+            ("Desk", "Furniture", new[] { "1600 x 800mm", "1400 x 700mm" }),
+            ("Troffer", "Lighting Fixtures", new[] { "600 x 600mm - 4 Lamp", "600 x 1200mm - 2 Lamp" }),
+        };
+
+        public List<FamilyItem> Families() =>
+            SampleFamilies.Select((f, i) => new FamilyItem { Id = 670000 + i, Name = f.Family, Category = f.Category, Types = f.Types.Length }).ToList();
+
+        public List<ParamInfo> FamilyParameters(IReadOnlyList<long> families, Action<double>? progress = null) => new List<ParamInfo>
+        {
+            new ParamInfo("f:name:Width", "Width", ColumnKind.Type, ValueKind.Number, "Dimensions", true),
+            new ParamInfo("f:name:Height", "Height", ColumnKind.Type, ValueKind.Number, "Dimensions", true),
+            new ParamInfo("f:name:Rough Width", "Rough Width", ColumnKind.ReadOnly, ValueKind.Number, "Dimensions", true),
+            new ParamInfo("f:name:Fire Rating", "Fire Rating", ColumnKind.Type, ValueKind.Text, "Identity Data", true),
+            new ParamInfo("f:name:Manufacturer", "Manufacturer", ColumnKind.Type, ValueKind.Text, "Identity Data", true),
+            new ParamInfo("f:name:Model", "Model", ColumnKind.Type, ValueKind.Text, "Identity Data", true),
+            new ParamInfo("f:name:Cost", "Cost", ColumnKind.Type, ValueKind.Number, "Identity Data", true),
+            new ParamInfo("f:name:Frame Material", "Frame Material", ColumnKind.Type, ValueKind.ElementId, "Materials and Finishes", true),
+            new ParamInfo("f:name:Sill Height", "Sill Height", ColumnKind.Instance, ValueKind.Number, "Constraints", false),
+        };
+
+        public ParamTable ReadFamilies(IReadOnlyList<long> families, IReadOnlyList<ParamColumn> columns, Action<double>? progress = null)
+        {
+            var t = new ParamTable("Family types");
+            t.Columns.Add(TableWorkbook.IdColumn());
+            t.Columns.Add(new ParamColumn("@category", "Category", ColumnKind.Identity));
+            t.Columns.Add(new ParamColumn("@family", "Family", ColumnKind.Identity));
+            t.Columns.Add(new ParamColumn("@type", "Type", ColumnKind.Identity));
+            t.Columns.AddRange(columns);
+            long row = 0;
+            foreach (var id in families)
+            {
+                var f = SampleFamilies[(int)(id - 670000)];
+                foreach (var type in f.Types)
+                {
+                    row++;
+                    var values = new string?[t.Columns.Count];
+                    values[0] = row.ToString(CultureInfo.InvariantCulture);
+                    values[1] = f.Category; values[2] = f.Family; values[3] = type;
+                    var dims = type.Split(' ');
+                    for (int c = 4; c < values.Length; c++)
+                        values[c] = t.Columns[c].Name switch
+                        {
+                            "Width" => dims[0].TrimStart('0'),
+                            "Height" => dims.Length > 2 ? dims[2].Replace("mm", "") : "",
+                            "Rough Width" => dims[0].TrimStart('0'),
+                            "Fire Rating" => f.Category == "Doors" ? (row % 2 == 0 ? "FD30" : "") : null,
+                            "Manufacturer" => row % 3 == 0 ? "Hörmann" : "Generic",
+                            "Cost" => (150 + row * 25).ToString(CultureInfo.InvariantCulture),
+                            _ => "",
+                        };
+                    t.Rows.Add(new ParamRow(row, -1, values));
+                }
+            }
+            return t;
+        }
+
+        public WriteResult ApplyFamilies(IReadOnlyList<CellChange> changes, Action<double>? progress = null) => new WriteResult { Written = changes.Count };
+
         // ── Schedules and types ──
 
         public List<ScheduleItem> Schedules() => new List<ScheduleItem>
@@ -324,6 +407,16 @@ namespace CamelRoots.Studio
                 rows.Add(new[] { ValueOf(e, "i:bip:-1001203"), e.Family, e.Type, e.Level, ValueOf(e, "i:bip:-1010106") });
             }
             return rows;
+        }
+
+        public ParamTable ReadScheduleTable(long id)
+        {
+            var s = Schedules().First(x => x.Id == id);
+            var cat = _categories.FirstOrDefault(c => c.Name == s.Category);
+            if (cat == null) return new ParamTable(s.Name);
+            var cols = _specs[cat.Id].Where(x => x.Name == "Mark" || x.Name == "Comments" || x.Name == "Fire Rating" || x.Name == "Number" || x.Name == "Name" || x.Name == "Department")
+                .Select(x => new ParamColumn(x.Key, x.Name, x.Kind, x.ValueKind)).ToList();
+            return Read(s.Name, cat.Elements, cols);
         }
 
         public ParamTable ReadTypes(string tableName, IReadOnlyList<long> ids, IReadOnlyList<ParamColumn> typeColumns)

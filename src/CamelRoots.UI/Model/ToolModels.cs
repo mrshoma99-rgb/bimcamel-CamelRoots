@@ -95,6 +95,9 @@ namespace CamelRoots.Model
         /// <summary>Open the view once the tool window closes.</summary>
         void OpenLater(long view);
         WriteResult HideInViews(IReadOnlyList<long> elements, IReadOnlyList<long> views, bool hide);
+        List<KeyValuePair<string, long>> ScopeBoxes();
+        /// <summary>A dependent of each view, cropped to a scope box and named.</summary>
+        WriteResult DependentsByScopeBox(IReadOnlyList<(long View, long ScopeBox, string Name)> items);
     }
 
     // ── Align Views ──
@@ -105,6 +108,10 @@ namespace CamelRoots.Model
         public string View = "";
         public string Kind = "";
         public Box2 Box;
+        /// <summary>Where the model origin falls on the sheet, mm, for plans and sections with a crop; null when unknown.</summary>
+        public double? OriginX, OriginY;
+        /// <summary>The view scale (100 for 1:100), 0 when unknown.</summary>
+        public int Scale;
     }
 
     internal sealed class SheetItem
@@ -201,7 +208,31 @@ namespace CamelRoots.Model
         List<ScheduleItem> Schedules();
         /// <summary>The schedule's body as text, header row first, as Revit shows it.</summary>
         List<string?[]> ReadSchedule(long id);
+        /// <summary>The schedule's elements, one row each, with the schedule's fields as editable columns, so it can round-trip like any Data Link table.</summary>
+        ParamTable ReadScheduleTable(long id);
         /// <summary>One row per type: identity, instance count, then the type parameters.</summary>
         ParamTable ReadTypes(string tableName, IReadOnlyList<long> ids, IReadOnlyList<ParamColumn> typeColumns);
+    }
+
+    // ── Family Editor ──
+
+    internal sealed class FamilyItem
+    {
+        public long Id;
+        public string Name = "";
+        public string Category = "";
+        public int Types;
+    }
+
+    internal interface IFamilyModel
+    {
+        /// <summary>Loadable families that can be opened for editing.</summary>
+        List<FamilyItem> Families();
+        /// <summary>The family parameters of the families, by name (opens each family once; slow).</summary>
+        List<ParamInfo> FamilyParameters(IReadOnlyList<long> families, Action<double>? progress = null);
+        /// <summary>One row per family type with the named family parameters.</summary>
+        ParamTable ReadFamilies(IReadOnlyList<long> families, IReadOnlyList<ParamColumn> columns, Action<double>? progress = null);
+        /// <summary>Write the changes into each family and load it back into the project.</summary>
+        WriteResult ApplyFamilies(IReadOnlyList<CellChange> changes, Action<double>? progress = null);
     }
 }

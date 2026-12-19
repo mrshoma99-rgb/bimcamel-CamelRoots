@@ -116,3 +116,40 @@ namespace CamelRoots.Core.Tests
         }
     }
 }
+
+namespace CamelRoots.Core.Tests
+{
+    public class BulkFormulaTests
+    {
+        private static CamelRoots.Core.Data.ParamTable Rooms()
+        {
+            var t = new CamelRoots.Core.Data.ParamTable("Rooms");
+            t.Columns.Add(CamelRoots.Core.Data.TableWorkbook.IdColumn());
+            t.Columns.Add(new CamelRoots.Core.Data.ParamColumn("i:num", "Number", CamelRoots.Core.Data.ColumnKind.Instance));
+            t.Columns.Add(new CamelRoots.Core.Data.ParamColumn("i:name", "Name", CamelRoots.Core.Data.ColumnKind.Instance));
+            t.Columns.Add(new CamelRoots.Core.Data.ParamColumn("i:lvl", "Level", CamelRoots.Core.Data.ColumnKind.ReadOnly));
+            t.Rows.Add(new CamelRoots.Core.Data.ParamRow(1, -1, new[] { "1", "101", "Office", "Level 1" }));
+            t.Rows.Add(new CamelRoots.Core.Data.ParamRow(2, -1, new[] { "2", "102", "WC", "Level 1" }));
+            return t;
+        }
+
+        [Fact]
+        public void Builds_values_from_other_columns()
+        {
+            var e = new CamelRoots.Core.Data.ValueEdit { Op = CamelRoots.Core.Data.EditOp.Formula, Text = "{level} - {Number} {value} #{nn}" };
+            var set = CamelRoots.Core.Data.BulkEdit.Changes(Rooms(), "i:name", null, e);
+            Assert.Equal("Level 1 - 101 Office #01", set.Changes[0].NewValue);
+            Assert.Equal("Level 1 - 102 WC #02", set.Changes[1].NewValue);
+        }
+
+        [Fact]
+        public void Unknown_tokens_are_reported()
+        {
+            var e = new CamelRoots.Core.Data.ValueEdit { Op = CamelRoots.Core.Data.EditOp.Formula, Text = "{Zone}-{Number}" };
+            var set = CamelRoots.Core.Data.BulkEdit.Changes(Rooms(), "i:name", null, e);
+            Assert.Contains(set.Notes, n => n.Column == "Zone");
+            Assert.Equal(new[] { "Zone" }, CamelRoots.Core.Data.BulkEdit.Tokens("{Zone}-{Number}-{value}-{n}").GetRange(0, 1).ToArray());
+            Assert.Equal(2, CamelRoots.Core.Data.BulkEdit.Tokens("{Zone}-{Number}-{value}-{n}").Count);
+        }
+    }
+}

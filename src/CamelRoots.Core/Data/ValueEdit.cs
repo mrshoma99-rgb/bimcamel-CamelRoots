@@ -25,6 +25,8 @@ namespace CamelRoots.Core.Data
         Lower,
         /// <summary>Empty the value.</summary>
         Clear,
+        /// <summary>Build the value from other parameters: "{Level} - {Mark}". Applied by <see cref="BulkEdit"/>.</summary>
+        Formula,
     }
 
     /// <summary>

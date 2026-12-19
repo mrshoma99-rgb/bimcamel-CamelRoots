@@ -11,7 +11,7 @@ namespace CamelRoots.UI
     /// <summary>
     /// The chrome every CamelRoots tool shares, following the CamelWorks app anatomy:
     ///
-    ///   title strip  (camel mark, tool name, one-line purpose, family accent underline)
+    ///   title strip  (filled with the tool's family colour: white camel mark, tool name, purpose)
     ///   flat tabs    (modes; never nested, never collapsible)
     ///   the data     (the grid the tool operates on fills the window)
     ///   footer       (status on the left, quiet actions, the one primary action bottom-right)
@@ -54,35 +54,46 @@ namespace CamelRoots.UI
 
             var root = new DockPanel { LastChildFill = true };
 
-            // ── Title strip ──
-            var strip = new DockPanel { Margin = new Thickness(16, 12, 16, 10), LastChildFill = true };
-            var logo = new Image { Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-            try { logo.Source = new BitmapImage(new Uri(Brand.Resource("camel_32.png"))); }
+            // ── Title strip: filled with the tool's family colour, marks and text in white ──
+            var strip = new DockPanel { Margin = new Thickness(16, 11, 16, 11), LastChildFill = true };
+            var logo = new System.Windows.Shapes.Rectangle { Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            logo.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "OnFam");
+            try
+            {
+                // The camel mark tinted white: its own alpha becomes the mask over a white fill.
+                var src = new BitmapImage(new Uri(Brand.Resource("camel_32.png")));
+                logo.OpacityMask = new ImageBrush(src) { Stretch = Stretch.Uniform };
+            }
             catch (Exception) { logo.Visibility = System.Windows.Visibility.Collapsed; }
             DockPanel.SetDock(logo, Dock.Left);
             strip.Children.Add(logo);
 
-            var mark = Ui.Glyph(glyph, 18, family);
+            var divider = new Border { Width = 1, Height = 18, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            divider.SetResourceReference(Border.BackgroundProperty, "OnFamFaint");
+            DockPanel.SetDock(divider, Dock.Left);
+            strip.Children.Add(divider);
+
+            var mark = Ui.Glyph(glyph, 18, "OnFam");
             mark.Margin = new Thickness(0, 0, 8, 0);
             DockPanel.SetDock(mark, Dock.Left);
             strip.Children.Add(mark);
 
-            var brand = Ui.Text("BIMCamel · CamelRoots " + Brand.Version, Ui.Caption, "Faint");
+            var brand = Ui.Text("BIMCamel · CamelRoots " + Brand.Version, Ui.Caption, "OnFamFaint");
             DockPanel.SetDock(brand, Dock.Right);
             strip.Children.Add(brand);
 
             var titles = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            titles.Children.Add(Ui.Text(title, 16, "Text", FontWeights.SemiBold));
-            var sub = Ui.Text(purpose, Ui.Small, "Muted");
+            titles.Children.Add(Ui.Text(title, 16, "OnFam", FontWeights.SemiBold));
+            var sub = Ui.Text(purpose, Ui.Small, "OnFamMuted");
             sub.Margin = new Thickness(12, 2, 0, 0);
             titles.Children.Add(sub);
             strip.Children.Add(titles);
 
+            var stripBg = new Border { Child = strip };
+            stripBg.SetResourceReference(Border.BackgroundProperty, family);
+
             var head = new StackPanel();
-            head.Children.Add(strip);
-            var accent = new Border { Height = 2 };
-            accent.SetResourceReference(Border.BackgroundProperty, family);
-            head.Children.Add(accent);
+            head.Children.Add(stripBg);
 
             var tabRow = new Border { Padding = new Thickness(12, 0, 12, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = _tabs };
             tabRow.SetResourceReference(Border.BackgroundProperty, "Pane");

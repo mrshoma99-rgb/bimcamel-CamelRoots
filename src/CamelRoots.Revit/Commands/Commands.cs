@@ -45,7 +45,8 @@ namespace CamelRoots.Commands
         private protected static Result Show(UIDocument uidoc, Func<RevitModel, System.Windows.Window> make)
         {
             var model = new RevitModel(uidoc);
-            make(model).ShowDialog();
+            try { make(model).ShowDialog(); }
+            finally { model.Release(); }
             if (model.PendingOpen >= 0 && uidoc.Document.GetElement(Compat.Id(model.PendingOpen)) is View v && !v.IsTemplate)
             {
                 try { uidoc.ActiveView = v; } catch (Autodesk.Revit.Exceptions.ArgumentException) { }
@@ -94,6 +95,12 @@ namespace CamelRoots.Commands
     public sealed class TableImportCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new TableImportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class FamilyEditorCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new FamilyEditorWindow(m, owner));
     }
 
     [Transaction(TransactionMode.Manual)]

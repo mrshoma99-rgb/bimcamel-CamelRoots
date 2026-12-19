@@ -17,7 +17,7 @@ Planned next, roughly in order:
 - **Batch Export: DWF and DGN**, paper size per sheet from the title block.
 
 ## Model
-- **Family reviser.** Edit family parameters and types across many families.
+- **Family editor.** Edit family parameters and types across many families.
 - **Point clouds: load and link.** Add .rcp/.rcs files, not only show and hide.
 
 ## Suite

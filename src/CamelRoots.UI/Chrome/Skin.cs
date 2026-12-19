@@ -53,6 +53,11 @@ namespace CamelRoots.UI
             ("Fam.Inspect", "#C2410C"),
             ("Fam.Model", "#6D46C8"),
             ("Fam.Home", "#57616C"),
+            // Text and marks on a tool-coloured title strip. Every family hue keeps
+            // white above 4.5:1; the softer tones are white at reduced alpha.
+            ("OnFam", "#FFFFFF"),
+            ("OnFamMuted", "#E0FFFFFF"),
+            ("OnFamFaint", "#B8FFFFFF"),
         };
 
         private static ResourceDictionary? _sheet;
