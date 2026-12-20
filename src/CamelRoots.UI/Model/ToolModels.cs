@@ -459,6 +459,17 @@ namespace CamelRoots.Model
         WriteResult TraceCad(long cad, IReadOnlyCollection<string> layers, Core.Cad.TracingMap map, bool byShape, bool legend, long target, string newName);
     }
 
+    // ── Parameter Fill ──
+
+    internal interface IFillModel
+    {
+        /// <summary>
+        /// The properties of each element, by key of <see cref="Core.Data.ElementProps"/>: lengths in millimetres,
+        /// yes/no as 1 or 0, ids as text. An element without a property (no location point) leaves it out.
+        /// </summary>
+        Dictionary<long, Dictionary<string, (double? Number, string? Text)>> ElementProperties(IReadOnlyList<long> ids, IReadOnlyCollection<string> keys, Action<double>? progress = null);
+    }
+
     // ── Sheet Maker: revisions ──
 
     internal sealed class RevisionItem

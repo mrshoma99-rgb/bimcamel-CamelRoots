@@ -57,6 +57,12 @@ namespace CamelRoots
                     "Add, create and remove project and shared parameters in bulk.",
                     "See every project parameter with its categories, add shared parameters to many categories at once, " +
                     "create shared parameters from a pasted list, and remove parameters together.");
+                Add(data, "ParameterJoin", "Parameter\nJoin", typeof(Commands.ParameterJoinCommand), Glyphs.Parameters, "Fam.Data",
+                    "Fill a parameter from other parameters, text and separators.",
+                    "Links are saved and can be run again on the whole model, the active view or the selection.");
+                Add(data, "ParameterFill", "Parameter\nFill", typeof(Commands.ParameterFillCommand), Glyphs.Table, "Fam.Data",
+                    "Write element properties, such as coordinates, ids and orientation, into parameters.",
+                    "Coordinates can be read from the internal origin, the project base point or the survey point.");
 
                 var model = application.CreateRibbonPanel(TabName, "CamelRoots · Model");
                 Add(model, "SmartFilter", "Smart\nFilter", typeof(Commands.SmartFilterCommand), Glyphs.SmartFilter, "Fam.Inspect",

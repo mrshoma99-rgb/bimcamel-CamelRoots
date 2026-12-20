@@ -134,6 +134,18 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class ParameterJoinCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ParameterJoinWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ParameterFillCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ParameterFillWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class CadLayersCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new CadLayersWindow(m, owner));

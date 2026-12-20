@@ -106,6 +106,10 @@ namespace CamelRoots.Studio
             ("revision-cleanup", "Revision Cleanup", RevisionCleanup),
             ("cad-layers", "CAD Layers: manage layers", () => new CadLayersWindow(NoSelection(), IntPtr.Zero)),
             ("cad-tracing", "CAD Layers: tracing", CadTracing),
+            ("parameter-join", "Parameter Join", () => new ParameterJoinWindow(NoSelection(), IntPtr.Zero, JoinDemo())),
+            ("parameter-join-settings", "Parameter Join: link settings", JoinSettings),
+            ("parameter-fill", "Parameter Fill: select", ParameterFillSelect),
+            ("parameter-fill-map", "Parameter Fill: map", ParameterFillMap),
             ("style-merge", "Style Merge: line styles", () => StyleMerge(Core.Styles.StyleKind.LineStyles)),
             ("style-merge-text", "Style Merge: text styles", () => StyleMerge(Core.Styles.StyleKind.TextStyles)),
             ("style-merge-families", "Style Merge: families", () => StyleMerge(Core.Styles.StyleKind.Families)),
@@ -433,6 +437,42 @@ namespace CamelRoots.Studio
             if (kind == Core.Styles.StyleKind.LineStyles) { rows[7].Replace = "<Thin Lines>"; rows[9].Replace = "Overhead"; rows[4].Replace = "<Thin Lines>"; }
             if (kind == Core.Styles.StyleKind.TextStyles) { rows[1].Replace = "2.5mm Arial"; rows[2].Replace = "2.5mm Arial"; }
             if (kind == Core.Styles.StyleKind.Families) { rows.First(r => r.Name == "Single-Flush 2").Replace = "Single-Flush"; }
+            return w;
+        }
+
+        private static List<Core.Data.JoinLink> JoinDemo()
+        {
+            Core.Data.JoinPart P(string v) => new Core.Data.JoinPart { Kind = Core.Data.JoinPartKind.Parameter, Value = v };
+            Core.Data.JoinPart T(string v) => new Core.Data.JoinPart { Kind = Core.Data.JoinPartKind.Text, Value = v };
+            return new List<Core.Data.JoinLink>
+            {
+                new Core.Data.JoinLink { Id = 1, Name = "Door tag", Categories = { "Doors" }, Target = "Comments", Separator = "-", Parts = { P("Level"), P("Mark") } },
+                new Core.Data.JoinLink { Id = 2, Name = "Room code", Categories = { "Rooms" }, Target = "Comments", Parts = { T("RM "), P("Number"), T(" / "), P("Name") } },
+                new Core.Data.JoinLink { Id = 3, Name = "Window type code", OnType = true, Categories = { "Windows" }, Target = "Type Comments", Separator = "x", Parts = { P("Width"), P("Height") } },
+                new Core.Data.JoinLink { Id = 4, Name = "Wall finish", Categories = { "Walls" }, Target = "Comments", Separator = " | ", Parts = { P("Type Name"), P("Base Constraint") }, Enabled = false },
+            };
+        }
+
+        private static Window JoinSettings()
+        {
+            var main = new ParameterJoinWindow(NoSelection(), IntPtr.Zero, JoinDemo());
+            main.Show(); main.Hide();
+            return main.SettingsPreview(JoinDemo()[0]);
+        }
+
+        private static Window ParameterFillSelect()
+        {
+            var w = new ParameterFillWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTick(3, "LocationPoint_InternalOrigin_X", "LocationPoint_InternalOrigin_Y", "LocationPoint_InternalOrigin_Z", "ElementId", "Mirrored");
+            return w;
+        }
+
+        private static Window ParameterFillMap()
+        {
+            var w = new ParameterFillWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTick(3, "LocationPoint_InternalOrigin_X", "LocationPoint_InternalOrigin_Y", "LocationPoint_InternalOrigin_Z", "ElementId", "Mirrored");
+            w.DemoTab(1);
+            w.DemoMap(("ElementId", "Comments"), ("Mirrored", "Mark"));
             return w;
         }
 
