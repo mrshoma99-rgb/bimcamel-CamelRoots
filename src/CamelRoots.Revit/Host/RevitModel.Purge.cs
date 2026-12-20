@@ -147,7 +147,7 @@ namespace CamelRoots.Host
                 var kind = v.ViewType == ViewType.Legend ? PurgeKind.Legends : PurgeKind.Views;
                 if (!want.Contains(kind)) continue;
                 bool placed = onSheet.TryGetValue(id, out var number);
-                add(v, kind, kind == PurgeKind.Views ? Spaced(v.ViewType.ToString()) : "", v.Name, placed, placed ? Tr("on {0}", number) : "", id == active);
+                add(v, kind, kind == PurgeKind.Views ? Spaced(v.ViewType.ToString()) : "", v.Name, placed, placed ? Tr("on {0}", number) : id == active ? Tr("active view") : "", id == active);
             }
 
             if (filters)

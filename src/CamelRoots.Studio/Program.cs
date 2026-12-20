@@ -414,7 +414,10 @@ namespace CamelRoots.Studio
 
         private static Window PurgeConfirm()
         {
-            var w = new ModelPurgeWindow(NoSelection(), IntPtr.Zero);
+            var w = new ModelPurgeWindow(NoSelection(), IntPtr.Zero) { ShowActivated = false, Left = -4000 };
+            // The confirmation is owned by the tool window, which has to have been shown once.
+            w.Show();
+            w.Hide();
             return w.ConfirmWindow(new[] { "Views: 9", "Legends: 1", "Schedules: 1", "View Templates: 2", "Families: 4" });
         }
 

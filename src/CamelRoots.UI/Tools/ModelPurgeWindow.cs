@@ -26,7 +26,7 @@ namespace CamelRoots.Tools
         private string _search = "";
 
         public ModelPurgeWindow(IModel model, IntPtr owner)
-            : base("Model Purge", "Unused views, sheets, templates, filters, links, images, families and styles", "Fam.Model", Glyphs.Bin, owner, 980, 680)
+            : base("Model Purge", "Unused views, sheets, templates, filters, links, images, families and styles", "Fam.Model", Glyphs.Bin, owner, 1000, 720)
         {
             _model = model;
             var side = new StackPanel();
@@ -36,7 +36,7 @@ namespace CamelRoots.Tools
                 bool on = k != PurgeKind.Rooms && k != PurgeKind.Spaces;
                 var c = Ui.Check(Purge.Label(k), on, v => Reload());
                 c.Name = "kind" + k;
-                c.Margin = new Thickness(0, 3, 0, 3);
+                c.Margin = new Thickness(0, 1, 0, 1);
                 _kinds[k] = c;
                 side.Children.Add(c);
             }
@@ -47,15 +47,16 @@ namespace CamelRoots.Tools
             _unusedOnly.Name = "unusedOnly"; _hideUnchecked.Name = "hideUnchecked"; _quiet.Name = "quiet"; _deep.Name = "deep";
             side.Children.Add(Ui.Divider());
             side.Children.Add(Ui.Eyebrow("Filter"));
-            foreach (var c in new[] { _unusedOnly, _hideUnchecked }) { c.Margin = new Thickness(0, 3, 0, 3); side.Children.Add(c); }
+            foreach (var c in new[] { _unusedOnly, _hideUnchecked }) { c.Margin = new Thickness(0, 1, 0, 1); side.Children.Add(c); }
             side.Children.Add(Ui.Divider());
             side.Children.Add(Ui.Eyebrow("Options"));
-            foreach (var c in new[] { _quiet, _deep }) { c.Margin = new Thickness(0, 3, 0, 3); side.Children.Add(c); }
+            foreach (var c in new[] { _quiet, _deep }) { c.Margin = new Thickness(0, 1, 0, 1); side.Children.Add(c); }
 
             var search = Ui.Search(t => { _search = t; Refilter(); }, "Search elements");
-            _title.Margin = new Thickness(0, 0, 0, 6);
+            // The count sits where the reference tool has it: left of the search, over the tree.
+            _title.VerticalAlignment = VerticalAlignment.Center;
             var treeCard = Ui.Card(_tree, new Thickness(4));
-            var right = Widgets.Fill(treeCard, Widgets.Toolbar(search), _title);
+            var right = Widgets.Fill(treeCard, Widgets.Toolbar(search, _title));
             _tree.Changed += Counts;
 
             var sideCard = Ui.Card(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = side }, new Thickness(14, 12, 14, 12));

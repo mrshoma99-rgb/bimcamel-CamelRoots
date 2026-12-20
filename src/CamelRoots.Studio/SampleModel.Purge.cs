@@ -20,7 +20,7 @@ namespace CamelRoots.Studio
                 if (v.IsSheet) { Add(PurgeKind.Sheets, "", v.Name, true, ""); continue; }
                 var kind = v.Kind == "Legend" ? PurgeKind.Legends : v.Kind == "Schedule" ? PurgeKind.Schedules : PurgeKind.Views;
                 bool onSheet = v.Sheet.Length > 0;
-                Add(kind, kind == PurgeKind.Views ? v.Kind : "", v.Name, onSheet, onSheet ? "on " + v.Sheet : "", v.Name == "Level 1");
+                Add(kind, kind == PurgeKind.Views ? v.Kind : "", v.Name, onSheet, onSheet ? "on " + v.Sheet : v.Name == "Level 1" ? "active view" : "", v.Name == "Level 1");
             }
             Add(PurgeKind.Views, "Floor Plan", "Level 1 - Copy 1");
             Add(PurgeKind.Views, "Floor Plan", "Level 2 - working (JM)");
