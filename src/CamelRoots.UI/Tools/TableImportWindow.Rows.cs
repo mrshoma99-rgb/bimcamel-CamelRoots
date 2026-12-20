@@ -62,7 +62,7 @@ namespace CamelRoots.Tools
             return r;
         }
 
-        public static string Stamp(long ticks) => ticks <= 0 ? "" : new DateTime(ticks, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.CurrentCulture);
+        public static string Stamp(long ticks) => ticks <= 0 ? "" : new DateTime(ticks, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.CurrentCulture);
 
         // ── Shown columns ──
 
@@ -87,6 +87,8 @@ namespace CamelRoots.Tools
         public bool IsTable => !Link.IsImage;
         public bool IsExcel => Link.Source == TableSource.Excel;
         public Visibility ExcelVisible => IsExcel || Link.Source == TableSource.Csv ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility SheetVisible => IsExcel ? Visibility.Visible : Visibility.Hidden;
+        public Visibility ImageVisible => IsImage ? Visibility.Visible : Visibility.Hidden;
         public Visibility PdfVisible => Link.Source == TableSource.Pdf ? Visibility.Visible : Visibility.Collapsed;
 
         public string Name { get => _name; set { if (_name == value) return; Set(ref _name, value ?? ""); Touch(); } }

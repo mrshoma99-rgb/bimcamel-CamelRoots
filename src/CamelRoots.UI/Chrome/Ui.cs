@@ -421,7 +421,7 @@ namespace CamelRoots.UI
 
         private static ControlTemplate? _pick;
 
-        private static ControlTemplate PickTemplate()
+        internal static ControlTemplate PickTemplate()
         {
             if (_pick != null) return _pick;
             var t = new ControlTemplate(typeof(ComboBox));

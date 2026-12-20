@@ -54,7 +54,7 @@ namespace CamelRoots.Tools
                 "Each font, size and style in the tables, and the text type it writes with. Create new makes a CamelRoots text type to match.");
 
             var pages = new UIElement[] { general, lines, texts };
-            var host = new Border { Height = 470, Child = pages[page] };
+            var host = new Border { Height = 600, Child = pages[page] };
             var tabs = Ui.Segments(new[] { "General", "Line Styles", "Text Styles" }, page, i => host.Child = pages[i]);
             ((FrameworkElement)tabs).Margin = new Thickness(0, 0, 0, 10);
 

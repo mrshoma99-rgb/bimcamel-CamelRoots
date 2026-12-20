@@ -47,7 +47,7 @@ namespace CamelRoots.Tools
         internal TableSettings Settings => SharedSettings;
 
         public TableImportWindow(IModel model, IntPtr owner)
-            : base("Table Import", "Excel, CSV, PDF and images as linked Revit views", "Fam.Views", Glyphs.TableImport, owner, 1260, 680)
+            : base("Table Import", "Excel, CSV, PDF and images as linked Revit views", "Fam.Views", Glyphs.TableImport, owner, 1440, 700)
         {
             _model = model;
             _textTypes = model.TextTypes();
@@ -57,7 +57,11 @@ namespace CamelRoots.Tools
             foreach (var t in model.ImportedTables()) _rows.Add(TableRow.Existing(t, Resolve(t.Link.Path)));
             SetBody(Build());
             AddAction(Ui.Button("Apply", Apply, Weight.Primary, Glyphs.Tick, "Create the new tables and update the changed ones"));
-            foreach (var r in _rows) LoadSheets(r);
+            foreach (var r in _rows)
+            {
+                LoadSheets(r);
+                if (r.Link.Source == TableSource.Pdf && File.Exists(r.FullPath)) r.PageCount = PdfInfo.PageCount(r.FullPath);
+            }
             Recount();
         }
 
@@ -86,18 +90,18 @@ namespace CamelRoots.Tools
             _grid.CanUserAddRows = false;
             _grid.Columns.Add(Ui.CheckColumn(nameof(TableRow.On)));
             _grid.Columns.Add(Widgets.StateColumn());
-            _grid.Columns.Add(TextCol("Source", nameof(TableRow.SourceText), 70));
-            _grid.Columns.Add(TextCol("Type", nameof(TableRow.TypeText), 62));
+            _grid.Columns.Add(TextCol("Source", nameof(TableRow.SourceText), 78));
+            _grid.Columns.Add(TextCol("Type", nameof(TableRow.TypeText), 70));
             var name = Ui.Column("View Name", nameof(TableRow.Name), 170);
             name.IsReadOnly = false;
             _grid.Columns.Add(name);
-            _grid.Columns.Add(ComboCol("DPI", nameof(TableRow.DpiChoices), nameof(TableRow.Dpi), 72, nameof(TableRow.IsImage)));
+            _grid.Columns.Add(ComboCol("DPI", nameof(TableRow.DpiChoices), nameof(TableRow.Dpi), 84, null, nameof(TableRow.ImageVisible)));
             _grid.Columns.Add(CheckCol("Auto Sync", nameof(TableRow.AutoSync), null));
             _grid.Columns.Add(CheckCol("Black and White", nameof(TableRow.BlackWhite), nameof(TableRow.IsTable)));
-            _grid.Columns.Add(TextCol("Last Modified", nameof(TableRow.Modified), 128));
+            _grid.Columns.Add(TextCol("Last Modified", nameof(TableRow.Modified), 150));
             _grid.Columns.Add(RegionCol());
-            _grid.Columns.Add(ComboCol("View Type", nameof(TableRow.ViewChoices), nameof(TableRow.ViewText), 124, nameof(TableRow.ViewTypeOpen)));
-            var scale = Ui.Column("View Scale", nameof(TableRow.ScaleText), 76);
+            _grid.Columns.Add(ComboCol("View Type", nameof(TableRow.ViewChoices), nameof(TableRow.ViewText), 140, nameof(TableRow.ViewTypeOpen)));
+            var scale = Ui.Column("View Scale", nameof(TableRow.ScaleText), 96);
             scale.IsReadOnly = false;
             _grid.Columns.Add(scale);
             _grid.Columns.Add(PathCol());
@@ -136,11 +140,19 @@ namespace CamelRoots.Tools
             f.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 1, 2, 1));
             f.SetValue(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center);
             f.SetValue(Control.PaddingProperty, new Thickness(5, 0, 4, 0));
+            f.SetValue(Control.TemplateProperty, Ui.PickTemplate());
+            f.SetResourceReference(Control.BackgroundProperty, "Field");
+            f.SetResourceReference(Control.BorderBrushProperty, "FieldBd");
+            f.SetResourceReference(Control.ForegroundProperty, "Text");
             return f;
         }
 
-        private static DataGridTemplateColumn ComboCol(string header, string items, string selected, double width, string? enabled) =>
-            new DataGridTemplateColumn { Header = Tr.T(header), Width = width, CellTemplate = new DataTemplate { VisualTree = Combo(items, selected, enabled) }, SortMemberPath = selected };
+        private static DataGridTemplateColumn ComboCol(string header, string items, string selected, double width, string? enabled, string? visible = null)
+        {
+            var f = Combo(items, selected, enabled);
+            if (visible != null) f.SetBinding(UIElement.VisibilityProperty, new Binding(visible));
+            return new DataGridTemplateColumn { Header = Tr.T(header), Width = width, CellTemplate = new DataTemplate { VisualTree = f }, SortMemberPath = selected };
+        }
 
         private static DataGridTemplateColumn CheckCol(string header, string binding, string? enabled)
         {
@@ -149,7 +161,7 @@ namespace CamelRoots.Tools
             if (enabled != null) f.SetBinding(UIElement.IsEnabledProperty, new Binding(enabled));
             f.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             f.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-            return new DataGridTemplateColumn { Header = Tr.T(header), Width = header.Length > 10 ? 112 : 76, CellTemplate = new DataTemplate { VisualTree = f }, SortMemberPath = binding };
+            return new DataGridTemplateColumn { Header = Tr.T(header), Width = header.Length > 10 ? 136 : 96, CellTemplate = new DataTemplate { VisualTree = f }, SortMemberPath = binding };
         }
 
         /// <summary>Sheet and region for a workbook; the page list for a PDF.</summary>
@@ -164,8 +176,10 @@ namespace CamelRoots.Tools
             grid.AppendChild(c1);
 
             var sheet = Combo(nameof(TableRow.Sheets), nameof(TableRow.Sheet), nameof(TableRow.IsExcel));
+            sheet.SetBinding(UIElement.VisibilityProperty, new Binding(nameof(TableRow.SheetVisible)));
             grid.AppendChild(sheet);
             var region = Combo(nameof(TableRow.Regions), nameof(TableRow.Region), nameof(TableRow.IsExcel));
+            region.SetValue(FrameworkElement.ToolTipProperty, Tr.T("The used range, the print area or a named range of the sheet"));
             region.SetValue(Grid.ColumnProperty, 1);
             region.SetBinding(UIElement.VisibilityProperty, new Binding(nameof(TableRow.ExcelVisible)));
             grid.AppendChild(region);
