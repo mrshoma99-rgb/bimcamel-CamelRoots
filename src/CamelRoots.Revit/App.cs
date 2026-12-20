@@ -74,6 +74,9 @@ namespace CamelRoots
                     "Copy families, templates, sheets and styles from one open project into others.",
                     "Pick a source project, tick what to copy and the target projects, rename on the way if needed, " +
                     "and choose per item whether to overwrite or skip what the target already has.");
+                Add(model, "ModelPurge", "Model\nPurge", typeof(Commands.ModelPurgeCommand), Glyphs.Bin, "Fam.Model",
+                    "Delete unused views, sheets, templates, filters, links, imports, images, families and styles in one go.",
+                    "Tick the kinds on the left, review the elements on the right, type DELETE to clean. One undo step.");
                 Add(model, "ModelAudit", "Model\nAudit", typeof(Commands.ModelAuditCommand), Glyphs.ModelAudit, "Fam.Model",
                     "Unused families, views on no sheet and warnings, in one report.",
                     "Purge unused families and types, delete loose views, select the elements behind each kind of warning, " +
@@ -104,6 +107,8 @@ namespace CamelRoots
                 Add(views, "AlignViews", "Align\nViews", typeof(Commands.AlignViewsCommand), Glyphs.AlignViews, "Fam.Views",
                     "Put viewports in the same place on every sheet.",
                     "Pick a reference viewport, tick the others, choose the point that lines up. One undo step.");
+                Add(views, "RevisionCleanup", "Revision\nCleanup", typeof(Commands.RevisionCleanupCommand), Glyphs.Bin, "Fam.Views",
+                    "Delete revision clouds in bulk.", "Optionally keep their revisions on the sheets, so revision schedules don't change.");
                 Add(views, "BatchExport", "Batch\nExport", typeof(Commands.BatchExportCommand), Glyphs.BatchExport, "Fam.Views",
                     "Export sheets and views to PDF, DWG, DWF, DGN, images, IFC and NWC in one run.",
                     "File names from tokens with sheet parameters, combined or separate PDFs, saved export setups, Revit print sets.");

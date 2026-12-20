@@ -100,6 +100,10 @@ namespace CamelRoots.Studio
             ("view-maker-scope", "View Maker: dependents by scope box", ViewMakerScope),
             ("view-maker-rooms", "View Maker: views per room", ViewMakerRooms),
             ("section-box", "Section Box", SectionBox),
+            ("model-purge", "Model Purge", () => new ModelPurgeWindow(NoSelection(), IntPtr.Zero)),
+            ("model-purge-open", "Model Purge: groups open", PurgeOpen),
+            ("model-purge-confirm", "Model Purge: type DELETE", PurgeConfirm),
+            ("revision-cleanup", "Revision Cleanup", RevisionCleanup),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
         };
 
@@ -392,6 +396,47 @@ namespace CamelRoots.Studio
         }
 
         private static readonly string[] Templates = { "Generic Model.rft", "Generic Model face based.rft", "Metric Generic Model.rft", "Metric Generic Model Adaptive.rft", "Metric Mass.rft" };
+
+        private static Window PurgeOpen()
+        {
+            var w = new ModelPurgeWindow(NoSelection(), IntPtr.Zero);
+            var tree = FindChild<CamelRoots.UI.CheckTreeView>(w);
+            if (tree != null)
+            {
+                foreach (var r in tree.Roots.Take(3)) { r.Expanded = true; foreach (var c in r.Children) c.Expanded = true; }
+                tree.Refresh();
+            }
+            return w;
+        }
+
+        private static Window PurgeConfirm()
+        {
+            var w = new ModelPurgeWindow(NoSelection(), IntPtr.Zero);
+            return w.ConfirmWindow(new[] { "Views: 9", "Legends: 1", "Schedules: 1", "View Templates: 2", "Families: 4" });
+        }
+
+        private static Window RevisionCleanup()
+        {
+            var w = new RevisionCleanupWindow(NoSelection(), IntPtr.Zero);
+            var grid = FindChild<System.Windows.Controls.DataGrid>(w);
+            if (grid?.ItemsSource is System.Collections.IEnumerable rows)
+            {
+                int i = 0;
+                foreach (var r in rows) if (r is CamelRoots.UI.PickRow<RevisionCloudItem> p && i++ % 3 != 2) p.On = true;
+            }
+            return w;
+        }
+
+        private static T? FindChild<T>(System.Windows.DependencyObject root) where T : System.Windows.DependencyObject
+        {
+            if (root is Window win && win.Content is System.Windows.DependencyObject c) root = c;
+            foreach (var o in System.Windows.LogicalTreeHelper.GetChildren(root))
+            {
+                if (o is T t) return t;
+                if (o is System.Windows.DependencyObject d && FindChild<T>(d) is T found) return found;
+            }
+            return null;
+        }
 
         private static Window CloudPane(bool filtered)
         {

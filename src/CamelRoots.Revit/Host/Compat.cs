@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Autodesk.Revit.DB;
 
 namespace CamelRoots.Host
@@ -18,6 +20,19 @@ namespace CamelRoots.Host
             return id.IntegerValue;
 #endif
         }
+
+        /// <summary>Ids Revit itself would purge (Revit 2024+); null where the API has no such list.</summary>
+        public static HashSet<long>? UnusedElements(Document doc)
+        {
+#if REVIT2024_OR_GREATER
+            try { return new HashSet<long>(doc.GetUnusedElements(new HashSet<ElementId>()).Select(i => i.Value)); }
+            catch (Exception) { return null; }
+#else
+            return null;
+#endif
+        }
+
+        public static bool IsInternalSchedule(ViewSchedule vs) => vs.IsInternalKeynoteSchedule;
 
         public static ElementId Id(long value)
         {

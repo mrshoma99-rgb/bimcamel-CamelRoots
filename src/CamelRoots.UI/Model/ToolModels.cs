@@ -368,6 +368,43 @@ namespace CamelRoots.Model
         WriteResult DeleteElements(IReadOnlyList<long> ids, string undoName);
     }
 
+    // ── Model Purge and Revision Cleanup ──
+
+    internal interface IPurgeModel
+    {
+        /// <summary>Everything of the given kinds, each marked used or unused. One collector pass per kind.</summary>
+        List<Core.Cleanup.PurgeItem> PurgeItems(IReadOnlyCollection<Core.Cleanup.PurgeKind> kinds);
+        /// <summary>
+        /// Delete the ids in one undo step, in a safe order. With deepClean, families that stay are opened and their
+        /// unused content purged. With quiet, Revit's warnings during the delete are dismissed.
+        /// </summary>
+        WriteResult PurgeElements(IReadOnlyList<long> ids, bool deepClean, bool quiet, Action<double>? progress = null);
+    }
+
+    internal sealed class RevisionCloudItem
+    {
+        public long Id { get; set; }
+        public long Revision { get; set; }
+        /// <summary>"Seq. 2 - Issued for tender".</summary>
+        public string RevisionText { get; set; } = "";
+        /// <summary>Where the cloud is drawn: a sheet ("A101 - Plans") or a view ("Level 1").</summary>
+        public string Owner { get; set; } = "";
+        /// <summary>The sheet the cloud shows on, directly or through a viewport; empty when on none.</summary>
+        public string Sheet { get; set; } = "";
+        public string Comments { get; set; } = "";
+        public string Mark { get; set; } = "";
+    }
+
+    internal interface IRevisionCloudModel
+    {
+        List<RevisionCloudItem> RevisionClouds();
+        /// <summary>
+        /// Delete clouds. With keepOnSheets, each sheet that showed a revision only through these clouds gets the
+        /// revision added by hand, so its revision schedule does not change.
+        /// </summary>
+        WriteResult RemoveClouds(IReadOnlyList<long> ids, bool keepOnSheets);
+    }
+
     // ── Sheet Maker: revisions ──
 
     internal sealed class RevisionItem
