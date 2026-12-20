@@ -65,7 +65,7 @@ namespace CamelRoots
                     "Coordinates can be read from the internal origin, the project base point or the survey point.");
 
                 var model = application.CreateRibbonPanel(TabName, "CamelRoots · Model");
-                Add(model, "SmartFilter", "Smart\nFilter", typeof(Commands.SmartFilterCommand), Glyphs.SmartFilter, "Fam.Inspect",
+                Add(model, "SmartFilter", "Smart\nFilter", typeof(Commands.SmartFilterCommand), Glyphs.SmartFilter, "Fam.Model",
                     "Find elements by category and parameter rules, then select, isolate or colour them by value.",
                     "Rules combine with all or any, compare numbers with units, and can be saved as presets.");
                 Add(model, "Rename", "Rename", typeof(Commands.RenameCommand), Glyphs.Rename, "Fam.Model",
@@ -97,10 +97,10 @@ namespace CamelRoots
                     "Check the model against a buildingSMART IDS file before exporting to IFC.",
                     "Elements are read as the IFC exporter writes them. Every specification shows pass or fail, the failing " +
                     "elements can be selected in Revit, and the results saved as an Excel report.");
-                Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Inspect",
+                Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Model",
                     "Box the selection in a 3D view.",
                     "Pick the 3D view and the offset; the view can be copied first and the selection isolated in it.");
-                Add(model, "Measure3D", "Measure\n3D", typeof(Commands.MeasureCommand), Glyphs.Measure, "Fam.Inspect",
+                Add(model, "Measure3D", "Measure\n3D", typeof(Commands.MeasureCommand), Glyphs.Measure, "Fam.Model",
                     "Distances between two points, one point's coordinates or an edge's length, in 2D and 3D views.",
                     "From the internal origin, the project base point or the survey point. Copy the result, or export every measurement to Excel.");
 

@@ -37,7 +37,7 @@ namespace CamelRoots.Tools
         public MeasureMode? Requested { get; private set; }
 
         public MeasureWindow(IModel model, IntPtr owner)
-            : base("Measure 3D", "Distances, coordinates and edge lengths", "Fam.Inspect", Glyphs.Measure, owner, 560, 470)
+            : base("Measure 3D", "Distances, coordinates and edge lengths", "Fam.Model", Glyphs.Measure, owner, 560, 470)
         {
             _model = model;
             MinWidth = 520;

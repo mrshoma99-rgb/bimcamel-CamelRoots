@@ -49,7 +49,7 @@ namespace CamelRoots.UI
         /// <summary>Smart Filter: a funnel over a dot grid.</summary>
         public const string SmartFilter = "M3,4 L21,4 L14,12 L14,19 L10,17 L10,12 Z";
         /// <summary>Renumber: 1-2-3 along a path.</summary>
-        public const string Renumber = "M3,19 C7,19 7,5 12,5 C17,5 17,19 21,19 M3,15.5 L3,19 M11.2,7 L12,5 L12,10 M19.5,16.5 C19.5,15 22,15 22,16.5 C22,18 19.5,19 19.5,21 L22,21";
+        public const string Renumber = "M3.5,5 L6.5,3 L6.5,11 M3.5,11 L9,11 M12,7 L21,7 M3.5,15.5 C3.5,13 9,13 9,15.6 C9,17.8 3.5,18.4 3.5,21 L9.2,21 M12,18 L21,18";
         /// <summary>Rename: a text cursor in a field.</summary>
         public const string Rename = "M3,7 L21,7 L21,17 L3,17 Z M14,4 L14,20 M12,4 L16,4 M12,20 L16,20 M6,12 L10,12";
         /// <summary>Sheet Maker: stacked sheets with a plus.</summary>

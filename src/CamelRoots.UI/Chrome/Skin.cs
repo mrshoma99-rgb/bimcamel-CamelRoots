@@ -50,7 +50,8 @@ namespace CamelRoots.UI
             ("KindInstance", "#1A8F4C"),
             ("KindType", "#B8860B"),
             ("KindReadOnly", "#B3261E"),
-            // Tool family hues for ribbon icons and each window's accent underline.
+            // Tool family hues for ribbon icons and title strips: one hue per ribbon panel
+            // (Data, Model, Views and Sheets, Site and Point Clouds, CamelRoots).
             ("Fam.Data", "#0369A1"),
             ("Fam.Views", "#4D7C0F"),
             ("Fam.Inspect", "#C2410C"),
