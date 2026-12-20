@@ -146,6 +146,18 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class GltfExportCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new GltfExportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class FamilyPreviewsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new FamilyPreviewsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class CadLayersCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new CadLayersWindow(m, owner));

@@ -83,7 +83,7 @@ namespace CamelRoots.Tools
             };
             var clear = Ui.Button("Clear", ClearFilter, Weight.Secondary);
             var go = Ui.Button("Filter", () => { _filterApplied = true; RunFilter(); }, Weight.Primary, Glyphs.Filter);
-            var buttons = Widgets.ColumnsSized(8, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, clear, go);
+            var buttons = Widgets.EvenButtons(clear, go);
             buttons.Margin = new Thickness(0, 8, 0, 0);
             var card = Widgets.Group("Filter",
                 Ui.Labelled("Parameter Type", _paramType, 104),
@@ -213,7 +213,7 @@ namespace CamelRoots.Tools
             head.Children.Add(save);
             var clear = Ui.Button("Clear", ClearRules, Weight.Secondary);
             var go = Ui.Button("Filter", () => { _rulesApplied = true; RunRules(); }, Weight.Primary, Glyphs.Filter);
-            var buttons = Widgets.ColumnsSized(8, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, clear, go);
+            var buttons = Widgets.EvenButtons(clear, go);
             buttons.Margin = new Thickness(0, 8, 0, 0);
             var scroll = new ScrollViewer { Content = _editor.Rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 250 };
             var card = Widgets.Group("Rules & Sets", head, scroll, _editor.AddButton, buttons);
@@ -367,7 +367,7 @@ namespace CamelRoots.Tools
 
             var clear = Ui.Button("Clear", ClearLevels, Weight.Secondary);
             var go = Ui.Button("Filter", () => { _levelsApplied = true; RunLevels(); }, Weight.Primary, Glyphs.Filter);
-            var buttons = Widgets.ColumnsSized(8, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, clear, go);
+            var buttons = Widgets.EvenButtons(clear, go);
             buttons.Margin = new Thickness(0, 8, 0, 0);
             var card = Widgets.Group("Find Elements", head, g, buttons);
             card.Margin = new Thickness(0, 10, 0, 0);

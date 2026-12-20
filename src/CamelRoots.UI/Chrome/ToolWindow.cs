@@ -307,6 +307,14 @@ namespace CamelRoots.UI
             return AddAction(button);
         }
 
+        /// <summary>An option shown in the footer, left of the actions (such as "Include linked files").</summary>
+        protected void AddFooterOption(FrameworkElement option)
+        {
+            option.VerticalAlignment = VerticalAlignment.Center;
+            option.Margin = new Thickness(0, 0, 14, 0);
+            _footerActions.Children.Add(option);
+        }
+
         /// <summary>Footer actions, left to right; the last one added sits bottom-right.</summary>
         protected Button AddAction(Button button)
         {

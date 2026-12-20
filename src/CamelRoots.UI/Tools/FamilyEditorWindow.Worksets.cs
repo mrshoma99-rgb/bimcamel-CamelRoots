@@ -92,7 +92,7 @@ namespace CamelRoots.Tools
             var right = new DockPanel();
             right.Children.Add(rulesPanel);
             right.Children.Add(Widgets.Fill(g, bar));
-            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(240), new GridLength(1, GridUnitType.Star) }, cats, right), scope);
+            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, cats, right), scope);
         }
 
         private static DataTemplate RuleTemplate()

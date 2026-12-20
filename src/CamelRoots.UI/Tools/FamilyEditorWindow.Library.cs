@@ -105,7 +105,7 @@ namespace CamelRoots.Tools
             g.Columns.Add(noteCol);
             g.CellEditEnding += (s, e) => Dispatcher.BeginInvoke(new Action(() => PlanExport()), System.Windows.Threading.DispatcherPriority.Background);
             var right = Widgets.Fill(g, ToolWindow.ListHeader("Families", _exportCount));
-            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(230), new GridLength(1, GridUnitType.Star) }, cats, right), top);
+            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, cats, right), top);
         }
 
         private readonly TextBlock _exportCount = Ui.Text("", Ui.Small, "Faint");
@@ -184,13 +184,6 @@ namespace CamelRoots.Tools
         }
 
         private int _shownTab;
-
-        private string? PickFolder(string title)
-        {
-            var dlg = new SaveFileDialog { FileName = "Use this folder", Filter = "Folder|*.", Title = Tr.T(title), CheckPathExists = true, OverwritePrompt = false };
-            if (dlg.ShowDialog(this) != true) return null;
-            return Path.GetDirectoryName(dlg.FileName);
-        }
 
         private void AddRepository()
         {

@@ -909,4 +909,38 @@ namespace CamelRoots.Model
         /// <summary>Each element's extent on plan, in the same units as a picked line's points.</summary>
         Dictionary<long, Rect2> PlanBoxes(IReadOnlyCollection<long> ids);
     }
+
+    // ── glTF Export ──
+
+    internal interface IGltfModel
+    {
+        /// <summary>Model categories, each with its families as leaves (id = a family key, Detail = element count), in the scope.</summary>
+        List<Core.Frame.CheckNode> GltfTree(Scope scope);
+        /// <summary>Triangulate the ticked families in the scope (and, with links, the same categories in loaded links) and write a .gltf or .glb file.</summary>
+        WriteResult ExportGltf(IReadOnlyCollection<long> families, Scope scope, bool links, Core.Gltf.GltfOptions options, string path, Action<double>? progress = null);
+    }
+
+    // ── Measure 3D ──
+
+    internal enum MeasureMode { TwoPoints, Point, Edge }
+
+    internal interface IMeasureModel
+    {
+        /// <summary>A point in millimetres from the internal origin, seen from another origin.</summary>
+        Core.Measure.Point3 FromOrigin(Core.Measure.Point3 internalMm, Core.Data.RefPoint origin);
+    }
+
+    // ── Family Previews ──
+
+    internal interface IPreviewModel
+    {
+        /// <summary>The category of the family being edited, or null when the active document is a project.</summary>
+        string? CurrentFamilyCategory { get; }
+        /// <summary>Titles of the family documents open in this session.</summary>
+        List<string> OpenFamilies();
+        /// <summary>Set up the preview view of the family being edited and save it with that view as its preview.</summary>
+        WriteResult UpdateCurrentPreview(Core.Thumbs.ThumbnailSettings settings);
+        /// <summary>Open each .rfa (or each open family by title), set its preview view and save it.</summary>
+        WriteResult UpdatePreviews(IReadOnlyList<string> filesOrTitles, bool openFamilies, Core.Thumbs.ThumbnailSettings settings, Action<double>? progress = null);
+    }
 }

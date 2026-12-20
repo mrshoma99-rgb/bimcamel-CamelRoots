@@ -26,7 +26,7 @@ namespace CamelRoots.Tools
         private string _search = "";
 
         public ModelPurgeWindow(IModel model, IntPtr owner)
-            : base("Model Purge", "Unused views, sheets, templates, filters, links, images, families and styles", "Fam.Model", Glyphs.Bin, owner, 1000, 720)
+            : base("Model Purge", "Unused views, sheets, families, styles and more", "Fam.Model", Glyphs.Bin, owner, 1000, 720)
         {
             _model = model;
             var side = new StackPanel();

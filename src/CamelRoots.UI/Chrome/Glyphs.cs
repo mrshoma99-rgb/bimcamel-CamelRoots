@@ -65,6 +65,11 @@ namespace CamelRoots.UI
         /// <summary>View Manager: a list of views.</summary>
         public const string ViewManager = "M3,4 L21,4 L21,20 L3,20 Z M7,8.5 L8,8.5 M11,8.5 L18,8.5 M7,12 L8,12 M11,12 L18,12 M7,15.5 L8,15.5 M11,15.5 L18,15.5";
         /// <summary>Align Views: two frames on a guide.</summary>
+        public const string Gltf = "M12,3 L20,7.5 L20,16.5 L12,21 L4,16.5 L4,7.5 Z M4,7.5 L12,12 L20,7.5 M12,12 L12,21";
+        public const string Measure = "M3,15 L15,3 L21,9 L9,21 Z M7,11 L9,13 M10,8 L13,11 M13,5 L15,7 M5,13 L6,14 M16,8 L17,9";
+        public const string Point = "M12,3 C8.1,3 5,6.1 5,10 C5,15 12,21 12,21 C12,21 19,15 19,10 C19,6.1 15.9,3 12,3 Z M12,7.5 A2.5,2.5 0 1 0 12.01,7.5";
+        public const string Edge = "M5,19 L19,5 M5,19 L5,15 M5,19 L9,19 M19,5 L15,5 M19,5 L19,9";
+        public const string Picture = "M3,5 L21,5 L21,19 L3,19 Z M3,16 L9,10 L14,15 L17,12 L21,16 M16,8.5 A1.5,1.5 0 1 0 16.01,8.5";
         public const string AlignViews = "M3,3 L3,21 M6,5 L15,5 L15,10 L6,10 Z M6,14 L20,14 L20,19 L6,19 Z";
         /// <summary>Batch Export: a sheet with an outward arrow.</summary>
         public const string BatchExport = "M13,3 L5,3 L5,21 L19,21 L19,12 M11,13 L21,3 M15,3 L21,3 L21,9";

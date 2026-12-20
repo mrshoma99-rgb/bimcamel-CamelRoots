@@ -459,6 +459,15 @@ namespace CamelRoots.UI
             return w.ShowDialog() == true;
         }
 
+        /// <summary>Ask for a folder with the standard file dialog (WPF has no folder picker on .NET Framework).</summary>
+        protected string? PickFolder(string title, string? start = null)
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog { FileName = Tr.T("Use this folder"), Filter = Tr.T("Folder") + "|*.", Title = Tr.T(title), CheckPathExists = true, OverwritePrompt = false };
+            if (!string.IsNullOrEmpty(start) && System.IO.Directory.Exists(start)) dlg.InitialDirectory = start;
+            if (dlg.ShowDialog(this) != true) return null;
+            return System.IO.Path.GetDirectoryName(dlg.FileName);
+        }
+
         protected Window SmallWindow(double width = 400)
         {
             var w = new Window

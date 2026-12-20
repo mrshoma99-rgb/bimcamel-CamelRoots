@@ -76,6 +76,9 @@ namespace CamelRoots
                     "Keep a family library: export, import, rename, set worksets and check family health.",
                     "Export loaded families to library folders, load them back by folder, rename families and types in bulk, " +
                     "place them on worksets by rules, check each family for problems, and edit or rename family parameters.");
+                Add(model, "FamilyPreviews", "Family\nPreviews", typeof(Commands.FamilyPreviewsCommand), Glyphs.Picture, "Fam.Model",
+                    "Set the preview image of the family being edited, or of many families at once.",
+                    "Choose the view, display style and detail level, per category if needed. Families are saved with a backup or to another folder.");
                 Add(model, "ProjectStandards", "Project\nStandards", typeof(Commands.ProjectStandardsCommand), Glyphs.Copy, "Fam.Model",
                     "Copy families, templates, sheets and styles from one open project into others.",
                     "Pick a source project, tick what to copy and the target projects, rename on the way if needed, " +
@@ -97,6 +100,9 @@ namespace CamelRoots
                 Add(model, "SectionBox", "Section\nBox", typeof(Commands.SectionBoxCommand), Glyphs.SectionBox, "Fam.Inspect",
                     "Box the selection in a 3D view.",
                     "Pick the 3D view and the offset; the view can be copied first and the selection isolated in it.");
+                Add(model, "Measure3D", "Measure\n3D", typeof(Commands.MeasureCommand), Glyphs.Measure, "Fam.Inspect",
+                    "Distances between two points, one point's coordinates or an edge's length, in 2D and 3D views.",
+                    "From the internal origin, the project base point or the survey point. Copy the result, or export every measurement to Excel.");
 
                 var views = application.CreateRibbonPanel(TabName, "CamelRoots · Views and Sheets");
                 Add(views, "SheetMaker", "Sheet\nMaker", typeof(Commands.SheetMakerCommand), Glyphs.SheetMaker, "Fam.Views",
@@ -124,6 +130,9 @@ namespace CamelRoots
                 Add(views, "BatchExport", "Batch\nExport", typeof(Commands.BatchExportCommand), Glyphs.BatchExport, "Fam.Views",
                     "Export sheets and views to PDF, DWG, DWF, DGN, images, IFC and NWC in one run.",
                     "File names from tokens with sheet parameters, combined or separate PDFs, saved export setups, Revit print sets.");
+                Add(views, "GltfExport", "glTF\nExport", typeof(Commands.GltfExportCommand), Glyphs.Gltf, "Fam.Views",
+                    "Export the active view or the selection as a glTF or GLB model.",
+                    "Pick categories and families, group meshes by element or material, and include loaded links. Opens in web viewers, game engines and the Windows 3D viewer.");
                 Add(views, "TableImport", "Table\nImport", typeof(Commands.TableImportCommand), Glyphs.TableImport, "Fam.Views",
                     "Turn an Excel sheet into a drafting view, ready to place on a sheet.",
                     "Drawn as Revit text and lines, sized to the content, so it prints sharp and needs no link.");

@@ -110,6 +110,13 @@ namespace CamelRoots.Studio
             ("parameter-join-settings", "Parameter Join: link settings", JoinSettings),
             ("parameter-fill", "Parameter Fill: select", ParameterFillSelect),
             ("parameter-fill-map", "Parameter Fill: map", ParameterFillMap),
+            ("gltf-export", "glTF Export", () => new GltfExportWindow(NoSelection(), IntPtr.Zero)),
+            ("gltf-config", "glTF Export: configuration", GltfConfig),
+            ("measure", "Measure 3D: two points", () => Measure(Core.Data.RefPoint.InternalOrigin)),
+            ("measure-survey", "Measure 3D: from the survey point", () => Measure(Core.Data.RefPoint.SurveyPoint)),
+            ("family-previews", "Family Previews: appearance", FamilyPreviews),
+            ("family-previews-general", "Family Previews: general", () => { var w = new FamilyPreviewsWindow(NoSelection(), IntPtr.Zero); w.DemoTab(1); return w; }),
+            ("family-previews-batch", "Family Previews: batch", FamilyPreviewsBatch),
             ("style-merge", "Style Merge: line styles", () => StyleMerge(Core.Styles.StyleKind.LineStyles)),
             ("style-merge-text", "Style Merge: text styles", () => StyleMerge(Core.Styles.StyleKind.TextStyles)),
             ("style-merge-families", "Style Merge: families", () => StyleMerge(Core.Styles.StyleKind.Families)),
@@ -473,6 +480,36 @@ namespace CamelRoots.Studio
             w.DemoTick(3, "LocationPoint_InternalOrigin_X", "LocationPoint_InternalOrigin_Y", "LocationPoint_InternalOrigin_Z", "ElementId", "Mirrored");
             w.DemoTab(1);
             w.DemoMap(("ElementId", "Comments"), ("Mirrored", "Mark"));
+            return w;
+        }
+
+        private static Window GltfConfig()
+        {
+            var main = new GltfExportWindow(NoSelection(), IntPtr.Zero);
+            main.Show(); main.Hide();
+            return main.ConfigWindow();
+        }
+
+        private static Window Measure(Core.Data.RefPoint origin)
+        {
+            MeasureSession.Results.Clear();
+            MeasureSession.Results.Add(new Core.Measure.MeasureResult { Pt1 = new Core.Measure.Point3(14250, 8120, 0), Pt2 = new Core.Measure.Point3(17553, 8120, 3303) });
+            MeasureSession.Origin = origin;
+            return new MeasureWindow(NoSelection(), IntPtr.Zero);
+        }
+
+        private static Window FamilyPreviews()
+        {
+            var w = new FamilyPreviewsWindow(NoSelection(), IntPtr.Zero);
+            return w;
+        }
+
+        private static Window FamilyPreviewsBatch()
+        {
+            var w = new FamilyPreviewsWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTab(2);
+            w.DemoFiles(@"C:\Library\Doors\Single-Flush.rfa", @"C:\Library\Doors\Double-Glass.rfa", @"C:\Library\Doors\Sliding.rfa",
+                @"C:\Library\Furniture\Desk.rfa", @"C:\Library\Furniture\Chair-Task.rfa", @"C:\Library\Windows\Fixed.rfa", @"C:\Library\Windows\Casement.rfa");
             return w;
         }
 

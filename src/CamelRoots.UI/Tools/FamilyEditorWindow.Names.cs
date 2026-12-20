@@ -116,7 +116,7 @@ namespace CamelRoots.Tools
 
         private static UIElement Pair(Button a, Button b)
         {
-            var g = Widgets.ColumnsSized(6, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, a, b);
+            var g = Widgets.EvenButtons(a, b);
             g.Margin = new Thickness(0, 0, 0, 8);
             return g;
         }

@@ -179,11 +179,11 @@ namespace CamelRoots.Tools
             _suffix = Ui.Field("", "Suffix");
             UIElement Pair(string a, Action x, string b, Action y)
             {
-                var g = Widgets.ColumnsSized(6, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, Ui.Button(a, x, Weight.Secondary), Ui.Button(b, y, Weight.Secondary));
+                var g = Widgets.EvenButtons(Ui.Button(a, x, Weight.Secondary), Ui.Button(b, y, Weight.Secondary));
                 g.Margin = new Thickness(0, 4, 0, 10);
                 return g;
             }
-            var cases = Widgets.ColumnsSized(6, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) },
+            var cases = Widgets.EvenButtons(
                 Ui.Button("UPPER", () => Case(NameCase.Upper), Weight.Secondary), Ui.Button("lower", () => Case(NameCase.Lower), Weight.Secondary), Ui.Button("Proper", () => Case(NameCase.Proper), Weight.Secondary));
             var stack = Widgets.Stack(
                 Widgets.Group("Find", _find, Pair("Next", FindNext, "All", FindAll)),

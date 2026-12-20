@@ -221,6 +221,23 @@ namespace CamelRoots.UI
             return scroll;
         }
 
+        /// <summary>
+        /// Buttons side by side sharing the width evenly, as narrow as their panel needs (no
+        /// splitters and no panel floor, unlike <see cref="ColumnsSized"/>).
+        /// </summary>
+        public static Grid EvenButtons(params UIElement[] buttons)
+        {
+            var g = new Grid();
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                if (buttons[i] is FrameworkElement fe) fe.Margin = new Thickness(i == 0 ? 0 : 3, 0, i == buttons.Length - 1 ? 0 : 3, 0);
+                Grid.SetColumn(buttons[i], i);
+                g.Children.Add(buttons[i]);
+            }
+            return g;
+        }
+
         /// <summary>A vertical drag handle filling a gap column: invisible until hovered or dragged.</summary>
         public static GridSplitter Splitter()
         {
