@@ -44,6 +44,7 @@ namespace CamelRoots.Tools
             {
                 offset.MinHeight = 0;
                 offset.VerticalContentAlignment = VerticalAlignment.Center;
+                offset.Padding = new Thickness(10, 0, 10, 0);
                 offset.SetBinding(HeightProperty, new System.Windows.Data.Binding("ActualHeight") { Source = level });
                 var row = Widgets.ColumnsSized(16, new[] { new GridLength(1, GridUnitType.Star), new GridLength(180) },
                     Widgets.Stack(Ui.Eyebrow(label), level), Widgets.Stack(Ui.Eyebrow(Tr.F("Offset ({0})", _unit)), offset));
