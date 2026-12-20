@@ -287,7 +287,12 @@ namespace CamelRoots.UI
             var s = new WrapPanel { Orientation = Orientation.Horizontal };
             foreach (var c in children)
             {
-                if (c is FrameworkElement fe && fe.Margin == default) fe.Margin = new Thickness(0, 0, 8, 0);
+                if (c is FrameworkElement fe)
+                {
+                    if (fe.Margin == default) fe.Margin = new Thickness(0, 0, 8, 0);
+                    // Labels, choices and fields of different heights share one centre line.
+                    if (fe.ReadLocalValue(FrameworkElement.VerticalAlignmentProperty) == DependencyProperty.UnsetValue) fe.VerticalAlignment = VerticalAlignment.Center;
+                }
                 s.Children.Add(c);
             }
             return s;

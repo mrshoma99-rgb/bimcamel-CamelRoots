@@ -504,7 +504,7 @@ namespace CamelRoots.UI
         public static FrameworkElement Segments(IReadOnlyList<string> options, int selected, Action<int> changed, bool vertical = false)
         {
             // Horizontal choices wrap onto a second line in a narrow panel instead of being cut.
-            Panel row = vertical ? new StackPanel { Orientation = Orientation.Vertical } : (Panel)new WrapPanel { Orientation = Orientation.Horizontal };
+            Panel row = vertical ? new StackPanel { Orientation = Orientation.Vertical } : (Panel)new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             var group = "seg" + Guid.NewGuid().ToString("N");
             for (int i = 0; i < options.Count; i++)
             {

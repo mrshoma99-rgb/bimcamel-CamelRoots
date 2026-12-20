@@ -37,7 +37,7 @@ namespace CamelRoots.Tools
 
         private UIElement BuildFormat()
         {
-            var tiles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
+            var tiles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
             foreach (var k in ExportPlan.Order) tiles.Children.Add(Tile(k));
 
             var host = new Grid();
@@ -64,40 +64,40 @@ namespace CamelRoots.Tools
             System.Windows.Automation.AutomationProperties.SetName(box, "Export " + label);
             box.IsEnabled = allowed;
             box.VerticalAlignment = VerticalAlignment.Center;
-            box.Margin = new Thickness(0, 0, 4, 10);
+            box.Margin = new Thickness(0, 0, 2, 6);
 
             // A sheet of paper with a folded corner and the format's name on it.
             var page = new System.Windows.Shapes.Path
             {
-                Data = Geometry.Parse("M0.5,0.5 L24,0.5 L33.5,10 L33.5,43.5 L0.5,43.5 Z"),
+                Data = Geometry.Parse("M0.5,0.5 L22,0.5 L31.5,10 L31.5,33.5 L0.5,33.5 Z"),
                 StrokeThickness = 1,
-                Width = 34,
-                Height = 44,
+                Width = 32,
+                Height = 34,
             };
             page.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Card2");
             page.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Bd");
-            var fold = new System.Windows.Shapes.Path { Data = Geometry.Parse("M24,0.5 L24,10 L33.5,10 Z"), StrokeThickness = 1, Width = 34, Height = 44 };
+            var fold = new System.Windows.Shapes.Path { Data = Geometry.Parse("M22,0.5 L22,10 L31.5,10 Z"), StrokeThickness = 1, Width = 32, Height = 34 };
             fold.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Bd");
             fold.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Bd");
             var text = Ui.Text(label, Ui.Caption, "Accent", FontWeights.Bold);
             text.HorizontalAlignment = HorizontalAlignment.Center;
             text.VerticalAlignment = VerticalAlignment.Bottom;
-            text.Margin = new Thickness(0, 0, 0, 7);
-            var icon = new Grid { Width = 34, Height = 44 };
+            text.Margin = new Thickness(0, 0, 0, 4);
+            var icon = new Grid { Width = 32, Height = 34 };
             icon.Children.Add(page);
             icon.Children.Add(fold);
             icon.Children.Add(text);
 
-            var mark = new Border { Height = 3, Width = 46, CornerRadius = new CornerRadius(1.5), Margin = new Thickness(0, 6, 0, 0), Background = Brushes.Transparent };
+            var mark = new Border { Height = 3, Width = 40, CornerRadius = new CornerRadius(1.5), Margin = new Thickness(0, 4, 0, 0), Background = Brushes.Transparent };
             _marks[k] = mark;
             var face = new StackPanel { Children = { icon, mark } };
-            var button = new Border { Child = face, Padding = new Thickness(6, 2, 6, 0), Background = Brushes.Transparent, Cursor = allowed ? Cursors.Hand : Cursors.Arrow };
+            var button = new Border { Child = face, Padding = new Thickness(4, 0, 4, 0), Background = Brushes.Transparent, Cursor = allowed ? Cursors.Hand : Cursors.Arrow };
             button.ToolTip = allowed ? Tr.F("{0} settings", label) : Tr.F("{0} export isn't available in this Revit.", label) + (k == ExportKind.Pdf ? " " + Tr.T("It needs Revit 2022 or later.") : k == ExportKind.Nwc ? " " + Tr.T("It needs the Navisworks exporter.") : "");
             button.MouseLeftButtonUp += (s, e) => { if (allowed) ShowFormat(k); };
             if (!allowed) face.Opacity = 0.45;
             System.Windows.Automation.AutomationProperties.SetName(button, label + " settings");
 
-            var tile = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 14, 0) };
+            var tile = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 10, 0) };
             tile.Children.Add(box);
             tile.Children.Add(button);
             return tile;
