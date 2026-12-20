@@ -195,8 +195,8 @@ namespace CamelRoots.Tools
             grid.ItemsSource = _rows;
             var search = Ui.Search(t => { _traceSearch = t; FillTrace(); }, "Search layers");
             var bar = Widgets.Toolbar(search,
-                Ui.Button("", () => SaveMap(), glyph: Glyphs.Up, tip: "Export the mapping to a file, to use in other projects"),
-                Ui.Button("", () => LoadMap(), glyph: Glyphs.Down, tip: "Import a mapping file"));
+                Ui.Button("Export Mapping", () => SaveMap(), glyph: Glyphs.Up, tip: "Export the mapping to a file, to use in other projects"),
+                Ui.Button("Import Mapping", () => LoadMap(), glyph: Glyphs.Down, tip: "Import a mapping file"));
 
             var kind = Ui.Segments(new[] { Tr.T("Legend"), Tr.T("Drafting View") }, 0, i => { _legend = i == 0; FillTargets(); });
             _target = Ui.Combo(new string[0], null, v => { if (_name != null) _name.IsEnabled = _target!.SelectedIndex <= 0; });

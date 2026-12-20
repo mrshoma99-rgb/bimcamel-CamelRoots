@@ -142,7 +142,7 @@ namespace CamelRoots.Tools
             foreach (var c in g.Columns) c.MinWidth = Math.Max(c.MinWidth, 60);
 
             var export = Widgets.MenuButton("Export", Glyphs.Table, ("Export to Excel", () => ExportExcel(tab)), ("Element IDs to CSV", () => ExportIds(tab)));
-            var box = Ui.Button("", () => SectionBoxFor(tab), Weight.Secondary, Glyphs.SectionBox, "Box the ticked elements in a 3D view, or in a copy of it");
+            var box = Ui.Button("Section Box", () => SectionBoxFor(tab), Weight.Secondary, Glyphs.SectionBox, "Box the ticked elements in a 3D view, or in a copy of it");
             var save = Ui.Button("Save Selection", () => SaveSelection(tab), Weight.Secondary, Glyphs.Save, "Save the ticked elements as a Revit selection set");
             var iso = Ui.Button("Isolate Selection", () => IsolateTicked(tab), Weight.Secondary, Glyphs.Hide, "Temporarily isolate the ticked elements in the active view");
             var search = Ui.Search(q => { p.Search = q; Refilter(tab); }, "Search");

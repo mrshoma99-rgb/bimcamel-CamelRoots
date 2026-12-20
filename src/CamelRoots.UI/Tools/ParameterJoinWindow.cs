@@ -56,10 +56,10 @@ namespace CamelRoots.Tools
 
             var search = Ui.Search(t => { _search = t; Fill(); }, "Search links");
             var bar = Widgets.Toolbar(search,
-                Ui.Button("", Add, glyph: Glyphs.Add, tip: "Add link"),
-                Ui.Button("", Delete, glyph: Glyphs.Bin, tip: "Delete link"),
-                Ui.Button("", Duplicate, glyph: Glyphs.Copy, tip: "Duplicate link"),
-                Ui.Button("", Edit, glyph: Glyphs.Pencil, tip: "Edit link"));
+                Ui.Button("Add", Add, glyph: Glyphs.Add, tip: "Add link"),
+                Ui.Button("Delete", Delete, glyph: Glyphs.Bin, tip: "Delete link"),
+                Ui.Button("Duplicate", Duplicate, glyph: Glyphs.Copy, tip: "Duplicate link"),
+                Ui.Button("Edit", Edit, glyph: Glyphs.Pencil, tip: "Edit link"));
             SetBody(Widgets.Fill(_grid, Widgets.ScopeRow(_scope, s => _scope = s), bar));
             AddAction(Ui.Button("Apply", Apply, Weight.Primary, Glyphs.Tick, "Write the ticked links over the scope"));
             Fill();
@@ -303,7 +303,7 @@ namespace CamelRoots.Tools
 
         private static UIElement Line(TextBox field, Action add)
         {
-            var plus = Ui.Button("", add, glyph: Glyphs.Add, tip: "Add to the value");
+            var plus = Ui.Button("Add", add, glyph: Glyphs.Add, tip: "Add to the value");
             plus.Margin = new Thickness(6, 0, 0, 0);
             DockPanel.SetDock(plus, Dock.Right);
             var d = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };

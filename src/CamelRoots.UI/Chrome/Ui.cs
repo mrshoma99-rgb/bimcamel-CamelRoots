@@ -107,7 +107,13 @@ namespace CamelRoots.UI
             else
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
-                var g = Glyph(glyph, 14, weight == Weight.Primary ? "OnFam" : ink);
+                // Adding is green and removing is red wherever they appear, so the two are told
+                // apart at a glance; the caption keeps the button's own ink.
+                string mark = weight == Weight.Primary ? "OnFam"
+                    : glyph == Glyphs.Add ? "Ok"
+                    : glyph == Glyphs.Bin ? "RedTx"
+                    : ink;
+                var g = Glyph(glyph, 14, mark);
                 g.Margin = new Thickness(0, 0, caption.Length > 0 ? 6 : 0, 0);
                 row.Children.Add(g);
                 if (caption.Length > 0) row.Children.Add(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center });

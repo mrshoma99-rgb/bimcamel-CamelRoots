@@ -118,9 +118,9 @@ namespace CamelRoots.Tools
             grid.MouseDoubleClick += (s, e) => { if (grid.SelectedItem is OverrideRow r) PickCategories(r); };
             var bar = Widgets.Toolbar(null,
                 Ui.Eyebrow("Override appearance by category"),
-                Ui.Button("", () => { var r = new OverrideRow(new ThumbOverride()); _overrides.Add(r); PickCategories(r); }, glyph: Glyphs.Add, tip: "Add an override"),
-                Ui.Button("", () => { if (grid.SelectedItem is OverrideRow r) PickCategories(r); }, glyph: Glyphs.Pencil, tip: "Choose the categories of the selected override"),
-                Ui.Button("", () => { foreach (var r in grid.SelectedItems.OfType<OverrideRow>().ToList()) _overrides.Remove(r); }, glyph: Glyphs.Bin, tip: "Delete the selected overrides"));
+                Ui.Button("Add", () => { var r = new OverrideRow(new ThumbOverride()); _overrides.Add(r); PickCategories(r); }, glyph: Glyphs.Add, tip: "Add an override"),
+                Ui.Button("Edit", () => { if (grid.SelectedItem is OverrideRow r) PickCategories(r); }, glyph: Glyphs.Pencil, tip: "Choose the categories of the selected override"),
+                Ui.Button("Remove", () => { foreach (var r in grid.SelectedItems.OfType<OverrideRow>().ToList()) _overrides.Remove(r); }, glyph: Glyphs.Bin, tip: "Delete the selected overrides"));
             var note = Ui.Muted("The first override whose categories include the family's category is used; others use the defaults above.");
             note.Margin = new Thickness(0, 0, 0, 8);
             var overrides = Widgets.Fill(grid, bar, note);

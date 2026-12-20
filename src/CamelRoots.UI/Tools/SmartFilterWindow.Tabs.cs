@@ -198,8 +198,8 @@ namespace CamelRoots.Tools
             var cats = CategoryList(TabRules, () => { LoadRuleParams(); RunRules(); });
             _editor.Add(new Condition(Pseudo.Type, Op.Contains, ""));
             _editor.Submitted += () => { _rulesApplied = true; RunRules(); };
-            var open = Ui.Button("", OpenRules, Weight.Quiet, Glyphs.Folder, "Open saved rules");
-            var save = Ui.Button("", SaveRules, Weight.Quiet, Glyphs.Save, "Save these rules to a file");
+            var open = Ui.Button("Open", OpenRules, Weight.Quiet, Glyphs.Folder, "Open saved rules");
+            var save = Ui.Button("Save", SaveRules, Weight.Quiet, Glyphs.Save, "Save these rules to a file");
             // The match choice takes the room the two icons leave; it wraps inside its own cell.
             var head = new Grid();
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

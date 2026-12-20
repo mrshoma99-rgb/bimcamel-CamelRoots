@@ -185,7 +185,7 @@ namespace CamelRoots.Tools
             var edges = Ui.Check("Visualize Edges", _edges, v => _edges = v, "Colour the elements' edges too");
             var views = Ui.Button("Apply to Views", () => ApplyColours(true), Weight.Secondary, Glyphs.Copy, "Colour the elements in other views too");
             var export = Widgets.MenuButton("Export", Glyphs.Table, ("Export to Excel", ExportColours), ("Element IDs to CSV", () => ExportIds(TabVisualize)));
-            var box = Ui.Button("", () => SectionBoxFor(TabVisualize), Weight.Secondary, Glyphs.SectionBox, "Box the coloured elements in a 3D view, or in a copy of it");
+            var box = Ui.Button("Section Box", () => SectionBoxFor(TabVisualize), Weight.Secondary, Glyphs.SectionBox, "Box the coloured elements in a 3D view, or in a copy of it");
             var save = Ui.Button("Save Selection", () => SaveSelection(TabVisualize), Weight.Secondary, Glyphs.Save);
             var bar = Widgets.Toolbar(null, export, box, save, views);
             var colours = Widgets.Toolbar(null, random, grad, _ramp, edges);

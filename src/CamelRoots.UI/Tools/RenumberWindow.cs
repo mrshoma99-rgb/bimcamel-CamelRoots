@@ -152,8 +152,8 @@ namespace CamelRoots.Tools
 
             _ruleCombo = Ui.Combo(RuleNames(), null, _ => { _s.RuleIndex = Math.Max(0, _ruleCombo!.SelectedIndex); Preview(); });
             if (_s.Rules.Count > 0) _ruleCombo.SelectedIndex = Math.Min(_s.RuleIndex, _s.Rules.Count - 1);
-            var addRule = Ui.Button("", () => EditRule(null), Weight.Secondary, Glyphs.Add, "New rule");
-            var editRule = Ui.Button("", () => EditRule(_s.Rules.Count > 0 ? _s.Rules[_s.RuleIndex] : null), Weight.Quiet, Glyphs.Pencil, "Edit this rule");
+            var addRule = Ui.Button("New Rule", () => EditRule(null), Weight.Secondary, Glyphs.Add, "New rule");
+            var editRule = Ui.Button("Edit Rule", () => EditRule(_s.Rules.Count > 0 ? _s.Rules[_s.RuleIndex] : null), Weight.Quiet, Glyphs.Pencil, "Edit this rule");
             var useRule = Ui.Check("Rules", _s.UseRule, v => { _s.UseRule = v; prefix.IsEnabled = suffix.IsEnabled = !v; Preview(); }, "Build the value from parameters, text and a counter");
             prefix.IsEnabled = suffix.IsEnabled = !_s.UseRule;
             var ruleRow = Widgets.ColumnsSized(6, new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto }, useRule, _ruleCombo, editRule, addRule);

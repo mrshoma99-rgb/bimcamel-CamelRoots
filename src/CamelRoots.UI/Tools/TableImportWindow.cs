@@ -80,8 +80,8 @@ namespace CamelRoots.Tools
                 ("Fill Key Schedule…", FillKeySchedule),
                 ("Delete Views", DeleteTicked),
                 ("Unlink View", UnlinkTicked));
-            var sync = Ui.Button("", Sync, glyph: Glyphs.Sync, tip: "Check every file for changes");
-            var settings = Ui.Button("", OpenSettings, glyph: Glyphs.Sliders, tip: "Formatting, black and white, line and text styles");
+            var sync = Ui.Button("Sync", Sync, glyph: Glyphs.Sync, tip: "Check every file for changes");
+            var settings = Ui.Button("Settings", OpenSettings, glyph: Glyphs.Sliders, tip: "Formatting, black and white, line and text styles");
             var search = Ui.Search(q => { _query = q; Refilter(); }, "Search");
             var bar = Widgets.Toolbar(search, add, batch, sync, settings);
 

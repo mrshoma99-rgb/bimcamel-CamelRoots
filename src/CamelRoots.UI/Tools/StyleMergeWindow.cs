@@ -109,9 +109,9 @@ namespace CamelRoots.Tools
                 _duplicates.Margin = new Thickness(12, 0, 4, 0);
                 var bar = Widgets.Toolbar(search,
                     _duplicates,
-                    Ui.Button("", SelectUsers, glyph: Glyphs.Find, tip: "Select the elements that use the selected style"),
-                    Ui.Button("", Delete, glyph: Glyphs.Bin, tip: "Delete the ticked styles that nothing uses"),
-                    Ui.Button("", Reload, glyph: Glyphs.Sync, tip: "Read the model again"));
+                    Ui.Button("Select Users", SelectUsers, glyph: Glyphs.Find, tip: "Select the elements that use the selected style"),
+                    Ui.Button("Delete Unused", Delete, glyph: Glyphs.Bin, tip: "Delete the ticked styles that nothing uses"),
+                    Ui.Button("Reload", Reload, glyph: Glyphs.Sync, tip: "Read the model again"));
                 View = Widgets.Fill(_grid, bar);
                 Reload();
             }

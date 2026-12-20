@@ -37,7 +37,7 @@ namespace CamelRoots.Tools
         public MeasureMode? Requested { get; private set; }
 
         public MeasureWindow(IModel model, IntPtr owner)
-            : base("Measure 3D", "Distances, coordinates and edge lengths", "Fam.Model", Glyphs.Measure, owner, 560, 470)
+            : base("Measure 3D", "Distances, coordinates and edge lengths", "Fam.Model", Glyphs.Measure, owner, 640, 470)
         {
             _model = model;
             MinWidth = 520;
@@ -46,12 +46,12 @@ namespace CamelRoots.Tools
             _length.IsReadOnly = true;
             _length.Width = 140;
             var pickRow = Widgets.Row(
-                Ui.Button("", () => Pick(MeasureMode.TwoPoints), Weight.Secondary, Glyphs.Measure, "Measure between two points"),
-                Ui.Button("", () => Pick(MeasureMode.Point), Weight.Secondary, Glyphs.Point, "Coordinates of one point"),
-                Ui.Button("", () => Pick(MeasureMode.Edge), Weight.Secondary, Glyphs.Edge, "Length of an edge"),
+                Ui.Button("Two Points", () => Pick(MeasureMode.TwoPoints), Weight.Secondary, Glyphs.Measure, "Measure between two points"),
+                Ui.Button("Point", () => Pick(MeasureMode.Point), Weight.Secondary, Glyphs.Point, "Coordinates of one point"),
+                Ui.Button("Edge", () => Pick(MeasureMode.Edge), Weight.Secondary, Glyphs.Edge, "Length of an edge"),
                 _length,
-                Ui.Button("", Copy, Weight.Secondary, Glyphs.Copy, "Copy the result to the clipboard"),
-                Ui.Button("", ExportExcel, Weight.Secondary, Glyphs.Table, "Export every measurement of this session to Excel"));
+                Ui.Button("Copy", Copy, Weight.Secondary, Glyphs.Copy, "Copy the result to the clipboard"),
+                Ui.Button("Export", ExportExcel, Weight.Secondary, Glyphs.Table, "Export every measurement of this session to Excel"));
             pickRow.Margin = new Thickness(0, 0, 0, 10);
 
             var grid = Ui.Grid();
