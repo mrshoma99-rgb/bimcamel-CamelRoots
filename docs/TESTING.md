@@ -174,6 +174,32 @@ real project.
 - [ ] Export Points as PTS and DXF at Low density; open the DXF with "Open Family After Export": a new family opens with the points in it.
 - [ ] Link ASCII: a .xyz or .pts file shows as a point cloud in the right place; it survives closing and reopening the project with CamelRoots loaded.
 
+**Model Purge and Revision Cleanup**
+- [ ] Model Purge with every kind ticked: only unused items are listed, the active view is locked. Clean asks for DELETE; afterwards one Undo brings everything back. On 2024+ the list matches Revit's own Purge Unused for families and types.
+- [ ] Deep clean on three families: they stay, and their unused nested families and types are gone after reload.
+- [ ] Revision Cleanup: delete clouds of one revision with "Keep Revisions on Sheet" on; the revision schedule on those sheets is unchanged.
+
+**Style Merge**
+- [ ] Two line styles "Thin" and "Thin 1": merge 1 into Thin; the detail lines now use Thin and the old style is gone. Same for a text type and a dimension type.
+
+**CAD Layers**
+- [ ] A linked DWG: hide two layers in the active view and recolour one; the view updates. Tracing draws the ticked layers in a new drafting view with the chosen line styles, in the right place.
+
+**Parameter Join and Parameter Fill**
+- [ ] A link "{Level}-{Mark}" into Comments on doors, run on the active view: Comments filled, other doors untouched. The link is still there after restarting Revit.
+- [ ] Parameter Fill: location X/Y/Z from the survey point into three Number parameters on columns; compare one with Revit's spot coordinate. Rotation of a rotated column is right.
+
+**glTF Export**
+- [ ] A 3D view: export as GLB, grouped by element, normals Medium. It opens in the Windows 3D viewer and in https://gltf-viewer.donmccurdy.com with materials in their colours, Y up, metres. Group by material gives a few large meshes. With "Include linked files", a linked model comes in the right place.
+
+**Measure 3D**
+- [ ] In a plan: two points snap to wall ends; the length matches Revit's own measure. In a 3D view: points on faces. Edge: pick a railing edge and a family instance edge; lengths match and the points sit on the edge (instance edges are moved by the instance transform, which is the part to check).
+- [ ] Switch to the project base point and the survey point: coordinates match Revit's spot coordinates. Copy and Export to Excel work.
+
+**Family Previews**
+- [ ] In a door family: Update Current, then check the preview in Windows Explorer and in Revit's Load Family dialog. The "Preview" 3D view exists and is oriented top, front, right.
+- [ ] Batch from a folder of ten families, saving in place: each gets a .backup.rfa and a new preview; with an output folder instead, the originals are untouched.
+
 **Theme and language**
 - [ ] Revit 2027 in dark theme: windows open dark with Match Revit. The sun/moon switch flips the window and is remembered. Settings > Light overrides Revit.
 - [ ] Put a two-line `it.txt` in `%AppData%\BIMCamel\CamelRoots\lang`, choose Italiano in Settings: those two strings show in Italian, the rest in English.
