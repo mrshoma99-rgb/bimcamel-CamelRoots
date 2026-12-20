@@ -560,17 +560,68 @@ namespace CamelRoots.UI
             return b;
         }
 
-        /// <summary>A banner line for results and problems.</summary>
-        public static Border Banner(string text, Tone tone)
+        /// <summary>
+        /// A banner line for results and problems. It carries a close button by default, so a
+        /// note that has been read can be put away; pass dismissable false only where the banner is
+        /// the whole content of a view.
+        /// </summary>
+        public static Border Banner(string text, Tone tone, bool dismissable = true)
         {
             text = Tr.T(text);
             string bg = tone switch { Tone.Good => "OkBg", Tone.Warn => "AmberBg", Tone.Bad => "RedBg", _ => "BlueBg" };
             string bd = tone switch { Tone.Good => "OkBd", Tone.Warn => "AmberBd", Tone.Bad => "RedBd", _ => "BlueBd" };
             string tx = tone switch { Tone.Good => "Ok", Tone.Warn => "AmberTx", Tone.Bad => "RedTx", _ => "BlueTx" };
-            var b = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, 10, 6), Child = Text(text, Small, tx, wrap: true) };
+            var b = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, dismissable ? 4 : 10, 6) };
+            var body = Text(text, Small, tx, wrap: true);
+            if (dismissable)
+            {
+                var row = new System.Windows.Controls.Grid();
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                body.VerticalAlignment = VerticalAlignment.Center;
+                row.Children.Add(body);
+                var close = new Button
+                {
+                    Content = Glyph(Glyphs.Close, 10, tx),
+                    Width = 20, Height = 20, Padding = new Thickness(0), Margin = new Thickness(6, -2, 0, -2),
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+                    Cursor = System.Windows.Input.Cursors.Hand,
+                    Focusable = false,
+                    ToolTip = Tr.T("Dismiss"),
+                };
+                close.Template = DismissTemplate();
+                close.Click += (_, __) => b.Visibility = Visibility.Collapsed;
+                System.Windows.Controls.Grid.SetColumn(close, 1);
+                row.Children.Add(close);
+                b.Child = row;
+            }
+            else b.Child = body;
             b.SetResourceReference(Border.BackgroundProperty, bg);
             b.SetResourceReference(Border.BorderBrushProperty, bd);
             return b;
+        }
+
+        private static ControlTemplate? _dismissTemplate;
+
+        /// <summary>A bare round hit area for the banner close button: faint on hover, no chrome.</summary>
+        private static ControlTemplate DismissTemplate()
+        {
+            if (_dismissTemplate != null) return _dismissTemplate;
+            var t = new ControlTemplate(typeof(Button));
+            var bd = new FrameworkElementFactory(typeof(Border)) { Name = "bd" };
+            bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(10));
+            bd.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            cp.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            bd.AppendChild(cp);
+            t.VisualTree = bd;
+            var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(Color.FromArgb(0x22, 0x80, 0x80, 0x80)), "bd"));
+            t.Triggers.Add(hover);
+            t.Seal();
+            return _dismissTemplate = t;
         }
 
         internal static readonly object EyebrowTag = new object();

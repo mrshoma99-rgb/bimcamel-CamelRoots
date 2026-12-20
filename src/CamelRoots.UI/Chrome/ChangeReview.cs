@@ -68,7 +68,7 @@ namespace CamelRoots.UI
                 changes.Count == 0 ? Tone.Info : Tone.Good));
             if (set.Errors > 0) summary.Children.Add(Spaced(Ui.Banner(set.Errors == 1 ? Tr.T("1 cell cannot be written and will be skipped. See the list below.") : Tr.F("{0} cells cannot be written and will be skipped. See the list below.", set.Errors), Tone.Bad)));
             if (set.Warnings + readNotes.Count > 0) summary.Children.Add(Spaced(Ui.Banner(set.Warnings + readNotes.Count == 1 ? Tr.T("1 warning.") : Tr.F("{0} warnings.", set.Warnings + readNotes.Count), Tone.Warn)));
-            if (ignored > 0) summary.Children.Add(Spaced(Ui.Muted(ignored == 1 ? Tr.T("1 edit to read-only columns was ignored.") : Tr.F("{0} edits to read-only columns were ignored.", ignored))));
+            if (ignored > 0) summary.Children.Add(Spaced(Ui.Banner(ignored == 1 ? Tr.T("1 edit to read-only columns was ignored.") : Tr.F("{0} edits to read-only columns were ignored.", ignored), Tone.Info)));
 
             UIElement body;
             var changesBlock = Widgets.Fill(grid, ToolWindow.ListHeader("Changes", Ui.Text(changes.Count.ToString(CultureInfo.InvariantCulture), Ui.Small, "Faint")));

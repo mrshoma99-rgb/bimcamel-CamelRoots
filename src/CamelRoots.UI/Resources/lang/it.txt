@@ -1751,3 +1751,4 @@ This file is not a valid IDS file: {0} = Questo file non è un file IDS valido: 
 Could not write the property set file: {0} = Impossibile scrivere il file del set di proprietà: {0}
 The export failed: {0} = Esportazione non riuscita: {0}
 Exported {0} with {1} mapped properties. = Esportato {0} con {1} proprietà mappate.
+Dismiss = Chiudi

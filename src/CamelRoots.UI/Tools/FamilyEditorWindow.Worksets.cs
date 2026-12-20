@@ -48,7 +48,7 @@ namespace CamelRoots.Tools
         private UIElement WorksetsTab()
         {
             if (!_model.IsWorkshared)
-                return Ui.Banner(Tr.T("This model is not workshared, so it has no worksets. Turn on worksharing in Revit (Collaborate > Worksets) to use this tab."), Tone.Info);
+                return Ui.Banner(Tr.T("This model is not workshared, so it has no worksets. Turn on worksharing in Revit (Collaborate > Worksets) to use this tab."), Tone.Info, dismissable: false);
             LoadWorksetNames();
             var scope = Widgets.ScopeRow(Scope.WholeModel, s => { _wsScope = s; LoadWsCategories(); });
             LoadWsCategories();
