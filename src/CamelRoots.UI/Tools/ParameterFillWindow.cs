@@ -119,11 +119,11 @@ namespace CamelRoots.Tools
         {
             var grid = Ui.Grid(readOnly: false);
             grid.Columns.Add(Ui.CheckColumn(nameof(MapRow.On)));
-            var g = Ui.Column("Group", nameof(MapRow.Group), 130); g.IsReadOnly = true;
-            var p = Ui.Column("Property", nameof(MapRow.Label), 280); p.IsReadOnly = true;
+            var g = Ui.Column("Group", nameof(MapRow.Group), 120); g.IsReadOnly = true;
+            var p = Ui.Column("Property", nameof(MapRow.Label), 1, star: true); p.IsReadOnly = true; p.MinWidth = 160;
             var k = Ui.Column("Type", nameof(MapRow.Kind), 90); k.IsReadOnly = true;
             grid.Columns.Add(g); grid.Columns.Add(p); grid.Columns.Add(k);
-            grid.Columns.Add(GridCells.ComboColumn("Mapped Parameter", nameof(MapRow.Choices), nameof(MapRow.Target), 280, null));
+            grid.Columns.Add(GridCells.ComboColumn("Mapped Parameter", nameof(MapRow.Choices), nameof(MapRow.Target), 240, null));
             grid.ItemsSource = _rows;
             _unit = Ui.Combo(Units, "mm", null, 90);
             _round = Ui.Combo(new[] { "0", "1", "2", "3", "4", "5", "6" }, "3", null, 70);

@@ -267,7 +267,7 @@ namespace CamelRoots.Tools
             var sizeHost = Ui.Muted("Set in Visibility/Graphics");
             sizeHost.VerticalAlignment = VerticalAlignment.Center;
             sizeHost.ToolTip = Tr.T("Revit does not let add-ins change the point size. Set it in the view's Visibility/Graphics.");
-            return Widgets.Stack(Ui.Labelled("Color", color, 84), Ui.Labelled("Halftone", halftone, 84), Ui.Labelled("Point size", sizeHost, 84));
+            return Widgets.Stack(Ui.Labelled("Color", color, 110), Ui.Labelled("Halftone", halftone, 110), Ui.Labelled("Point size", sizeHost, 110));
         }
 
         private void ApplyDisplay(CloudDisplay d) => _runner.Run(() =>
@@ -370,7 +370,7 @@ namespace CamelRoots.Tools
             bottom.LostFocus += (s, e) => { var v = LengthText.ToMm(bottom.Text, _unit); if (v != null && Math.Abs(v.Value - _range.BottomOffset) > 1e-6) { _range.BottomOffset = v.Value; FilterChanged(); } };
             top.ToolTip = Tr.T("Moves the top limit up (or down, below zero)");
             bottom.ToolTip = Tr.T("Moves the bottom limit up (or down, below zero)");
-            var offsets = Widgets.Row(Ui.Labelled("Top", top, 50), Ui.Labelled("Bottom", bottom, 60));
+            var offsets = Widgets.Row(Ui.Labelled("Top", top, 64), Ui.Labelled("Bottom", bottom, 74));
             offsets.Margin = new Thickness(0, 8, 0, 0);
             stack.Children.Add(offsets);
             return stack;

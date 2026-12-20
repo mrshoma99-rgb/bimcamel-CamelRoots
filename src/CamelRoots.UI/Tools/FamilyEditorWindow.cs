@@ -117,6 +117,7 @@ namespace CamelRoots.Tools
             var g = Ui.Grid(readOnly: false);
             var cur = Ui.Column("Parameter", "Current", 1, star: true);
             cur.IsReadOnly = true;
+            cur.MinWidth = 130;
             g.Columns.Add(cur);
             var kind = Ui.Column("Kind", "Kind", 110);
             kind.IsReadOnly = true;
@@ -124,7 +125,9 @@ namespace CamelRoots.Tools
             var next = Ui.Column("New name", "Next", 1, star: true);
             ((System.Windows.Data.Binding)next.Binding).UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged;
             g.Columns.Add(next);
-            var why = Ui.Column("", "Problem", 1, star: true);
+            next.MinWidth = 130;
+            var why = Ui.Column("Problem", "Problem", 1, star: true);
+            why.MinWidth = 120;
             why.IsReadOnly = true;
             g.Columns.Add(why);
             g.ItemsSource = _renames;

@@ -35,7 +35,9 @@ namespace CamelRoots.Tools
             grid.Columns.Add(ReadOnly("Sheet Name", nameof(SheetRow.Name), 220));
             grid.Columns.Add(ReadOnly("Template", nameof(SheetRow.Template), 120));
             grid.Columns.Add(ButtonColumn("Choose the views for this sheet", r => PickViews(r)));
-            grid.Columns.Add(ReadOnly("Views", nameof(SheetRow.ViewsText), star: true));
+            var viewsCol = ReadOnly("Views", nameof(SheetRow.ViewsText), star: true);
+            viewsCol.MinWidth = 200;
+            grid.Columns.Add(viewsCol);
             grid.MouseDoubleClick += (s, e) => { if (grid.SelectedItem is SheetRow r) PickViews(r); };
             var note = Ui.Muted("New sheets are listed; tick Show existing sheets to place views on the ones already in the model. Double-click a sheet, or use its … button, to choose its views. Schedules and legends can go on many sheets; other views on one.");
             note.Margin = new Thickness(0, 0, 0, 8);
@@ -130,11 +132,13 @@ namespace CamelRoots.Tools
             grid.Columns.Add(Ui.CheckColumn("On"));
             grid.Columns.Add(Widgets.StateColumn());
             grid.Columns.Add(ReadOnly("Sheet Number", nameof(SheetRow.Number), 120));
-            grid.Columns.Add(ReadOnly("Sheet Name", nameof(SheetRow.Name), 1, star: true));
+            var revName = ReadOnly("Sheet Name", nameof(SheetRow.Name), 1, star: true);
+            revName.MinWidth = 160;
+            grid.Columns.Add(revName);
             grid.Columns.Add(ButtonColumn("Choose this sheet's revisions", r => PickRevisions(new[] { r }, null)));
-            grid.Columns.Add(ReadOnly("Revisions on Sheet", nameof(SheetRow.RevisionsText), 220));
-            grid.Columns.Add(ReadOnly("From clouds", nameof(SheetRow.CloudsText), 160));
-            grid.Columns.Add(ReadOnly("Current Revision", "[Current Revision]", 130));
+            grid.Columns.Add(ReadOnly("Revisions on Sheet", nameof(SheetRow.RevisionsText), 180));
+            grid.Columns.Add(ReadOnly("From clouds", nameof(SheetRow.CloudsText), 130));
+            grid.Columns.Add(ReadOnly("Current Revision", "[Current Revision]", 120));
             grid.MouseDoubleClick += (s, e) => { if (grid.SelectedItem is SheetRow r) PickRevisions(new[] { r }, null); };
             var note = _revisionList.Count == 0
                 ? Ui.Muted("The project has no revisions yet. Add them in Sheet Issues/Revisions, then open Sheet Maker again.")

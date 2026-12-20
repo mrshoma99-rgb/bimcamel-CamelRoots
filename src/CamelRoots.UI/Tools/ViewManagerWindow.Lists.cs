@@ -109,7 +109,7 @@ namespace CamelRoots.Tools
             _viewGrid.Columns.Add(ReadOnly("Copy", nameof(ViewStageRow.Mode), 110));
             foreach (var p in _columns)
             {
-                var c = Ui.Column(p, "[" + p + "]", 130);
+                var c = Ui.Column(p, "[" + p + "]", 150);
                 ((Binding)c.Binding).UpdateSourceTrigger = UpdateSourceTrigger.LostFocus;
                 c.SortMemberPath = "[" + p + "]";
                 _viewGrid.Columns.Add(c);

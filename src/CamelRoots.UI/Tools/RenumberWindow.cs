@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using CamelRoots.Core.Data;
 using CamelRoots.Core.Filtering;
@@ -129,7 +130,9 @@ namespace CamelRoots.Tools
             var fams = Widgets.TickList("Families", _families, () => { if (!_loading) { Remember(); LoadTypes(); } }, out _, "Elements");
             var types = Widgets.TickList("Types", _types, () => { if (!_loading) { Remember(); Reload(); } }, out _, "Elements");
             var lists = new Grid();
-            for (int i = 0; i < 3; i++) lists.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            // Each list keeps a floor, so the discipline filter, the search and a few rows always show.
+            foreach (var floor in new[] { 190.0, 150.0, 150.0 })
+                lists.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = floor });
             foreach (var (el, row) in new[] { (cats, 0), (fams, 1), (types, 2) })
             {
                 el.Margin = new Thickness(0, row == 0 ? 0 : 8, 0, 0);
@@ -164,11 +167,18 @@ namespace CamelRoots.Tools
                 ruleRow);
             define.Margin = new Thickness(0, 10, 0, 0);
 
-            var modes = Widgets.ColumnsSized(6, Enumerable.Repeat(new GridLength(1, GridUnitType.Star), 4).ToList(),
+            // Four tiles in a 2x2 block: they never need more than the column's width.
+            var modes = new UniformGrid { Columns = 2 };
+            foreach (var tile in new UIElement[] {
                 ModeTile("Manually", Glyphs.Pencil, "Pick the elements in Revit one by one, in the order to number them", () => { Wants = RenumberPick.Elements; _s.Mode = RenumberMode.Manually; ClosePick(); }),
                 ModeTile("Crossing", Glyphs.Renumber, "Pick a line: every element it crosses is numbered along it", () => { Wants = RenumberPick.Line; _s.Mode = RenumberMode.Crossing; ClosePick(); }),
                 ModeTile("Vertex", Glyphs.AlignViews, "Pick a line: the elements its points touch are numbered, in drawing order", () => { Wants = RenumberPick.Line; _s.Mode = RenumberMode.Vertex; ClosePick(); }),
-                ModeTile("Auto", Glyphs.Table, "Number in reading order, by where each element sits", () => { _s.Mode = RenumberMode.Auto; Preview(); }));
+                ModeTile("Auto", Glyphs.Table, "Number in reading order, by where each element sits", () => { _s.Mode = RenumberMode.Auto; Preview(); }) })
+            {
+                int n = modes.Children.Count;
+                ((FrameworkElement)tile).Margin = new Thickness(0, 0, n % 2 == 0 ? 6 : 0, n < 2 ? 6 : 0);
+                modes.Children.Add(tile);
+            }
             modes.Margin = new Thickness(0, 10, 0, 0);
             var auto = Ui.Combo(new[] { "Reading order (rows, top to bottom)", "Left to right", "Bottom to top" }, null, v => { _s.Order = v.StartsWith("Left", StringComparison.Ordinal) ? 1 : v.StartsWith("Bottom", StringComparison.Ordinal) ? 2 : 0; _s.Mode = RenumberMode.Auto; Preview(); });
             auto.SelectedIndex = _s.Order;
@@ -176,26 +186,30 @@ namespace CamelRoots.Tools
             var autoRow = Widgets.Stack(Ui.Labelled("Auto order", auto, 86), perLevel);
             autoRow.Margin = new Thickness(0, 8, 0, 0);
 
-            var left = Widgets.Fill(lists, new UIElement[0]).WithBottom(Widgets.Stack(define, modes, autoRow));
+            var bottom = Widgets.Stack(define, modes, autoRow);
+            var left = Widgets.ScrollColumn(lists, bottom, lists.RowDefinitions.Sum(r => r.MinHeight) + 16);
 
             // Right: verbs, colours, grid.
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = _lines;
             g.Columns.Add(Ui.CheckColumn(nameof(Line.On)));
             g.Columns.Add(Widgets.StateColumn());
-            g.Columns.Add(Col("#", nameof(Line.Order), 54));
-            g.Columns.Add(Col("Category", nameof(Line.Category), 130));
+            g.Columns.Add(Col("#", nameof(Line.Order), 48));
+            g.Columns.Add(Col("Category", nameof(Line.Category), 110));
             g.Columns.Add(Col("Family Name", nameof(Line.Family), 0, true));
             g.Columns.Add(Col("Type Name", nameof(Line.Type), 0, true));
-            g.Columns.Add(Col("Level", nameof(Line.Level), 100));
-            _oldColumn = Col("Current", nameof(Line.Old), 120);
+            g.Columns.Add(Col("Level", nameof(Line.Level), 84));
+            _oldColumn = Col("Current", nameof(Line.Old), 100);
             g.Columns.Add(_oldColumn);
-            var newCol = Col("New Value", nameof(Line.New), 130);
+            var newCol = Col("New Value", nameof(Line.New), 124);
             var fill = new Style(typeof(DataGridCell), g.CellStyle);
             fill.Setters.Add(new Setter(DataGridCell.BackgroundProperty, new System.Windows.Data.Binding(nameof(Line.Fill))));
             newCol.CellStyle = fill;
             g.Columns.Add(newCol);
-            g.Columns.Add(Col("", nameof(Line.Note), 0, true));
+            var note = Col("", nameof(Line.Note), 0, true);
+            note.Width = new DataGridLength(0.5, DataGridLengthUnitType.Star);
+            note.MinWidth = 0;
+            g.Columns.Add(note);
             g.ContextMenu = RowMenu(g);
 
             var box = Ui.Button("", SectionBox, Weight.Secondary, Glyphs.SectionBox, "Box the ticked elements in a 3D view");
@@ -223,7 +237,7 @@ namespace CamelRoots.Tools
         {
             var c = star ? Ui.Column(header, binding, 1, star: true) : Ui.Column(header, binding, width);
             c.IsReadOnly = true;
-            if (star) c.MinWidth = 120;
+            if (star) c.MinWidth = 90;
             return c;
         }
 

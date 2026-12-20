@@ -90,7 +90,7 @@ namespace CamelRoots.Tools
 
         private FrameworkElement Row(int depth, string? arrow, string text, CadLayerInfo? layer, CadLinkInfo? link, FontWeight weight)
         {
-            var row = new DockPanel { Margin = new Thickness(8 + depth * 22, 0, 8, 0), Height = 30, Background = Brushes.Transparent, Cursor = arrow != null ? Cursors.Hand : null };
+            var row = new DockPanel { Margin = new Thickness(8 + depth * 22, 0, 8, 0), Height = 34, Background = Brushes.Transparent, Cursor = arrow != null ? Cursors.Hand : null };
             if (arrow != null)
             {
                 var a = Ui.Glyph(arrow, 10, "Muted");
@@ -184,13 +184,14 @@ namespace CamelRoots.Tools
 
             var grid = Ui.Grid(readOnly: false);
             grid.Columns.Add(Ui.CheckColumn(nameof(TraceRow.On)));
-            var layer = Ui.Column("Layer", nameof(TraceRow.Key), 320);
+            var layer = Ui.Column("Layer", nameof(TraceRow.Key), 1, star: true);
+            layer.MinWidth = 160;
             layer.IsReadOnly = true;
             grid.Columns.Add(layer);
-            var count = Ui.Column("Elements", nameof(TraceRow.Detail), 260);
+            var count = Ui.Column("Elements", nameof(TraceRow.Detail), 130);
             count.IsReadOnly = true;
             grid.Columns.Add(count);
-            grid.Columns.Add(GridCells.ComboColumn("Tracing", nameof(TraceRow.Choices), nameof(TraceRow.Style), 240, null));
+            grid.Columns.Add(GridCells.ComboColumn("Tracing", nameof(TraceRow.Choices), nameof(TraceRow.Style), 200, null));
             grid.ItemsSource = _rows;
             var search = Ui.Search(t => { _traceSearch = t; FillTrace(); }, "Search layers");
             var bar = Widgets.Toolbar(search,

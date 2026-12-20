@@ -105,8 +105,9 @@ namespace CamelRoots.Tools
         /// <summary>The category list on the left of every tab, with discipline filter and Hide un-checked.</summary>
         private FrameworkElement CategoryList(int tab, Action changed)
         {
-            return Widgets.TickList("Select Category", P(tab).Categories, changed, out _, "Elements",
+            var list = Widgets.TickList("Select Category", P(tab).Categories, changed, out var grid, "Elements",
                 discipline: c => c.Discipline, hideUnchecked: true);
+            return list;
         }
 
         private void LoadCategories(int tab, Func<CategoryInfo, bool>? keepOnly = null)
@@ -129,12 +130,12 @@ namespace CamelRoots.Tools
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = p.Rows;
             g.Columns.Add(Ui.CheckColumn(nameof(GroupRow.On)));
-            if (container) g.Columns.Add(ReadOnly("Container", nameof(GroupRow.Container), 170));
-            g.Columns.Add(ReadOnly("Category", nameof(GroupRow.Category), 150));
+            if (container) g.Columns.Add(ReadOnly("Container", nameof(GroupRow.Container), 140));
+            g.Columns.Add(ReadOnly("Category", nameof(GroupRow.Category), 120));
             g.Columns.Add(ReadOnly("Family Name", nameof(GroupRow.Family), star: true));
             g.Columns.Add(ReadOnly("Type Name", nameof(GroupRow.Type), star: true));
-            if (value) g.Columns.Add(ReadOnly("Define Value", nameof(GroupRow.Value), 170));
-            else g.Columns.Add(ReadOnly("In-Place", nameof(GroupRow.InPlace), 80));
+            if (value) g.Columns.Add(ReadOnly("Define Value", nameof(GroupRow.Value), 130));
+            else g.Columns.Add(ReadOnly("In-Place", nameof(GroupRow.InPlace), 84));
             g.Columns.Add(ReadOnly("Count", nameof(GroupRow.Count), 70));
             g.ContextMenu = RowMenu(g);
             p.Grid = g;
@@ -153,7 +154,7 @@ namespace CamelRoots.Tools
         {
             var c = star ? Ui.Column(header, binding, 1, star: true) : Ui.Column(header, binding, width);
             c.IsReadOnly = true;
-            if (star) c.MinWidth = 140;
+            if (star) c.MinWidth = 100;
             return c;
         }
 

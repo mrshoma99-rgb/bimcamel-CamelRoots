@@ -81,16 +81,22 @@ namespace CamelRoots.Tools
             _defGrid.ItemsSource = _sharedDefs;
             _defGrid.SelectionMode = DataGridSelectionMode.Extended;
             var dname = Ui.Column("Parameter Name", nameof(DefRow.Name), 1, star: true);
-            dname.MinWidth = 180;
-            ((Binding)dname.Binding).UpdateSourceTrigger = UpdateSourceTrigger.LostFocus;
+            dname.MinWidth = 160;
+                        ((Binding)dname.Binding).UpdateSourceTrigger = UpdateSourceTrigger.LostFocus;
             _defGrid.Columns.Add(dname);
             _defGrid.Columns.Add(ComboColumn("Data Type", nameof(DefRow.DataType), _types, 120));
             var desc = Ui.Column("Description", nameof(DefRow.Description), 1, star: true);
             ((Binding)desc.Binding).UpdateSourceTrigger = UpdateSourceTrigger.LostFocus;
+            desc.MinWidth = 120;
             _defGrid.Columns.Add(desc);
-            _defGrid.Columns.Add(Ui.CheckColumn(nameof(DefRow.Visible), Tr.T("Visible")));
-            _defGrid.Columns.Add(Ui.CheckColumn(nameof(DefRow.Editable), Tr.T("Editable")));
-            var guid = Ui.Column("GUID", nameof(DefRow.Guid), 280);
+            // The tick columns are as wide as their header text (also in Italian), not the 36 px of a plain tick.
+            var visible = Ui.CheckColumn(nameof(DefRow.Visible), Tr.T("Visible"));
+            visible.Width = 80;
+            _defGrid.Columns.Add(visible);
+            var editable = Ui.CheckColumn(nameof(DefRow.Editable), Tr.T("Editable"));
+            editable.Width = 100;
+            _defGrid.Columns.Add(editable);
+            var guid = Ui.Column("GUID", nameof(DefRow.Guid), 250);
             guid.IsReadOnly = true;
             _defGrid.Columns.Add(guid);
             _defGrid.CellEditEnding += (s, e) => _sharedDirty = true;
@@ -103,7 +109,7 @@ namespace CamelRoots.Tools
             var note = Ui.Muted("Changing a name or type here doesn't change parameters already in projects: they keep the GUID. Save file writes the changes.");
             note.Margin = new Thickness(0, 8, 0, 0);
             DockPanel.SetDock(note, Dock.Bottom);
-            var body = Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(2.4, GridUnitType.Star) }, left, right);
+            var body = Widgets.ColumnsSized(14, new[] { new GridLength(250), new GridLength(1, GridUnitType.Star) }, left, right);
             var dock = new DockPanel();
             DockPanel.SetDock(fileRow, Dock.Top);
             dock.Children.Add(fileRow);

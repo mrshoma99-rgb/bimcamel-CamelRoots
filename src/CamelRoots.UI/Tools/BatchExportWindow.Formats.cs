@@ -116,7 +116,13 @@ namespace CamelRoots.Tools
 
         // ── Small builders ───────────────────────────────────────────────────
 
-        private static CheckBox Chk(string caption, bool value, Action<bool> set) => Ui.Check(caption, value, set);
+        private static CheckBox Chk(string caption, bool value, Action<bool> set)
+        {
+            // A long (Italian) label wraps onto a second line instead of being cut at the card's edge.
+            var c = Ui.Check(caption, value, set);
+            c.Content = new TextBlock { Text = Tr.T(caption), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            return c;
+        }
 
         private static FrameworkElement Radios(int selected, Action<int> changed, params string[] options) => Ui.Segments(options, selected, changed, vertical: true);
 
@@ -128,7 +134,7 @@ namespace CamelRoots.Tools
             {
                 if (double.TryParse(f.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var d) || double.TryParse(f.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out d)) set(d);
             };
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            var row = new WrapPanel { Orientation = Orientation.Horizontal };
             if (label.Length > 0)
             {
                 var l = Ui.Text(Tr.T(label), Ui.Small, "Text");
@@ -148,7 +154,7 @@ namespace CamelRoots.Tools
             return row;
         }
 
-        private static FrameworkElement Pick(string label, IReadOnlyList<string> items, int selected, Action<int> set, double labelWidth = 110)
+        private static FrameworkElement Pick(string label, IReadOnlyList<string> items, int selected, Action<int> set, double labelWidth = 130)
         {
             var c = Ui.Combo(items, items.Count > 0 ? items[Math.Max(0, Math.Min(items.Count - 1, selected))] : null, v => { var i = IndexOf(items, v); if (i >= 0) set(i); });
             System.Windows.Automation.AutomationProperties.SetName(c, label);

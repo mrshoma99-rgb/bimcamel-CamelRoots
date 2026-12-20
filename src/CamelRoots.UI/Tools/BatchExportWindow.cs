@@ -364,25 +364,24 @@ namespace CamelRoots.Tools
             excluded.Margin = new Thickness(0, 0, 12, 0);
             var search = Ui.Search(q => { _queueSearch = SearchQuery.Parse(q); RefilterQueue(); }, "Search the queue");
             search.Width = 220;
-            var right = Widgets.Row(excluded, search);
-            right.Width = 420;
-            var bar = Widgets.Toolbar(right, setSize, setOrient, formatPick);
+            // The check joins the buttons (they wrap together); the search keeps the right edge to itself.
+            var bar = Widgets.Toolbar(search, setSize, setOrient, formatPick, excluded);
 
             _queueGrid = Ui.Grid();
             _queueGrid.ItemsSource = _queue;
             _queueGrid.SelectionMode = DataGridSelectionMode.Extended;
             _queueGrid.Columns.Add(GlyphColumn());
-            _queueGrid.Columns.Add(Ui.Column("View/Sheet Number", nameof(QueueRow.Number), 130));
+            _queueGrid.Columns.Add(Ui.Column("View/Sheet Number", nameof(QueueRow.Number), 145));
             var n = Ui.Column("View/Sheet Name", nameof(QueueRow.Name), 1, star: true);
-            n.MinWidth = 180;
+            n.MinWidth = 140;
             _queueGrid.Columns.Add(n);
-            _queueGrid.Columns.Add(Ui.Column("Format", nameof(QueueRow.Format), 70));
-            _queueGrid.Columns.Add(Ui.Column("Size", nameof(QueueRow.Size), 90));
-            _queueGrid.Columns.Add(Ui.Column("Orientation", nameof(QueueRow.Orientation), 100));
+            _queueGrid.Columns.Add(Ui.Column("Format", nameof(QueueRow.Format), 80));
+            _queueGrid.Columns.Add(Ui.Column("Size", nameof(QueueRow.Size), 100));
+            _queueGrid.Columns.Add(Ui.Column("Orientation", nameof(QueueRow.Orientation), 115));
             var f = Ui.Column("File", nameof(QueueRow.File), 1, star: true);
-            f.MinWidth = 180;
+            f.MinWidth = 140;
             _queueGrid.Columns.Add(f);
-            _queueGrid.Columns.Add(Ui.Column("Progress", nameof(QueueRow.Progress), 160));
+            _queueGrid.Columns.Add(Ui.Column("Progress", nameof(QueueRow.Progress), 130));
 
             RebuildQueue();
             return Widgets.Fill(_queueGrid, rules, bar);

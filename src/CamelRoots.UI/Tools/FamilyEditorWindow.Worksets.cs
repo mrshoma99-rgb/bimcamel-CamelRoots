@@ -66,22 +66,22 @@ namespace CamelRoots.Tools
             g.ItemsSource = _wsRows;
             g.Columns.Add(Ui.CheckColumn("On"));
             g.Columns.Add(Widgets.StateColumn());
-            g.Columns.Add(ReadOnlyCol("Category", nameof(WsRow.Category), 140));
+            g.Columns.Add(ReadOnlyCol("Category", nameof(WsRow.Category), 120));
             g.Columns.Add(ReadOnlyCol("Family Name", nameof(WsRow.Family), star: true, min: 140));
             g.Columns.Add(ReadOnlyCol("Type Name", nameof(WsRow.Type), star: true, min: 120));
-            g.Columns.Add(ReadOnlyCol("Level", nameof(WsRow.Level), 100));
+            g.Columns.Add(ReadOnlyCol("Level", nameof(WsRow.Level), 80));
             g.Columns.Add(new DataGridComboBoxColumn
             {
                 Header = Tr.T("Workset"),
                 ItemsSource = _wsNames,
                 SelectedItemBinding = new System.Windows.Data.Binding(nameof(WsRow.Workset)) { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged },
-                Width = 200,
+                Width = 160,
                 ElementStyle = Ui.CenteredCombo(),
             });
             g.BeginningEdit += (s, e) => { if (e.Row.Item is WsRow r && r.Item.ReadOnly) e.Cancel = true; };
             g.CellEditEnding += (s, e) => Dispatcher.BeginInvoke(new Action(CountWs), System.Windows.Threading.DispatcherPriority.Background);
 
-            var rules = new ListBox { ItemsSource = _rules, DisplayMemberPath = null, MinHeight = 80, MaxHeight = 160, BorderThickness = new Thickness(1) };
+            var rules = new ListBox { ItemsSource = _rules, DisplayMemberPath = null, MinHeight = 50, MaxHeight = 140, BorderThickness = new Thickness(1) };
             rules.ItemTemplate = RuleTemplate();
             rules.SetResourceReference(Control.BorderBrushProperty, "Bd");
             rules.SetResourceReference(Control.BackgroundProperty, "Card");
@@ -92,7 +92,7 @@ namespace CamelRoots.Tools
             var right = new DockPanel();
             right.Children.Add(rulesPanel);
             right.Children.Add(Widgets.Fill(g, bar));
-            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, cats, right), scope);
+            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(240), new GridLength(1, GridUnitType.Star) }, cats, right), scope);
         }
 
         private static DataTemplate RuleTemplate()
@@ -297,10 +297,10 @@ namespace CamelRoots.Tools
             var bar = Widgets.Toolbar(null, run, cancel, excel);
             var g = Ui.Grid();
             g.ItemsSource = _health;
-            g.Columns.Add(ReadOnlyCol("Family Name", nameof(HealthRow.Family), star: true, min: 160));
-            g.Columns.Add(ReadOnlyCol("Type Name", nameof(HealthRow.Type), star: true, min: 140));
-            g.Columns.Add(ReadOnlyCol("Category", nameof(HealthRow.Category), 140));
-            g.Columns.Add(ReadOnlyCol("File Size (MB)", nameof(HealthRow.Size), 110));
+            g.Columns.Add(ReadOnlyCol("Family Name", nameof(HealthRow.Family), star: true, min: 140));
+            g.Columns.Add(ReadOnlyCol("Type Name", nameof(HealthRow.Type), star: true, min: 120));
+            g.Columns.Add(ReadOnlyCol("Category", nameof(HealthRow.Category), 120));
+            g.Columns.Add(ReadOnlyCol("File Size (MB)", nameof(HealthRow.Size), 100));
             g.Columns.Add(ReadOnlyCol("Status", nameof(HealthRow.Status), 90));
             g.Columns.Add(ReadOnlyCol("Messages", nameof(HealthRow.Messages), star: true, min: 200));
             var menu = new ContextMenu();

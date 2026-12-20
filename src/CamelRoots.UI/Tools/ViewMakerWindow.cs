@@ -90,8 +90,14 @@ namespace CamelRoots.Tools
             var types = Widgets.TickList("View types", _types, PreviewPlans, out _, "");
 
             var grid = Ui.Grid();
-            grid.Columns.Add(Ui.Column("New view", "Name", 1, star: true));
-            grid.Columns.Add(Ui.Column("", "Problem", 200));
+            // The name gets the room; a problem text shares what is left (trimmed, full text on hover).
+            var newView = Ui.Column("New view", "Name", 1, star: true);
+            newView.Width = new DataGridLength(2.2, DataGridLengthUnitType.Star);
+            newView.MinWidth = 190;
+            var problem = Ui.Column("Problem", "Problem", 1, star: true);
+            problem.MinWidth = 90;
+            grid.Columns.Add(newView);
+            grid.Columns.Add(problem);
             grid.ItemsSource = _planLines;
             var preview = Widgets.Fill(grid, ToolWindow.ListHeader("Views to create", _planCount));
 
@@ -105,7 +111,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Eyebrow("View template"));
             o.Children.Add(Ui.Combo(TemplateNames(true), "None", v => _planTemplate = TemplateId(v)));
 
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(0.8, GridUnitType.Star), new GridLength(0.9, GridUnitType.Star), new GridLength(1.8, GridUnitType.Star) }, levels, types, preview);
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(0.8, GridUnitType.Star), new GridLength(1.1, GridUnitType.Star), new GridLength(2.2, GridUnitType.Star) }, levels, types, preview);
             return ToolWindow.DataWithOptions(lists, o);
         }
 

@@ -45,7 +45,9 @@ namespace CamelRoots.Tools
             _originGrid.Columns.Add(ReadOnly("View Type", nameof(PickRow<ViewRecord>.Detail), 110));
             _originGrid.SelectionChanged += (s, e) => { if (_originGrid.SelectedItem is PickRow<ViewRecord> r) PickOrigin(r.Item); };
             var originHead = Ui.Eyebrow("1  Origin template");
-            var origin = Widgets.Fill(_originGrid, originHead, Widgets.Row(oDisc, oKind), oSearch);
+            var originFilters = Widgets.Row(oDisc, oKind);
+            originFilters.Margin = new Thickness(0, 0, 0, 0);
+            var origin = Widgets.Fill(_originGrid, originHead, originFilters, oSearch);
 
             // Properties of the origin to copy.
             var props = Widgets.TickList("2  Properties to transfer", _properties, () => Status(TransferStatus()), out var propGrid, "", showDetail: true, detailHeader: "Value");
@@ -55,7 +57,11 @@ namespace CamelRoots.Tools
             System.Windows.Automation.AutomationProperties.SetName(merge, "Filters on the destination");
             var mergeRow = Ui.Labelled("Filters already there", merge, 140);
             var propFoot = Widgets.Stack(hideProps, mergeRow);
-            foreach (FrameworkElement c in propFoot.Children) c.Margin = new Thickness(0, 6, 0, 0);
+            // The gap sits above the whole footer (not on each line), so the first check is never drawn under the list.
+            foreach (FrameworkElement c in propFoot.Children) c.Margin = new Thickness(0, 0, 0, 6);
+            propFoot.Margin = new Thickness(0, 8, 0, 0);
+            // "Medium · not included" needs more than the shared detail width.
+            if (propGrid.Columns.Count > 3) propGrid.Columns[3].Width = 170;
             var properties = Widgets.Fill(props, Widgets.Stack());
             DockPanel.SetDock(propFoot, Dock.Bottom);
             ((DockPanel)properties).Children.Insert(0, propFoot);
@@ -65,8 +71,13 @@ namespace CamelRoots.Tools
             var dKind = Filter("Destination view type", Templates.Select(t => t.Kind), "All view types", k => { _destKind = k; FillDestinations(); }, 140);
             var dest = Widgets.TickList("3  Destination templates", _destinations, () => Status(TransferStatus()), out _, "", showDetail: true, detailHeader: "View Type");
             var hideDest = Ui.Check("Hide unchecked templates", false, v => { _hideUncheckedDest = v; FillDestinations(); });
-            hideDest.Margin = new Thickness(0, 6, 0, 0);
-            var destinations = Widgets.Fill(dest, Widgets.Row(dDisc, dKind));
+            hideDest.Margin = new Thickness(0, 8, 0, 0);
+            // The filters sit under the title (like column 1), so the three titles line up.
+            var destFilters = Widgets.Row(dDisc, dKind);
+            destFilters.Margin = new Thickness(0, 0, 0, 6);
+            DockPanel.SetDock(destFilters, Dock.Top);
+            if (dest is DockPanel destDock) destDock.Children.Insert(1, destFilters);
+            var destinations = Widgets.Fill(dest);
             DockPanel.SetDock(hideDest, Dock.Bottom);
             ((DockPanel)destinations).Children.Insert(0, hideDest);
 
@@ -256,9 +267,9 @@ namespace CamelRoots.Tools
             g.Columns.Add(Ui.CheckColumn("On"));
             g.Columns.Add(Widgets.StateColumn());
             var nameCol = ReadOnly("View Name", nameof(RangeRow.Name), 1, star: true);
-            nameCol.MinWidth = 170;
+            nameCol.MinWidth = 150;
             g.Columns.Add(nameCol);
-            g.Columns.Add(ReadOnly("View Type", nameof(RangeRow.Kind), 110));
+            g.Columns.Add(ReadOnly("View Type", nameof(RangeRow.Kind), 120));
             foreach (var (h, lv, off) in new[] { ("Top", nameof(RangeRow.TopLevel), nameof(RangeRow.TopOffset)), ("Cut Plane", nameof(RangeRow.CutLevel), nameof(RangeRow.CutOffset)), ("Bottom", nameof(RangeRow.BottomLevel), nameof(RangeRow.BottomOffset)), ("View Depth", nameof(RangeRow.DepthLevel), nameof(RangeRow.DepthOffset)) })
             {
                 g.Columns.Add(new DataGridComboBoxColumn
@@ -269,10 +280,10 @@ namespace CamelRoots.Tools
                     Width = 112,
                     ElementStyle = Ui.CenteredCombo(),
                 });
-                g.Columns.Add(Ui.Column("Offset", off, 72));
+                g.Columns.Add(Ui.Column("Offset", off, 84));
             }
             var problem = ReadOnly("", nameof(RangeRow.Problem), 1, star: true);
-            problem.MinWidth = 150;
+            problem.MinWidth = 210;
             g.Columns.Add(problem);
             g.BeginningEdit += (s, e) => { if (e.Row.Item is RangeRow r && r.Locked) e.Cancel = true; };
             var note = Ui.Muted("Offsets are in millimetres from the level beside them. Revit keeps top over cut plane over bottom over view depth; a range that breaks that is flagged and left out. Views whose template sets the range are locked.");

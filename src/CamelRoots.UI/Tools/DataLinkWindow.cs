@@ -123,9 +123,11 @@ namespace CamelRoots.Tools
             var cats = Widgets.TickList("Categories", _categories, RefreshAvailable, out _, "Elements", discipline: c => c.Discipline, hideUnchecked: true);
 
             var avail = Widgets.TickList("Available parameters", _available, null, out _availableGrid, "", showDetail: true, detailHeader: "Kind");
+            NarrowKind(_availableGrid);
             _availableGrid.MouseDoubleClick += (s, e) => AddPicked();
 
             var sel = Widgets.TickList("Selected parameters", _selected, null, out _selectedGrid, "", showDetail: true, detailHeader: "Kind");
+            NarrowKind(_selectedGrid);
             _selectedGrid.MouseDoubleClick += (s, e) => RemovePicked();
 
             var moves = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
@@ -140,7 +142,7 @@ namespace CamelRoots.Tools
             _paramPane = right;
             _hosts[0] = new ContentControl { Content = right };
 
-            var body = Widgets.ColumnsSized(14, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, cats, _hosts[0]);
+            var body = Widgets.ColumnsSized(14, new[] { new GridLength(270), new GridLength(1, GridUnitType.Star) }, cats, _hosts[0]);
             // Built here, not as a field, so it is translated once the window has loaded the language.
             _linkBanner = Ui.Banner("Reading a linked model. Its values can be exported to Excel, but nothing can be written back to it: open the linked file itself to change it.", Tone.Info);
             _linkBanner.Visibility = Visibility.Collapsed;
@@ -168,6 +170,12 @@ namespace CamelRoots.Tools
             LoadCategories();
             if (_model.IsReadOnly)
                 Status(Tr.F("{0} is a link: its whole model is read, and its values can be exported but not written.", _model.Title));
+        }
+
+        // The Kind column needs little room; the rest goes to the parameter names.
+        private static void NarrowKind(DataGrid g)
+        {
+            if (g.Columns.Count > 3) g.Columns[3].Width = 76;
         }
 
         private static UIElement Spaced(FrameworkElement e)

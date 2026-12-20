@@ -54,17 +54,20 @@ namespace CamelRoots.Tools
         {
             var g = Ui.Grid(readOnly: false);
             g.Columns.Add(Ui.CheckColumn("On"));
-            void Col(string h, string b, double w)
+            // Name and Template share the free width (star, floors so neither collapses, full text on hover);
+            // Kind, Level and the rest keep a width that fits their words.
+            void Col(string h, string b, double w, double weight = 0, double min = 0)
             {
-                var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
-                if (w == 0) c.MinWidth = 150; else c.MinWidth = Math.Min(w, 80);
+                var c = weight > 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
+                if (weight > 0) { c.Width = new DataGridLength(weight, DataGridLengthUnitType.Star); c.MinWidth = min; }
+                else c.MinWidth = Math.Min(w, 80);
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
-            Col("Name", "Name", 0);
-            Col("Kind", "Kind", 120);
-            Col("Level", "Level", 90);
-            if (showTemplate) Col("Template", "Template", 150);
+            Col("Name", "Name", 0, 2, 140);
+            Col("Kind", "Kind", 100);
+            Col("Level", "Level", 80);
+            if (showTemplate) Col("Template", "Template", 0, 1.2, 120);
             if (showSheet) Col("On sheet", "Sheet", 80);
             if (showPaper) Col("Paper", "Paper", 90);
             g.ItemsSource = _rows;
@@ -78,7 +81,20 @@ namespace CamelRoots.Tools
             // left, the search filling the rest up to the list's right edge.
             var kind = Ui.Combo(Kinds, Kinds[0], v => { _kind = Array.IndexOf(Kinds, v); Refilter(); }, 170);
             System.Windows.Automation.AutomationProperties.SetName(kind, "Show");
-            var left = Widgets.Row(Ui.Label("Show"), kind);
+            // The kind combo shrinks with the list (down to a readable floor); the search sits under it.
+            kind.Width = double.NaN;
+            kind.MinWidth = 90;
+            kind.HorizontalAlignment = HorizontalAlignment.Stretch;
+            var showLabel = Ui.Label("Show");
+            showLabel.VerticalAlignment = VerticalAlignment.Center;
+            showLabel.Margin = new Thickness(0, 0, 8, 0);
+            var left = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 6) };
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = 220 });
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            System.Windows.Controls.Grid.SetColumn(kind, 1);
+            left.Children.Add(showLabel);
+            left.Children.Add(kind);
             CheckBox? unplaced = null;
             if (showUnplaced)
             {
@@ -86,16 +102,14 @@ namespace CamelRoots.Tools
                 unplaced = Ui.Check("Not on a sheet only", false, v => { _unplaced = v; Refilter(); });
                 unplaced.Margin = new Thickness(0, 0, 0, 8);
             }
-            left.VerticalAlignment = VerticalAlignment.Center;
             var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search views");
-            search.MinWidth = 160;
-            var filters = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 0, 0, 8) };
-            DockPanel.SetDock(left, Dock.Left);
+            search.Margin = new Thickness(0, 0, 0, 8);
+            var filters = new StackPanel { Margin = new Thickness(0) };
             filters.Children.Add(left);
             filters.Children.Add(search);
             if (unplaced != null)
             {
-                filters.Margin = new Thickness(0, 0, 0, 6);
+                search.Margin = new Thickness(0, 0, 0, 6);
                 return Widgets.Fill(g, head, filters, unplaced);
             }
             return Widgets.Fill(g, head, filters);

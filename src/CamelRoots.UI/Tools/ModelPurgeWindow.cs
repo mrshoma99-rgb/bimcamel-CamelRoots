@@ -159,11 +159,11 @@ namespace CamelRoots.Tools
             _model = model;
             _grid = Ui.Grid(readOnly: false);
             _grid.Columns.Add(Ui.CheckColumn("On"));
-            _grid.Columns.Add(Ui.Column("Revision", "Item.RevisionText", 220));
-            _grid.Columns.Add(Ui.Column("Drawn in", "Item.Owner", 200));
-            _grid.Columns.Add(Ui.Column("Sheet", "Item.Sheet", 200));
-            _grid.Columns.Add(Ui.Column("Comments", "Item.Comments", 160));
-            _grid.Columns.Add(Ui.Column("Mark", "Item.Mark", 80));
+            _grid.Columns.Add(StarCol("Revision", "Item.RevisionText"));
+            _grid.Columns.Add(StarCol("Drawn in", "Item.Owner"));
+            _grid.Columns.Add(StarCol("Sheet", "Item.Sheet"));
+            _grid.Columns.Add(StarCol("Comments", "Item.Comments"));
+            _grid.Columns.Add(Ui.Column("Mark", "Item.Mark", 70));
             _grid.ItemsSource = _rows;
             var search = Ui.Search(t => { _search = t; Fill(); }, "Search revisions, sheets and views");
             _keep = Ui.Check("Keep Revisions on Sheet", true, null, "Sheets keep showing the revision in their schedule after the clouds are gone.");
@@ -174,6 +174,15 @@ namespace CamelRoots.Tools
                 Ui.Button("Clear", () => Tick(false), glyph: Glyphs.Close))).WithBottom(_keep));
             AddAction(Ui.Button("Remove", Remove, Weight.Danger, Glyphs.Bin, "Delete the ticked revision clouds"));
             Fill();
+        }
+
+        // Star columns share the width; each keeps a floor so text stays readable and the grid scrolls
+        // sideways instead of squeezing a column away.
+        private static DataGridTextColumn StarCol(string header, string binding)
+        {
+            var c = Ui.Column(header, binding, 1, star: true);
+            c.MinWidth = 120;
+            return c;
         }
 
         private List<RevisionCloudItem> _all = new List<RevisionCloudItem>();

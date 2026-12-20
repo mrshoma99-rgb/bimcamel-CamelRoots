@@ -85,7 +85,7 @@ namespace CamelRoots.Tools
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
                 c.IsReadOnly = true;
-                if (w == 0) c.MinWidth = 110;
+                if (w == 0) c.MinWidth = 70;
                 g.Columns.Add(c);
             }
             var all = Ui.Button("All", () => { foreach (var r in _preview) r.On = true; }, Weight.Quiet);
@@ -145,14 +145,14 @@ namespace CamelRoots.Tools
             // Categories over the parameter, as one picker column; the preview beside them.
             var picker = new Grid();
             // The category list carries a filter, a search and a tick box above its rows, so it gets more room.
-            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star), MinHeight = 280 });
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star), MinHeight = 190 });
             picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(12) });
-            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star), MinHeight = 200 });
+            picker.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star), MinHeight = 140 });
             Grid.SetRow(cats, 0);
             Grid.SetRow(paramWithLegend, 2);
             picker.Children.Add(cats);
             picker.Children.Add(paramWithLegend);
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(320), new GridLength(1, GridUnitType.Star) }, picker, PreviewPane());
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, picker, PreviewPane());
             return Widgets.Fill(ToolWindow.DataWithOptions(lists, Options()), scopeRow);
         }
 
@@ -191,17 +191,18 @@ namespace CamelRoots.Tools
             // Add on the left, the rule-set file actions on the right, like Smart Filter's rules card.
             var load = Ui.Button("Load", LoadRules, Weight.Quiet, Glyphs.Folder, "Load a rule set saved in Smart Filter or here");
             var save = Ui.Button("Save", SaveRules, Weight.Quiet, Glyphs.Save, "Save these conditions as a rule set");
-            var whereFoot = new DockPanel { LastChildFill = false };
-            DockPanel.SetDock(save, Dock.Right);
-            DockPanel.SetDock(load, Dock.Right);
-            whereFoot.Children.Add(save);
-            whereFoot.Children.Add(load);
+            // A wrapping row: in a narrow options column or in Italian the buttons drop to a second line.
+            var whereFoot = new WrapPanel();
             whereFoot.Children.Add(_where.AddButton);
+            whereFoot.Children.Add(load);
+            whereFoot.Children.Add(save);
             o.Children.Add(whereFoot);
             _where.Changed += () => { Stale(); WhereChanged(); };
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Check("Only change empty values", false, v => { _onlyEmpty = v; Stale(); }, "Leave elements that already have a value alone"));
-            o.Children.Add(Ui.Muted("Preview shows every new value in the grid. Apply writes the ticked ones as one undo step."));
+            var note = Ui.Muted("Preview shows every new value in the grid. Apply writes the ticked ones as one undo step.");
+            note.Margin = new Thickness(0, 0, 0, 8);
+            o.Children.Add(note);
             Show(EditOp.Set);
             return o;
         }

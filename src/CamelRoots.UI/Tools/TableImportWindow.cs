@@ -119,7 +119,16 @@ namespace CamelRoots.Tools
             link.Click += (s, e) => Browse();
             link.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Accent");
             drop.Inlines.Add(link);
+            // The counts and the hint each get their own cell, so in a long language or a narrow
+            // window the hint trims instead of being drawn over the counts.
+            drop.TextTrimming = TextTrimming.CharacterEllipsis;
+            _counts.TextTrimming = TextTrimming.CharacterEllipsis;
             var foot = new Grid { Margin = new Thickness(0, 8, 0, 0) };
+            foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            foot.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            _counts.VerticalAlignment = VerticalAlignment.Center;
+            _counts.Margin = new Thickness(0, 0, 12, 0);
+            Grid.SetColumn(drop, 1);
             foot.Children.Add(_counts);
             foot.Children.Add(drop);
             return Widgets.Fill(_grid, bar).WithBottom(foot);
@@ -179,7 +188,7 @@ namespace CamelRoots.Tools
             whole.SetValue(TextBlock.FontSizeProperty, Ui.Small);
             whole.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
             grid.AppendChild(whole);
-            return new DataGridTemplateColumn { Header = Tr.T("Region / Page Selection"), Width = 270, CellTemplate = new DataTemplate { VisualTree = grid }, SortMemberPath = nameof(TableRow.Sheet) };
+            return new DataGridTemplateColumn { Header = Tr.T("Region / Page Selection"), Width = 230, CellTemplate = new DataTemplate { VisualTree = grid }, SortMemberPath = nameof(TableRow.Sheet) };
         }
 
         private DataGridTemplateColumn PathCol()

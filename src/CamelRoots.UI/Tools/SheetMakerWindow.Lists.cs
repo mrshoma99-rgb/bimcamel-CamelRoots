@@ -117,7 +117,7 @@ namespace CamelRoots.Tools
             if (!placeholders) grid.Columns.Add(ReadOnly("Template", nameof(SheetRow.Template), 150));
             foreach (var p in placeholders ? _placeholderColumns : _columns)
             {
-                var c = Ui.Column(p, "[" + p + "]", 140);
+                var c = Ui.Column(p, "[" + p + "]", 160);
                 ((Binding)c.Binding).UpdateSourceTrigger = UpdateSourceTrigger.LostFocus;
                 c.SortMemberPath = "[" + p + "]";
                 grid.Columns.Add(c);

@@ -223,7 +223,7 @@ namespace CamelRoots.Tools
         {
             var setNames = new List<string> { Tr.T("All sheets") };
             setNames.AddRange(_sets.Select(s => s.Key));
-            var set = Ui.Combo(setNames, setNames[0], v => { var hit = _sets.FirstOrDefault(s => s.Key == v); _set = hit.Key == null ? null : new HashSet<long>(hit.Value); Refilter(); }, 220);
+            var set = Ui.Combo(setNames, setNames[0], v => { var hit = _sets.FirstOrDefault(s => s.Key == v); _set = hit.Key == null ? null : new HashSet<long>(hit.Value); Refilter(); }, 200);
             System.Windows.Automation.AutomationProperties.SetName(set, "View/Sheet Set");
             var search = Ui.Search(q => { _search = SearchQuery.Parse(q); Refilter(); }, "Search");
             var bar = Widgets.Toolbar(search, set);
@@ -232,7 +232,7 @@ namespace CamelRoots.Tools
             g.ItemsSource = _rows;
             g.SelectionMode = DataGridSelectionMode.Single;
             g.Columns.Add(TreeColumn());
-            foreach (var (h, b, w) in new[] { ("Type", nameof(TreeRow.Kind), 130.0), ("Scale", nameof(TreeRow.Scale), 80.0), ("Move", nameof(TreeRow.Move), 140.0) })
+            foreach (var (h, b, w) in new[] { ("Type", nameof(TreeRow.Kind), 120.0), ("Scale", nameof(TreeRow.Scale), 80.0), ("Move", nameof(TreeRow.Move), 130.0) })
             {
                 var c = Ui.Column(h, b, w);
                 c.IsReadOnly = true;
@@ -293,6 +293,7 @@ namespace CamelRoots.Tools
                 CellTemplate = new DataTemplate { VisualTree = row },
                 Width = new DataGridLength(1, DataGridLengthUnitType.Star),
                 IsReadOnly = true,
+                MinWidth = 180,
             };
         }
 

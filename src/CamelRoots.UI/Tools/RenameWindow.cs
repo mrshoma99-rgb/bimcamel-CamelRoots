@@ -61,6 +61,7 @@ namespace CamelRoots.Tools
         public RenameWindow(IModel model, IntPtr owner)
             : base("Rename", "Families, types, views and sheets in bulk", "Fam.Model", Glyphs.Rename, owner)
         {
+            MinHeight = 620;
             _model = model;
             SetBody(Build());
             Load();
@@ -79,8 +80,8 @@ namespace CamelRoots.Tools
             grid.Columns.Add(Ui.CheckColumn("On"));
             var c1 = Ui.Column("Current name", "Name", 1, star: true); c1.IsReadOnly = true; grid.Columns.Add(c1);
             var c2 = Ui.Column("New name", "NewName", 1, star: true); c2.IsReadOnly = true; grid.Columns.Add(c2);
-            var c3 = Ui.Column("Category / scope", "Category", 160); c3.IsReadOnly = true; grid.Columns.Add(c3);
-            var c4 = Ui.Column("", "Status", 200); c4.IsReadOnly = true; grid.Columns.Add(c4);
+            var c3 = Ui.Column("Category / scope", "Category", 130); c3.IsReadOnly = true; grid.Columns.Add(c3);
+            var c4 = Ui.Column("", "Status", 100); c4.IsReadOnly = true; grid.Columns.Add(c4);
             grid.ItemsSource = _items;
 
             var all = Ui.Button("All", () => Tick(true), Weight.Quiet);

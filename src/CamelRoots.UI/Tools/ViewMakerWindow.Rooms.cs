@@ -80,7 +80,7 @@ namespace CamelRoots.Tools
             {
                 var c = Ui.Column(h, b, w, star: star);
                 c.IsReadOnly = true;
-                c.MinWidth = 80;
+                c.MinWidth = h.EndsWith("Status") ? 110 : 80;
                 g.Columns.Add(c);
             }
             g.ContextMenu = RoomMenu();

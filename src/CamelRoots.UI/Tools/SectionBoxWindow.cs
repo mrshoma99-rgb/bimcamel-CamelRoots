@@ -42,7 +42,7 @@ namespace CamelRoots.Tools
             _copy = Ui.Check("Duplicate Selected View", _settings.Get("sectionbox.copy") == "1", on => { _copyName!.IsEnabled = on; SuggestName(); Check(); }, "Make a copy of the 3D view first and box that, leaving the original as it is");
             _copyName = Ui.Field("", "Duplicate View Name");
             _copyName.IsEnabled = _copy.IsChecked == true;
-            _copyName.Margin = new Thickness(24, 4, 0, 10);
+            _copyName.Margin = new Thickness(24, 4, 0, 6);
             _isolate = Ui.Check("Isolate Selected Elements", _settings.Get("sectionbox.isolate") == "1", null, "Temporary isolate of the selection in the boxed view");
             if (model.SelectionIsOnlyLinks)
             {
@@ -61,7 +61,7 @@ namespace CamelRoots.Tools
                 Ui.Divider(),
                 _copy, _copyName, _isolate, _close);
             body.Margin = new Thickness(0, 4, 0, 0);
-            foreach (var c in new FrameworkElement[] { _isolate, _close }) c.Margin = new Thickness(0, 4, 0, 6);
+            foreach (var c in new FrameworkElement[] { _isolate, _close }) c.Margin = new Thickness(0, 2, 0, 4);
             SetBody(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = body });
             AddAction(Ui.Button("Apply", Apply, Weight.Primary, Glyphs.SectionBox, "Box the selection"));
             Check();

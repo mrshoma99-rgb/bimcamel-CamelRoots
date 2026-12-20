@@ -253,9 +253,13 @@ namespace CamelRoots.Tools
             _origin.Style = Themed.Radio();
             _center.SetResourceReference(Control.ForegroundProperty, "Text");
             _origin.SetResourceReference(Control.ForegroundProperty, "Text");
-            Children.Add(Ui.Muted("Family templates folder"));
+            var folderLabel = Ui.Muted("Family templates folder");
+            folderLabel.Margin = new Thickness(0, 0, 0, 4);
+            var pickLabel = Ui.Muted("Select Family Template");
+            pickLabel.Margin = new Thickness(0, 0, 0, 4);
+            Children.Add(folderLabel);
             Children.Add(row);
-            Children.Add(Ui.Muted("Select Family Template"));
+            Children.Add(pickLabel);
             Children.Add(_pick);
             Children.Add(_center);
             Children.Add(_origin);

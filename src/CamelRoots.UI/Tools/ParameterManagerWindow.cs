@@ -137,16 +137,17 @@ namespace CamelRoots.Tools
             _grid.Columns.Add(Ui.CheckColumn("On"));
             _grid.Columns.Add(Widgets.StateColumn());
             var name = Ui.Column("Parameter Name", nameof(StageRow.Name), 1, star: true);
-            name.MinWidth = 200;
+            name.MinWidth = 150;
             _grid.Columns.Add(name);
             _grid.Columns.Add(ComboColumn("Data Type", nameof(StageRow.DataType), _types, 120));
-            _grid.Columns.Add(ComboColumn("Group Under", nameof(StageRow.Group), _groups, 170));
+            _grid.Columns.Add(ComboColumn("Group Under", nameof(StageRow.Group), _groups, 140));
             _grid.Columns.Add(ComboColumn("Instance/Type", nameof(StageRow.Kind), new[] { Tr.T("Instance"), Tr.T("Type") }, 110));
-            var src = Ui.Column("Shared/Project", nameof(StageRow.Source), 110);
+            var src = Ui.Column("Shared/Project", nameof(StageRow.Source), 130);
             src.IsReadOnly = true;
             _grid.Columns.Add(src);
             var cats = Ui.Column("Categories", nameof(StageRow.CategoriesText), 1, star: true);
             cats.IsReadOnly = true;
+            cats.MinWidth = 140;
             _grid.Columns.Add(cats);
             // Only new parameters can be renamed or change their data type.
             _grid.BeginningEdit += (s, e) =>
@@ -388,6 +389,7 @@ namespace CamelRoots.Tools
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
                 c.IsReadOnly = true;
+                if (w == 0) c.MinWidth = 120;
                 _catGrid.Columns.Add(c);
             }
             _catGrid.SelectionChanged += (s, e) => ShowCats();
@@ -396,7 +398,7 @@ namespace CamelRoots.Tools
             side.Children.Add(Ui.Eyebrow("Categories of the highlighted parameter"));
             side.Children.Add(_catList);
             RefilterCats();
-            return Widgets.Fill(ToolWindow.DataWithOptions(_catGrid, new ScrollViewer { Content = side, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }), bar);
+            return Widgets.Fill(ToolWindow.DataWithOptions(_catGrid, new ScrollViewer { Content = side, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, 260), bar);
         }
 
         private void RefilterCats()

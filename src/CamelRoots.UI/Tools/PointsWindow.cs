@@ -95,13 +95,24 @@ namespace CamelRoots.Tools
         {
             var g = Ui.Grid();
             var name = Ui.Column("Name", "Name", 1, star: true);
-            name.MinWidth = 70;
+            name.MinWidth = 60;
             g.Columns.Add(name);
-            if (category) g.Columns.Add(Ui.Column("Category", "Category", 100));
-            g.Columns.Add(Ui.Column("East (X)", "X", 96));
-            g.Columns.Add(Ui.Column("North (Y)", "Y", 96));
-            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 110));
-            if (!category) g.Columns.Add(Ui.Column("", "Problem", 1, star: true));
+            if (category)
+            {
+                // Category names run to "Structural Columns" (about 110 px); a star column keeps them whole.
+                var cat = Ui.Column("Category", "Category", 1, star: true);
+                cat.MinWidth = 120;
+                g.Columns.Add(cat);
+            }
+            g.Columns.Add(Ui.Column("East (X)", "X", 80));
+            g.Columns.Add(Ui.Column("North (Y)", "Y", 80));
+            g.Columns.Add(Ui.Column("Elevation (Z)", "Z", 96));
+            if (!category)
+            {
+                var problem = Ui.Column("Problem", "Problem", 1, star: true);
+                problem.MinWidth = 120;
+                g.Columns.Add(problem);
+            }
             g.ItemsSource = rows;
             return g;
         }
@@ -121,7 +132,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Segments(new[] { "0", "1", "2", "3", "4" }, 3, i => { _decimals = i; Show(); }));
             o.Children.Add(Ui.Divider());
             o.Children.Add(Ui.Muted("Coordinates are the shared (survey) coordinates Revit reports at the survey point: east, north and elevation. Points come from each element's insertion point, the middle of a line-based element, or the centre of its box."));
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(220), new GridLength(1, GridUnitType.Star) }, cats, preview);
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(260), new GridLength(1, GridUnitType.Star) }, cats, preview);
             return ToolWindow.DataWithOptions(lists, o);
         }
 
@@ -241,9 +252,10 @@ namespace CamelRoots.Tools
                 _cloudViews.Add(new PickRow<ViewItem>(v, v.Name, Tr.T(v.Kind)));
             var g = Ui.Grid(readOnly: false);
             g.Columns.Add(Ui.CheckColumn("On"));
-            foreach (var (h, b, w) in new[] { ("Point cloud", "Name", 0.0), ("In the active view", "Shown", 130.0), ("File", "Status", 90.0), ("Path", "Path", 0.0) })
+            foreach (var (h, b, w) in new[] { ("Point cloud", "Name", 0.0), ("In view", "Shown", 90.0), ("File", "Status", 90.0), ("Path", "Path", 0.0) })
             {
                 var c = w == 0 ? Ui.Column(h, b, 1, star: true) : Ui.Column(h, b, w);
+                if (w == 0) c.MinWidth = 140;
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }

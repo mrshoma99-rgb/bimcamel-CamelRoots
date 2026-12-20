@@ -51,15 +51,16 @@ namespace CamelRoots.Tools
                 discipline: c => c.Discipline, hideUnchecked: true);
             var types = Widgets.TickList("Family: Type", _elTypes, RefreshAvailable, out _, "Elements");
             var rows = new Grid();
-            rows.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            rows.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            // Each list keeps room for its filter row, header and a few rows of its own.
+            rows.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 150 });
+            rows.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 150 });
             Grid.SetRow(cats, 0);
             Grid.SetRow(types, 1);
             types.Margin = new Thickness(0, 10, 0, 0);
             rows.Children.Add(cats);
             rows.Children.Add(types);
 
-            var body = Widgets.ColumnsSized(14, new[] { new GridLength(320), new GridLength(1, GridUnitType.Star) }, rows, _hosts[2]);
+            var body = Widgets.ColumnsSized(14, new[] { new GridLength(340), new GridLength(1, GridUnitType.Star) }, rows, _hosts[2]);
             return Widgets.Fill(body, scopeRow);
         }
 

@@ -28,16 +28,16 @@ namespace CamelRoots.Tools
             var general = new StackPanel();
             general.Children.Add(Widgets.Group("Table Formatting",
                 Ui.Check("Use advanced mapping", Settings.AdvancedMapping, v => Settings.AdvancedMapping = v, "Fonts, sizes, colors, fills and borders become text types, filled regions and line styles. Off: one text type and thin lines."),
-                Ui.Labelled("Update behavior", Ui.Combo(Updates.Select(Tr.T), Tr.T(Updates[(int)Settings.Update]), v => Settings.Update = (UpdateBehavior)Array.IndexOf(Updates.Select(Tr.T).ToArray(), v)), 150),
+                Ui.Labelled("Update behavior", Ui.Combo(Updates.Select(Tr.T), Tr.T(Updates[(int)Settings.Update]), v => Settings.Update = (UpdateBehavior)Array.IndexOf(Updates.Select(Tr.T).ToArray(), v)), 210),
                 Ui.Muted("Data only keeps edits made to the view in Revit and rewrites the text. Data and formatting redraws the table. Recreate view deletes the view and makes it again, so its view type can change.")));
             general.Children.Add(Widgets.Group("Black and White",
-                Ui.Labelled("Text/Lines", Ui.Combo(TextLineModes.Select(Tr.T), Tr.T(TextLineModes[(int)Settings.TextLines]), v => Settings.TextLines = (TextLineMode)Array.IndexOf(TextLineModes.Select(Tr.T).ToArray(), v)), 150),
-                Ui.Labelled("Backgrounds", Ui.Combo(BackgroundModes.Select(Tr.T), Tr.T(BackgroundModes[(int)Settings.Backgrounds]), v => Settings.Backgrounds = (BackgroundMode)Array.IndexOf(BackgroundModes.Select(Tr.T).ToArray(), v)), 150),
+                Ui.Labelled("Text/Lines", Ui.Combo(TextLineModes.Select(Tr.T), Tr.T(TextLineModes[(int)Settings.TextLines]), v => Settings.TextLines = (TextLineMode)Array.IndexOf(TextLineModes.Select(Tr.T).ToArray(), v)), 210),
+                Ui.Labelled("Backgrounds", Ui.Combo(BackgroundModes.Select(Tr.T), Tr.T(BackgroundModes[(int)Settings.Backgrounds]), v => Settings.Backgrounds = (BackgroundMode)Array.IndexOf(BackgroundModes.Select(Tr.T).ToArray(), v)), 210),
                 Ui.Muted("Used by the tables with Black and White ticked.")));
             general.Children.Add(Widgets.Group("Decimal symbol/Digit grouping",
                 Ui.Segments(new[] { "Use system settings", "Use document settings" }, Settings.SystemDecimal ? 0 : 1, i => Settings.SystemDecimal = i == 0, vertical: true)));
             general.Children.Add(Widgets.Group("Without advanced mapping",
-                Ui.Labelled("Text type", Ui.Combo(_textTypes.Select(t => t.Key), _textTypes.FirstOrDefault(t => t.Value == Settings.PlainTextType).Key, v => Settings.PlainTextType = _textTypes.FirstOrDefault(t => t.Key == v).Value), 150)));
+                Ui.Labelled("Text type", Ui.Combo(_textTypes.Select(t => t.Key), _textTypes.FirstOrDefault(t => t.Value == Settings.PlainTextType).Key, v => Settings.PlainTextType = _textTypes.FirstOrDefault(t => t.Key == v).Value), 210)));
 
             var lineNames = new List<string> { MakeNew };
             lineNames.AddRange(_model.LineStyleNames());

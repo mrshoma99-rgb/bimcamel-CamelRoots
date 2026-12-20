@@ -28,13 +28,13 @@ namespace CamelRoots.UI
             g.Columns.Add(nameCol);
             if (showDetail)
             {
-                var d = Ui.Column(detailHeader, "Detail", 96);
+                var d = Ui.Column(detailHeader, "Detail", 120);
                 d.IsReadOnly = true;
                 g.Columns.Add(d);
             }
             if (countHeader.Length > 0)
             {
-                var c = Ui.Column(countHeader, "Count", 58);
+                var c = Ui.Column(countHeader, "Count", 72);
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
@@ -91,7 +91,7 @@ namespace CamelRoots.UI
             var none = Ui.Button("None", () => SetAll(false), Weight.Quiet, tip: "Untick every row shown");
             var header = ToolWindow.ListHeader(title, count, all, none);
 
-            var search = Ui.Search(q => { query = q; Refilter(); }, Tr.F("Search {0}", Tr.T(title).ToLower(System.Globalization.CultureInfo.CurrentCulture)));
+            var search = Ui.Search(q => { query = q; Refilter(); }, Tr.F("Search {0}", System.Text.RegularExpressions.Regex.Replace(Tr.T(title), @"^\s*\d+\s+", "").ToLower(System.Globalization.CultureInfo.CurrentCulture)));
             search.Margin = new Thickness(0, 0, 0, 6);
 
             var dock = new DockPanel { LastChildFill = true };
@@ -190,6 +190,35 @@ namespace CamelRoots.UI
                 g.Children.Add(children[i]);
             }
             return g;
+        }
+
+        /// <summary>
+        /// A filling part above a fixed block, in a column that scrolls when the window is too short
+        /// for both: the top keeps at least <paramref name="topFloor"/> px instead of being squeezed
+        /// to nothing. The content gets a real height (never infinite), so lists inside keep
+        /// virtualising.
+        /// </summary>
+        public static FrameworkElement ScrollColumn(FrameworkElement top, FrameworkElement bottom, double topFloor)
+        {
+            var content = new Grid { Margin = new Thickness(0, 0, 6, 0) };
+            content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = topFloor });
+            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(top, 0);
+            Grid.SetRow(bottom, 1);
+            content.Children.Add(top);
+            content.Children.Add(bottom);
+            var scroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = content,
+            };
+            scroll.SizeChanged += (s, e) =>
+            {
+                bottom.Measure(new Size(Math.Max(1, scroll.ActualWidth - 6), double.PositiveInfinity));
+                content.Height = Math.Max(topFloor + bottom.DesiredSize.Height, scroll.ActualHeight);
+            };
+            return scroll;
         }
 
         /// <summary>A vertical drag handle filling a gap column: invisible until hovered or dragged.</summary>

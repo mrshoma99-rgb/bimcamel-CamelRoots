@@ -86,13 +86,19 @@ namespace CamelRoots.Tools
             g.Columns.Add(tick);
             var name = Ui.Column("View Name", nameof(TargetRow.Name), 1, star: true);
             name.IsReadOnly = true;
+            name.MinWidth = 180;
             g.Columns.Add(name);
-            foreach (var (h, b, w) in new[] { ("View Type", nameof(TargetRow.Kind), 140.0), ("View Template", nameof(TargetRow.Template), 180.0), ("", nameof(TargetRow.Note), 200.0) })
+            foreach (var (h, b, w) in new[] { ("View Type", nameof(TargetRow.Kind), 140.0), ("View Template", nameof(TargetRow.Template), 180.0) })
             {
                 var c = Ui.Column(h, b, w);
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
+            // The note shares the free width with the name (trimmed, full text on hover) and has a header.
+            var note = Ui.Column("Note", nameof(TargetRow.Note), 1, star: true);
+            note.IsReadOnly = true;
+            note.MinWidth = 220;
+            g.Columns.Add(note);
             g.BeginningEdit += (s, e) => { if (e.Row.Item is TargetRow r && !r.Enabled) e.Cancel = true; };
             Refilter();
             return Widgets.Fill(g, modeRow, _what, bar);

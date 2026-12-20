@@ -14,6 +14,7 @@ using Microsoft.Win32;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBox = System.Windows.Controls.TextBox;
 using Condition = CamelRoots.Core.Filtering.Condition;
+using Grid = System.Windows.Controls.Grid;
 
 namespace CamelRoots.Tools
 {
@@ -93,7 +94,7 @@ namespace CamelRoots.Tools
             card.Margin = new Thickness(0, 10, 0, 0);
             LoadFilterParams();
             RunFilter();
-            return Layout(TabFilter, Widgets.Fill(cats, new UIElement[0]).WithBottom(card), Results(TabFilter));
+            return Layout(TabFilter, Widgets.ScrollColumn(cats, card, 190), Results(TabFilter));
         }
 
         private void LoadFilterParams()
@@ -199,7 +200,17 @@ namespace CamelRoots.Tools
             _editor.Submitted += () => { _rulesApplied = true; RunRules(); };
             var open = Ui.Button("", OpenRules, Weight.Quiet, Glyphs.Folder, "Open saved rules");
             var save = Ui.Button("", SaveRules, Weight.Quiet, Glyphs.Save, "Save these rules to a file");
-            var head = Widgets.Row(_editor.MatchRow, open, save);
+            // The match choice takes the room the two icons leave; it wraps inside its own cell.
+            var head = new Grid();
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(_editor.MatchRow, 0);
+            Grid.SetColumn(open, 1);
+            Grid.SetColumn(save, 2);
+            head.Children.Add(_editor.MatchRow);
+            head.Children.Add(open);
+            head.Children.Add(save);
             var clear = Ui.Button("Clear", ClearRules, Weight.Secondary);
             var go = Ui.Button("Filter", () => { _rulesApplied = true; RunRules(); }, Weight.Primary, Glyphs.Filter);
             var buttons = Widgets.ColumnsSized(8, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, clear, go);
@@ -209,7 +220,7 @@ namespace CamelRoots.Tools
             card.Margin = new Thickness(0, 10, 0, 0);
             LoadRuleParams();
             RunRules();
-            return Layout(TabRules, Widgets.Fill(cats, new UIElement[0]).WithBottom(card), Results(TabRules));
+            return Layout(TabRules, Widgets.ScrollColumn(cats, card, 190), Results(TabRules));
         }
 
         private void LoadRuleParams()
@@ -267,9 +278,9 @@ namespace CamelRoots.Tools
         {
             LoadSelections();
             var list = Widgets.TickList("Select Selection", _selections, () => { LoadCategories(TabSelections, SelectionCategory); foreach (var c in P(TabSelections).Categories) c.On = true; RunSelections(); },
-                out _, "Elements", hideUnchecked: true);
+                out var selGrid, "Elements", hideUnchecked: true);
             var cats = CategoryList(TabSelections, RunSelections);
-            var left = Widgets.Fill(cats, new UIElement[0]).WithTop(list, 260);
+            var left = Widgets.Fill(cats, new UIElement[0]).WithTop(list, 230);
             RunSelections();
             return Layout(TabSelections, left, Results(TabSelections), scopeSelection: false);
         }
@@ -306,9 +317,9 @@ namespace CamelRoots.Tools
             foreach (var f in _model.RuleFilters())
                 _ruleFilters.Add(new PickRow<RuleFilterItem>(f, f.Name, count: f.Categories.Count));
             var list = Widgets.TickList("Select Rule-based Filters", _ruleFilters, () => { LoadCategories(TabRuleFilters, RuleFilterCategory); foreach (var c in P(TabRuleFilters).Categories) c.On = true; RunRuleFilters(); },
-                out _, "Categories", hideUnchecked: true);
+                out var ruleGrid, "Categories", hideUnchecked: true);
             var cats = CategoryList(TabRuleFilters, RunRuleFilters);
-            var left = Widgets.Fill(cats, new UIElement[0]).WithTop(list, 260);
+            var left = Widgets.Fill(cats, new UIElement[0]).WithTop(list, 230);
             RunRuleFilters();
             return Layout(TabRuleFilters, left, Results(TabRuleFilters), scopeSelection: false);
         }
@@ -362,7 +373,7 @@ namespace CamelRoots.Tools
             card.Margin = new Thickness(0, 10, 0, 0);
             _levelRules.Add(new LevelRuleRow { Name = _levelRefs.Where(r => r.Kind == LevelRefKind.Level).Select(RefName).FirstOrDefault() ?? "" });
             RunLevels();
-            return Layout(TabLevels, Widgets.Fill(cats, new UIElement[0]).WithBottom(card), Results(TabLevels), scopeSelection: false);
+            return Layout(TabLevels, Widgets.ScrollColumn(cats, card, 190), Results(TabLevels), scopeSelection: false);
         }
 
         private StackPanel? _levelRows;
@@ -379,8 +390,25 @@ namespace CamelRoots.Tools
                 var side = Ui.Combo(new[] { "Above", "Below" }, r.Side, v => r.Side = v);
                 var name = Ui.Combo(names, r.Name, v => r.Name = v);
                 var bin = Ui.Button("", () => _levelRules.Remove(r), Weight.Quiet, Glyphs.Bin, "Remove this rule");
-                var row = Widgets.ColumnsSized(6, new[] { new GridLength(112), new GridLength(80), new GridLength(1, GridUnitType.Star), GridLength.Auto }, kind, side, name, bin);
-                row.Margin = new Thickness(0, 0, 0, 6);
+                // Two lines, so each combo has real width in the narrow card: kind and side (and the
+                // bin) above, the level's name across the full width below.
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                kind.Margin = new Thickness(0, 0, 6, 4);
+                side.Margin = new Thickness(0, 0, 6, 4);
+                bin.Margin = new Thickness(0, 0, 0, 4);
+                Grid.SetColumn(side, 1);
+                Grid.SetColumn(bin, 2);
+                Grid.SetRow(name, 1);
+                Grid.SetColumnSpan(name, 3);
+                row.Children.Add(kind);
+                row.Children.Add(side);
+                row.Children.Add(bin);
+                row.Children.Add(name);
                 _levelRows.Children.Add(row);
             }
         }

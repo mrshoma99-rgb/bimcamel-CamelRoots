@@ -88,15 +88,18 @@ namespace CamelRoots.Tools
                 _grid.Columns.Add(GridCells.BarColumn(nameof(StyleRow.Bar)));
                 _grid.Columns.Add(Ui.CheckColumn(nameof(StyleRow.On)));
                 var group = StyleColumns.GroupHeader(kind);
-                if (group != null) _grid.Columns.Add(ReadOnly(group, nameof(StyleRow.Group), 150));
-                _grid.Columns.Add(ReadOnly(kind == StyleKind.Families ? "Family" : "Name", nameof(StyleRow.Name), 240));
+                if (group != null) _grid.Columns.Add(ReadOnly(group, nameof(StyleRow.Group), 120));
+                var nameCol = Ui.Column(kind == StyleKind.Families ? "Family" : "Name", nameof(StyleRow.Name), 1, star: true);
+                nameCol.IsReadOnly = true;
+                nameCol.MinWidth = 160;
+                _grid.Columns.Add(nameCol);
                 var keys = StyleColumns.For(kind);
-                for (int i = 0; i < keys.Count; i++) _grid.Columns.Add(ReadOnly(keys[i], "V[" + i + "]", keys[i].Length > 12 ? 150 : 120));
-                if (StyleColumns.HasColor(kind)) _grid.Columns.Add(GridCells.SwatchColumn(kind == StyleKind.LineStyles ? "Line Color" : "Color", nameof(StyleRow.Swatch), nameof(StyleRow.SwatchText), 160));
-                var inst = ReadOnly("Instances", nameof(StyleRow.Instances), 90);
+                for (int i = 0; i < keys.Count; i++) _grid.Columns.Add(ReadOnly(keys[i], "V[" + i + "]", keys[i].Length > 12 ? 120 : 100));
+                if (StyleColumns.HasColor(kind)) _grid.Columns.Add(GridCells.SwatchColumn(kind == StyleKind.LineStyles ? "Line Color" : "Color", nameof(StyleRow.Swatch), nameof(StyleRow.SwatchText), 130));
+                var inst = ReadOnly("Instances", nameof(StyleRow.Instances), 84);
                 inst.ElementStyle = new Style(typeof(TextBlock)) { Setters = { new Setter(TextBlock.TextAlignmentProperty, TextAlignment.Right), new Setter(FrameworkElement.MarginProperty, new Thickness(0, 0, 8, 0)) } };
                 _grid.Columns.Add(inst);
-                _grid.Columns.Add(GridCells.ComboColumn("Replace With", nameof(StyleRow.Choices), nameof(StyleRow.Replace), 240, null));
+                _grid.Columns.Add(GridCells.ComboColumn("Replace With", nameof(StyleRow.Choices), nameof(StyleRow.Replace), 200, null));
                 _grid.ItemsSource = Rows;
                 _grid.ContextMenu = Menu(("Select Elements", SelectUsers), ("Tick duplicates", TickDuplicates), ("Delete unused", Delete));
 

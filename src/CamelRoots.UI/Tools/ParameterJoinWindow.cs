@@ -40,9 +40,9 @@ namespace CamelRoots.Tools
             AddText("Id", nameof(LinkRow.Id), 50);
             AddText("Link Name", nameof(LinkRow.Name), 160);
             AddText("Categories", nameof(LinkRow.Categories), 200);
-            AddText("Parameter Type", nameof(LinkRow.Kind), 110);
+            AddText("Parameter Type", nameof(LinkRow.Kind), 124);
             AddText("Target Parameter", nameof(LinkRow.Target), 170);
-            AddText("Value", nameof(LinkRow.Formula), 260);
+            AddText("Value", nameof(LinkRow.Formula), 1, star: true);
             _grid.ItemsSource = _rows;
             _grid.MouseDoubleClick += (s, e) => Edit();
             var menu = new ContextMenu();
@@ -65,9 +65,10 @@ namespace CamelRoots.Tools
             Fill();
         }
 
-        private void AddText(string header, string binding, double width)
+        private void AddText(string header, string binding, double width, bool star = false)
         {
-            var c = Ui.Column(header, binding, width);
+            var c = Ui.Column(header, binding, width, star: star);
+            if (star) c.MinWidth = 180;
             c.IsReadOnly = true;
             _grid.Columns.Add(c);
         }
@@ -223,6 +224,7 @@ namespace CamelRoots.Tools
             _link = link;
             Title = Tr.T("Link Settings");
             Width = 1060; Height = 600;
+            MinWidth = 900; MinHeight = 540;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ShowInTaskbar = false;
             FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
@@ -249,7 +251,7 @@ namespace CamelRoots.Tools
 
             _partGrid = Ui.Grid(readOnly: true);
             var kindCol = Ui.Column("Kind", nameof(PartRow.Kind), 90); kindCol.IsReadOnly = true;
-            var valCol = Ui.Column("Selected Parameters", nameof(PartRow.Text), 220); valCol.IsReadOnly = true;
+            var valCol = Ui.Column("Selected Parameters", nameof(PartRow.Text), 1, star: true); valCol.IsReadOnly = true;
             _partGrid.Columns.Add(kindCol);
             _partGrid.Columns.Add(valCol);
             _partGrid.ItemsSource = _parts;
@@ -290,8 +292,8 @@ namespace CamelRoots.Tools
         private static DataGrid ParamGrid(ObservableCollection<PickRow<ParamInfo>> rows)
         {
             var g = Ui.Grid(readOnly: true);
-            var n = Ui.Column("Name", nameof(PickRow<ParamInfo>.Name), 200); n.IsReadOnly = true;
-            var d = Ui.Column("Data Type", nameof(PickRow<ParamInfo>.Detail), 100); d.IsReadOnly = true;
+            var n = Ui.Column("Name", nameof(PickRow<ParamInfo>.Name), 1, star: true); n.IsReadOnly = true;
+            var d = Ui.Column("Data Type", nameof(PickRow<ParamInfo>.Detail), 96); d.IsReadOnly = true;
             g.Columns.Add(n);
             g.Columns.Add(d);
             g.ItemsSource = rows;

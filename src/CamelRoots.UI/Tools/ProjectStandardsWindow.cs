@@ -80,6 +80,7 @@ namespace CamelRoots.Tools
         public ProjectStandardsWindow(IModel model, IntPtr owner)
             : base("Project Standards", "Copy standards between open projects", "Fam.Model", Glyphs.Copy, owner, 1080, 760)
         {
+            MinHeight = 600;
             _model = model;
             _projects = model.OpenProjects();
             _source = (_projects.FirstOrDefault(p => p.IsActive) ?? _projects.FirstOrDefault())?.Key ?? "";
@@ -110,7 +111,7 @@ namespace CamelRoots.Tools
 
             var hide = Ui.Check("Hide un-checked items", false, on => { _hideUnchecked = on; Refilter(); });
             hide.HorizontalAlignment = HorizontalAlignment.Right;
-            hide.Margin = new Thickness(0, 6, 0, 0);
+            hide.Margin = new Thickness(0, 6, 4, 0);
 
             var targets = Widgets.TickList("Select Target Models", _targets, Count, out _, "");
             var split = new Grid();
@@ -191,7 +192,7 @@ namespace CamelRoots.Tools
                 Widgets.Group("Case", cases),
                 Pair("Reset", Reset, "Undo", Undo),
                 Ui.Button("Apply names", ApplyNames, Weight.Primary, Glyphs.Tick, "Write the new names into the source model"));
-            var b = new Border { Width = 300, Margin = new Thickness(12, 0, 0, 0), Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = stack } };
+            var b = new Border { Width = 280, Margin = new Thickness(12, 0, 0, 0), Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = stack } };
             return b;
         }
 

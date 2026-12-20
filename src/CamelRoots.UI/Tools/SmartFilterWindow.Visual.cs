@@ -36,7 +36,7 @@ namespace CamelRoots.Tools
             LoadContainers();
             var kind = Ui.Combo(Kinds.Select(k => k.Caption).ToList(), "Rooms", c => { _kind = Kinds.First(k => Tr.T(k.Caption) == c || k.Caption == c).Kind; LoadContainers(); }, 120);
             var list = Widgets.TickList("Select Container", _containers, () => Count(TabContains), out _, "Level", hideUnchecked: true);
-            var left = Widgets.Fill(list, new UIElement[0]).WithTop(cats, 300);
+            var left = Widgets.Fill(list, new UIElement[0]).WithTop(cats, 240);
 
             _defineValue = Ui.Combo(new[] { "Name" }, "Name", _ => ApplyDefineValue(), 170);
             _defineValue.ToolTip = Tr.T("Define Value: what the Define Value column shows");
@@ -155,7 +155,7 @@ namespace CamelRoots.Tools
             var cats = CategoryList(TabVisualize, () => { _carried = null; LoadVisualizeParams(); });
             var param = Widgets.TickList("Select Parameter", _vizParams, LoadColours, out var pg, "");
             pg.SelectionMode = DataGridSelectionMode.Single;
-            var left = Widgets.Fill(param, new UIElement[0]).WithTop(cats, 300);
+            var left = Widgets.Fill(param, new UIElement[0]).WithTop(cats, 240);
 
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = _vizRows;

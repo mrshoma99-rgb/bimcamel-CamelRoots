@@ -84,7 +84,7 @@ namespace CamelRoots.Tools
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = _exportRows;
             g.Columns.Add(Ui.CheckColumn("On"));
-            g.Columns.Add(ReadOnlyCol("Family Name", nameof(ExportRow.Name), star: true, min: 150));
+            g.Columns.Add(ReadOnlyCol("Family Name", nameof(ExportRow.Name), star: true, min: 130));
             g.Columns.Add(ReadOnlyCol("Category", nameof(ExportRow.Category), 140));
             var linkCol = ReadOnlyCol("Linked File", nameof(ExportRow.Link), 110);
             linkCol.Visibility = _withLinks ? Visibility.Visible : Visibility.Collapsed;
@@ -95,17 +95,17 @@ namespace CamelRoots.Tools
                 Header = Tr.T("Repository Name"),
                 ItemsSource = _repoNames,
                 SelectedItemBinding = new System.Windows.Data.Binding(nameof(ExportRow.Repository)) { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged },
-                Width = 170,
+                Width = 150,
                 ElementStyle = Ui.CenteredCombo(),
             });
-            g.Columns.Add(ReadOnlyCol("Location", nameof(ExportRow.Location), star: true, min: 220));
+            g.Columns.Add(ReadOnlyCol("Location", nameof(ExportRow.Location), star: true, min: 180));
             var noteCol = ReadOnlyCol("", nameof(ExportRow.LocationNote), 110);
             noteCol.Visibility = Visibility.Collapsed;
             _noteColumn = noteCol;
             g.Columns.Add(noteCol);
             g.CellEditEnding += (s, e) => Dispatcher.BeginInvoke(new Action(() => PlanExport()), System.Windows.Threading.DispatcherPriority.Background);
             var right = Widgets.Fill(g, ToolWindow.ListHeader("Families", _exportCount));
-            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, cats, right), top);
+            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(230), new GridLength(1, GridUnitType.Star) }, cats, right), top);
         }
 
         private readonly TextBlock _exportCount = Ui.Text("", Ui.Small, "Faint");
@@ -290,8 +290,8 @@ namespace CamelRoots.Tools
             g.Columns.Add(Ui.CheckColumn("On"));
             g.Columns.Add(ReadOnlyCol("File Name", nameof(ImportRow.Name), star: true, min: 160));
             g.Columns.Add(ReadOnlyCol("Version", nameof(ImportRow.Version), 80));
-            g.Columns.Add(ReadOnlyCol("Repository Name", nameof(ImportRow.Repository), 150));
-            g.Columns.Add(ReadOnlyCol("Location", nameof(ImportRow.Location), star: true, min: 200));
+            g.Columns.Add(ReadOnlyCol("Repository Name", nameof(ImportRow.Repository), star: true, min: 150));
+            g.Columns.Add(ReadOnlyCol("Location", nameof(ImportRow.Location), star: true, min: 180));
             var menu = new ContextMenu();
             var open = new MenuItem { Header = Tr.T("Open folder") };
             open.Click += (s, e) =>

@@ -83,11 +83,11 @@ namespace CamelRoots.Tools
             name.MinWidth = 140;
             specs.Columns.Add(name);
             var applies = Ui.Column("Applies to", "AppliesTo", 1, star: true);
-            applies.MinWidth = 120;
+            applies.MinWidth = 140;
             specs.Columns.Add(applies);
-            specs.Columns.Add(Ui.Column("Checked", "Checked", 80));
-            specs.Columns.Add(Ui.Column("Failed", "Failed", 70));
-            specs.Columns.Add(Ui.Column("Result", "Status", 110));
+            specs.Columns.Add(Ui.Column("Checked", "Checked", 70));
+            specs.Columns.Add(Ui.Column("Failed", "Failed", 60));
+            specs.Columns.Add(Ui.Column("Result", "Status", 90));
             specs.ItemsSource = _specs;
             specs.SelectionMode = DataGridSelectionMode.Single;
             specs.SelectionChanged += (s, e) => ShowFailures();
@@ -95,12 +95,12 @@ namespace CamelRoots.Tools
 
             var fails = Ui.Grid();
             var el = Ui.Column("Element", "Element", 1, star: true);
-            el.MinWidth = 140;
+            el.MinWidth = 120;
             fails.Columns.Add(el);
-            fails.Columns.Add(Ui.Column("IFC class", "Entity", 160));
-            fails.Columns.Add(Ui.Column("Id", "Id", 80));
+            fails.Columns.Add(Ui.Column("IFC class", "Entity", 110));
+            fails.Columns.Add(Ui.Column("Id", "Id", 70));
             var why = Ui.Column("Why it fails", "Reason", 2, star: true);
-            why.MinWidth = 160;
+            why.MinWidth = 200;
             fails.Columns.Add(why);
             fails.ItemsSource = _failures;
 
@@ -139,7 +139,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Muted("As the IFC exporter writes them. The IFC class comes from IfcExportAs, or else from the category. " +
                 "Properties come from parameters named like Pset_DoorCommon.FireRating, from the common properties the exporter fills " +
                 "(FireRating, IsExternal…) and from every parameter under its Revit group. Lengths, areas and volumes are in metres, as IDS expects."));
-            return ToolWindow.DataWithOptions(data, o);
+            return ToolWindow.DataWithOptions(data, o, 280);
         }
 
         private void Open()

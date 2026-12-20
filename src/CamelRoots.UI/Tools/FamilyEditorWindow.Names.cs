@@ -102,16 +102,16 @@ namespace CamelRoots.Tools
             g.ItemsSource = _nameRows;
             g.Columns.Add(Widgets.StateColumn());
             var fam = Ui.Column("Family Name", nameof(NameRow.Family), 1, star: true);
-            fam.MinWidth = 180;
+            fam.MinWidth = 140;
             g.Columns.Add(fam);
             var type = Ui.Column("Type Name", nameof(NameRow.Type), 1, star: true);
-            type.MinWidth = 160;
+            type.MinWidth = 130;
             g.Columns.Add(type);
-            g.Columns.Add(ReadOnlyCol("Category", nameof(NameRow.Category), 170));
+            g.Columns.Add(ReadOnlyCol("Category", nameof(NameRow.Category), 130));
             g.BeginningEdit += (s, e) => { if (e.Row.Item is NameRow r && e.Column == fam && r.Item.Kind != FamilyKind.Loadable) e.Cancel = true; };
             g.CellEditEnding += (s, e) => Dispatcher.BeginInvoke(new Action(CountNames), System.Windows.Threading.DispatcherPriority.Background);
             var right = Widgets.Fill(g, bar);
-            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(300), new GridLength(1, GridUnitType.Star) }, left, right), scope);
+            return Widgets.Fill(Widgets.ColumnsSized(12, new[] { new GridLength(250), new GridLength(1, GridUnitType.Star) }, left, right), scope);
         }
 
         private static UIElement Pair(Button a, Button b)
