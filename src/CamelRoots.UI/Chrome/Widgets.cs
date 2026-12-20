@@ -307,8 +307,21 @@ namespace CamelRoots.UI
                 DockPanel.SetDock(t, Dock.Top);
                 d.Children.Add(t);
             }
+            if (fill is DataGrid grid && FindStateColumn(grid) is StateColumnTag tag)
+            {
+                var legend = StateLegend(tag.Files);
+                DockPanel.SetDock(legend, Dock.Bottom);
+                d.Children.Add(legend);
+            }
             d.Children.Add(fill);
             return d;
+        }
+
+        private static StateColumnTag? FindStateColumn(DataGrid grid)
+        {
+            foreach (var c in grid.Columns)
+                if (StateColumnTags.TryGetValue(c, out var tag)) return tag;
+            return null;
         }
 
         /// <summary>
@@ -366,14 +379,57 @@ namespace CamelRoots.UI
         /// rows Apply will create, a pencil for edited rows, a bin for rows Apply will delete.
         /// The rows carry a <c>State</c> property of <see cref="Core.Frame.StageState"/>.
         /// </summary>
-        public static DataGridTemplateColumn StateColumn()
+        /// <summary>The marks a state column can show, in legend order, with what each one means.</summary>
+        private static readonly (Core.Frame.StageState State, string Glyph, string Brush, string Short, string Tip)[] StateMarks =
         {
-            var col = new DataGridTemplateColumn { Header = "", Width = new DataGridLength(30), CanUserResize = false, IsReadOnly = true, SortMemberPath = "State" };
+            (Core.Frame.StageState.Unchanged, Glyphs.Tick, "Ok", "As in the model", "As in the model"),
+            (Core.Frame.StageState.Modified, Glyphs.Pencil, "AmberTx", "Edited", "Edited: Apply writes it"),
+            (Core.Frame.StageState.ToCreate, Glyphs.Add, "Accent", "New", "New: Apply creates it"),
+            (Core.Frame.StageState.ToDelete, Glyphs.Bin, "RedTx", "To delete", "Apply deletes it"),
+            (Core.Frame.StageState.Outdated, Glyphs.Sync, "Ok", "File changed", "The file changed: Apply updates it"),
+            (Core.Frame.StageState.Missing, Glyphs.Close, "RedTx", "File missing", "The file is missing"),
+        };
+
+        private sealed class StateColumnTag { public bool Files; }
+
+        /// <summary>
+        /// The narrow column of state marks on a staging grid. Its header is an info mark whose
+        /// tooltip explains the marks, and <see cref="Fill"/> puts a one-line legend under any grid
+        /// that has one, so the marks never need guessing. files adds the linked-file states.
+        /// </summary>
+        public static DataGridTemplateColumn StateColumn(bool files = false)
+        {
+            var tip = string.Join("\n", StateMarks.Where(m => files || (m.State != Core.Frame.StageState.Outdated && m.State != Core.Frame.StageState.Missing)).Select(m => Tr.T(m.Tip)));
+            var head = Ui.Glyph(Glyphs.Info, 12, "Faint");
+            head.ToolTip = tip;
+            var col = new DataGridTemplateColumn { Header = head, Width = new DataGridLength(30), CanUserResize = false, IsReadOnly = true, SortMemberPath = "State" };
             var f = new FrameworkElementFactory(typeof(ContentControl));
             f.SetBinding(ContentControl.ContentProperty, new Binding("State") { Converter = StateGlyph.Instance });
             f.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             col.CellTemplate = new DataTemplate { VisualTree = f };
+            StateColumnTags.Add(col, new StateColumnTag { Files = files });
             return col;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DataGridColumn, StateColumnTag> StateColumnTags =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<DataGridColumn, StateColumnTag>();
+
+        /// <summary>The one-line key to a state column's marks, in the style of the instance/type key.</summary>
+        public static FrameworkElement StateLegend(bool files = false)
+        {
+            var row = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+            foreach (var m in StateMarks)
+            {
+                if (!files && (m.State == Core.Frame.StageState.Outdated || m.State == Core.Frame.StageState.Missing)) continue;
+                var g = Ui.Glyph(m.Glyph, 11, m.Brush);
+                ((FrameworkElement)g).Margin = new Thickness(0, 0, 4, 0);
+                row.Children.Add(g);
+                var t = Ui.Text(Tr.T(m.Short), Ui.Caption, "Muted");
+                t.Margin = new Thickness(0, 0, 14, 0);
+                t.ToolTip = Tr.T(m.Tip);
+                row.Children.Add(t);
+            }
+            return row;
         }
 
         private sealed class StateGlyph : IValueConverter
@@ -381,15 +437,9 @@ namespace CamelRoots.UI
             public static readonly StateGlyph Instance = new StateGlyph();
             public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
             {
-                var (glyph, brush, tip) = value switch
-                {
-                    Core.Frame.StageState.Modified => (Glyphs.Pencil, "AmberTx", "Edited: Apply writes it"),
-                    Core.Frame.StageState.ToCreate => (Glyphs.Add, "Accent", "New: Apply creates it"),
-                    Core.Frame.StageState.ToDelete => (Glyphs.Bin, "RedTx", "Apply deletes it"),
-                    Core.Frame.StageState.Outdated => (Glyphs.Sync, "Ok", "The file changed: Apply updates it"),
-                    Core.Frame.StageState.Missing => (Glyphs.Close, "RedTx", "The file is missing"),
-                    _ => (Glyphs.Tick, "Ok", "As in the model"),
-                };
+                var m = StateMarks.FirstOrDefault(x => Equals(x.State, value));
+                if (m.Glyph == null) m = StateMarks[0];
+                var (glyph, brush, tip) = (m.Glyph, m.Brush, m.Tip);
                 var g = Ui.Glyph(glyph, 13, brush);
                 g.ToolTip = Tr.T(tip);
                 return g;

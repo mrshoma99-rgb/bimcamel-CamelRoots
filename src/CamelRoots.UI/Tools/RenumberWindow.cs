@@ -212,7 +212,7 @@ namespace CamelRoots.Tools
             g.Columns.Add(note);
             g.ContextMenu = RowMenu(g);
 
-            var box = Ui.Button("", SectionBox, Weight.Secondary, Glyphs.SectionBox, "Box the ticked elements in a 3D view");
+            var box = Ui.Button("Section Box", SectionBox, Weight.Secondary, Glyphs.SectionBox, "Box the ticked elements in a 3D view");
             var save = Ui.Button("Save Selection", SaveSelection, Weight.Secondary, Glyphs.Save);
             var iso = Ui.Button("Isolate Selection", () => { var ids = Ticked(); if (ids.Count > 0) Status(Tr.F("Isolated {0} elements in {1}.", ids.Count, _model.Isolate(ids)), Tone.Good); }, Weight.Secondary, Glyphs.Hide);
             var search = Ui.Search(q => { _search = Core.Text.SearchQuery.Parse(q); Refilter(); }, "Search");

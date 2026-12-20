@@ -89,7 +89,7 @@ namespace CamelRoots.Tools
             _grid.SelectionMode = DataGridSelectionMode.Extended;
             _grid.CanUserAddRows = false;
             _grid.Columns.Add(Ui.CheckColumn(nameof(TableRow.On)));
-            _grid.Columns.Add(Widgets.StateColumn());
+            _grid.Columns.Add(Widgets.StateColumn(files: true));
             _grid.Columns.Add(TextCol("Source", nameof(TableRow.SourceText), 78));
             _grid.Columns.Add(TextCol("Type", nameof(TableRow.TypeText), 70));
             var name = Ui.Column("View Name", nameof(TableRow.Name), 170);
