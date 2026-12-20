@@ -12,6 +12,7 @@ using CamelRoots.UI;
 using Microsoft.Win32;
 
 using ComboBox = System.Windows.Controls.ComboBox;
+using TextBox = System.Windows.Controls.TextBox;
 using Condition = CamelRoots.Core.Filtering.Condition;
 
 namespace CamelRoots.Tools
@@ -56,7 +57,9 @@ namespace CamelRoots.Tools
 
         // ── Filter ──
 
-        private ComboBox? _paramType, _byValue, _op, _value;
+        private ComboBox? _paramType, _byValue, _op;
+        private TextBox? _value;
+        private List<string> _knownValues = new List<string>();
         private bool _filterApplied;
         private List<ParamInfo> _filterParams = new List<ParamInfo>();
 
@@ -65,12 +68,18 @@ namespace CamelRoots.Tools
             LoadCategories(TabFilter, c => P(TabFilter).Scope != Scope.WholeModel || c.Count > 0);
             var cats = CategoryList(TabFilter, () => { LoadFilterParams(); RunFilter(); });
 
-            _paramType = Ui.Combo(new[] { "Both", "Instance", "Type" }, "Both", _ => LoadFilterParams(), 210);
-            _byValue = Ui.Combo(Array.Empty<string>(), width: 210);
+            _paramType = Ui.Combo(new[] { "Both", "Instance", "Type" }, "Both", _ => LoadFilterParams());
+            _byValue = Ui.Combo(Array.Empty<string>());
             _byValue.SelectionChanged += (s, e) => { LoadOps(); LoadValues(); };
-            _op = Ui.Combo(Array.Empty<string>(), width: 210);
-            _value = Ui.Combo(Array.Empty<string>(), width: 210);
-            _value.IsEditable = true;
+            _op = Ui.Combo(Array.Empty<string>());
+            _value = Ui.Field("", "Value (press ↓ for the model's values)");
+            _value.PreviewKeyDown += (s, e) =>
+            {
+                if (e.Key != System.Windows.Input.Key.Down && e.Key != System.Windows.Input.Key.Right) return;
+                if (e.Key == System.Windows.Input.Key.Right && _value.CaretIndex < _value.Text.Length) return;
+                ShowValueMenu();
+                e.Handled = true;
+            };
             var clear = Ui.Button("Clear", ClearFilter, Weight.Secondary);
             var go = Ui.Button("Filter", () => { _filterApplied = true; RunFilter(); }, Weight.Primary, Glyphs.Filter);
             var buttons = Widgets.ColumnsSized(8, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1, GridUnitType.Star) }, clear, go);
@@ -128,9 +137,22 @@ namespace CamelRoots.Tools
             var values = new SortedSet<string>(Core.Text.NaturalComparer.Instance);
             foreach (var id in Candidates(TabFilter).Take(5000))
                 if (reader.For(id).TryGet(name, out var v) && !string.IsNullOrWhiteSpace(v)) { values.Add(v!.Trim()); if (values.Count >= 300) break; }
-            var text = _value.Text;
-            _value.ItemsSource = values.ToList();
-            _value.Text = text;
+            _knownValues = values.ToList();
+        }
+
+        private void ShowValueMenu()
+        {
+            if (_value == null) return;
+            var q = _value.Text.Trim();
+            var menu = new ContextMenu { PlacementTarget = _value, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, MaxHeight = 320 };
+            foreach (var v in _knownValues.Where(v => q.Length == 0 || v.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0).Take(200))
+            {
+                var item = new MenuItem { Header = v };
+                item.Click += (s, e) => { _value.Text = v; _value.CaretIndex = v.Length; };
+                menu.Items.Add(item);
+            }
+            if (menu.Items.Count == 0) menu.Items.Add(new MenuItem { Header = Tr.T("No matching values"), IsEnabled = false });
+            menu.IsOpen = true;
         }
 
         private Condition? FilterCondition()
@@ -303,7 +325,7 @@ namespace CamelRoots.Tools
 
         private sealed class LevelRuleRow : Notify
         {
-            private string _kind = Tr.T("Level"), _side = Tr.T("Above"), _name = "";
+            private string _kind = "Level", _side = "Above", _name = "";
             public string Kind { get => _kind; set => Set(ref _kind, value); }
             public string Side { get => _side; set => Set(ref _side, value); }
             public string Name { get => _name; set => Set(ref _name, value); }
@@ -321,20 +343,13 @@ namespace CamelRoots.Tools
             _levelRefs = _model.LevelRefs();
             LoadCategories(TabLevels, c => c.Count > 0);
             var cats = CategoryList(TabLevels, RunLevels);
-            _levelMatch = Ui.Combo(new[] { "AND (all rules must be true)", "OR (any rule can be true)" }, "AND (all rules must be true)", width: 210);
+            _levelMatch = Ui.Combo(new[] { "AND (all rules must be true)", "OR (any rule can be true)" }, "AND (all rules must be true)", width: 200);
             var rule = Ui.Button("Rule", () => _levelRules.Add(new LevelRuleRow { Name = _levelRefs.Where(r => r.Kind == LevelRefKind.Level).Select(RefName).FirstOrDefault() ?? "" }), Weight.Quiet, Glyphs.Add);
-            var remove = Ui.Button("", () => { if (_levelRules.Count > 0) _levelRules.RemoveAt(_levelRules.Count - 1); }, Weight.Quiet, Glyphs.Bin, "Remove the last rule");
-            var head = Widgets.Row(_levelMatch, rule, remove);
+            var head = Widgets.Row(_levelMatch, rule);
 
-            var g = Ui.Grid(readOnly: false);
-            g.ItemsSource = _levelRules;
-            g.HeadersVisibility = DataGridHeadersVisibility.None;
-            g.Columns.Add(ComboCol(nameof(LevelRuleRow.Kind), new[] { "Level", "Reference Plane" }, 116));
-            g.Columns.Add(ComboCol(nameof(LevelRuleRow.Side), new[] { "Above", "Below" }, 74));
-            var names = new ObservableCollection<string>(_levelRefs.Select(RefName));
-            g.Columns.Add(ComboCol(nameof(LevelRuleRow.Name), names, 1, star: true));
-            g.MinHeight = 120;
-            g.MaxHeight = 200;
+            _levelRows = new StackPanel();
+            _levelRules.CollectionChanged += (s2, e2) => RebuildLevelRows();
+            var g = new ScrollViewer { Content = _levelRows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MinHeight = 96, MaxHeight = 200, Margin = new Thickness(0, 8, 0, 0) };
 
             var clear = Ui.Button("Clear", ClearLevels, Weight.Secondary);
             var go = Ui.Button("Filter", () => { _levelsApplied = true; RunLevels(); }, Weight.Primary, Glyphs.Filter);
@@ -347,13 +362,25 @@ namespace CamelRoots.Tools
             return Layout(TabLevels, Widgets.Fill(cats, new UIElement[0]).WithBottom(card), Results(TabLevels), scopeSelection: false);
         }
 
-        private static DataGridComboBoxColumn ComboCol(string binding, IEnumerable<string> items, double width, bool star = false) => new DataGridComboBoxColumn
+        private StackPanel? _levelRows;
+
+        /// <summary>One line per rule: Level or Reference Plane, Above or Below, and which one.</summary>
+        private void RebuildLevelRows()
         {
-            ItemsSource = binding == nameof(LevelRuleRow.Name) ? items : items.Select(Tr.T).ToList(),
-            SelectedItemBinding = new System.Windows.Data.Binding(binding) { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged },
-            Width = star ? new DataGridLength(width, DataGridLengthUnitType.Star) : new DataGridLength(width),
-            ElementStyle = Ui.CenteredCombo(),
-        };
+            if (_levelRows == null) return;
+            _levelRows.Children.Clear();
+            var names = _levelRefs.Select(RefName).ToList();
+            foreach (var r in _levelRules.ToList())
+            {
+                var kind = Ui.Combo(new[] { "Level", "Reference Plane" }, r.Kind, v => r.Kind = v);
+                var side = Ui.Combo(new[] { "Above", "Below" }, r.Side, v => r.Side = v);
+                var name = Ui.Combo(names, r.Name, v => r.Name = v);
+                var bin = Ui.Button("", () => _levelRules.Remove(r), Weight.Quiet, Glyphs.Bin, "Remove this rule");
+                var row = Widgets.ColumnsSized(6, new[] { new GridLength(112), new GridLength(80), new GridLength(1, GridUnitType.Star), GridLength.Auto }, kind, side, name, bin);
+                row.Margin = new Thickness(0, 0, 0, 6);
+                _levelRows.Children.Add(row);
+            }
+        }
 
         private List<LevelRule> LevelRuleList() => _levelRules.Select(r =>
         {

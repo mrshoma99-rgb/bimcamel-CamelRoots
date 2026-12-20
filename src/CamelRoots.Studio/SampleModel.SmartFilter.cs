@@ -208,3 +208,20 @@ namespace CamelRoots.Studio
             new WriteResult { Written = ids.Count * Math.Max(1, views.Count) };
     }
 }
+
+namespace CamelRoots.Studio
+{
+    using CamelRoots.Core.Numbering;
+
+    internal sealed partial class SampleModel
+    {
+        public Dictionary<long, Rect2> PlanBoxes(IReadOnlyCollection<long> ids)
+        {
+            var map = new Dictionary<long, Rect2>(ids.Count);
+            foreach (var id in ids)
+                if (_elements.TryGetValue(id, out var e) && e.At != null)
+                    map[id] = new Rect2(e.At.Value.X - 1.5, e.At.Value.Y - 1.5, e.At.Value.X + 1.5, e.At.Value.Y + 1.5);
+            return map;
+        }
+    }
+}

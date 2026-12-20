@@ -121,7 +121,7 @@ namespace CamelRoots.Tools
         private List<long> Candidates(int tab) => P(tab).Categories.Where(c => c.On).SelectMany(c => c.Item.Elements).ToList();
 
         /// <summary>The grid on the right of every tab, with the verbs above it.</summary>
-        private FrameworkElement Results(int tab, bool container = false, bool value = false)
+        private FrameworkElement Results(int tab, bool container = false, bool value = false, UIElement? lead = null)
         {
             var p = P(tab);
             var g = Ui.Grid(readOnly: false);
@@ -143,7 +143,7 @@ namespace CamelRoots.Tools
             var save = Ui.Button("Save Selection", () => SaveSelection(tab), Weight.Secondary, Glyphs.Save, "Save the ticked elements as a Revit selection set");
             var iso = Ui.Button("Isolate Selection", () => IsolateTicked(tab), Weight.Secondary, Glyphs.Hide, "Temporarily isolate the ticked elements in the active view");
             var search = Ui.Search(q => { p.Search = q; Refilter(tab); }, "Search");
-            var bar = Widgets.Toolbar(search, export, box, save, iso);
+            var bar = lead == null ? Widgets.Toolbar(search, export, box, save, iso) : Widgets.Toolbar(search, lead, export, box, save, iso);
             return Widgets.Fill(g, bar);
         }
 

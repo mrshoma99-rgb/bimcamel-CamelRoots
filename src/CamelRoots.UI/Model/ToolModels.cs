@@ -689,3 +689,16 @@ namespace CamelRoots.Model
         WriteResult ResetColoursIn(IReadOnlyCollection<long> views, IReadOnlyCollection<long> ids);
     }
 }
+
+namespace CamelRoots.Model
+{
+    using CamelRoots.Core.Numbering;
+
+    // ── Renumber ──
+
+    internal interface IRenumberLineModel
+    {
+        /// <summary>Each element's extent on plan, in the same units as a picked line's points.</summary>
+        Dictionary<long, Rect2> PlanBoxes(IReadOnlyCollection<long> ids);
+    }
+}

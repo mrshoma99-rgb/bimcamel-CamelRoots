@@ -158,27 +158,50 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            // The window closes to let the user pick a line, then opens again with the path.
+            // The window closes to let the user pick elements or a line, then opens again.
             var selection = uidoc.Selection.GetElementIds();
+            var state = RenumberState.Current;
             while (true)
             {
                 var w = new RenumberWindow(new RevitModel(uidoc), owner);
                 w.ShowDialog();
-                if (!w.WantsPath) return Result.Succeeded;
+                if (w.Wants == RenumberPick.None) return Result.Succeeded;
 
                 try
                 {
-                    var picked = uidoc.Selection.PickObject(ObjectType.Element, new CurveFilter(), "Pick a model or detail line to number along");
-                    var curve = (uidoc.Document.GetElement(picked) as CurveElement)?.GeometryCurve;
-                    if (curve != null)
+                    if (w.Wants == RenumberPick.Line)
                     {
-                        RenumberState.Current.Path = curve.Tessellate().Select(p => new Point2(p.X, p.Y)).ToList();
-                        RenumberState.Current.Order = 3;
+                        var picked = uidoc.Selection.PickObject(ObjectType.Element, new CurveFilter(), "Pick a model or detail line, drawn in the numbering direction");
+                        var curve = (uidoc.Document.GetElement(picked) as CurveElement)?.GeometryCurve;
+                        if (curve != null) state.Path = curve.Tessellate().Select(p => new Point2(p.X, p.Y)).ToList();
+                    }
+                    else
+                    {
+                        // Pick one element at a time, in order, until Esc.
+                        var order = new List<long>();
+                        var filter = new IdFilter(state.Pickable);
+                        while (true)
+                        {
+                            Reference r;
+                            try { r = uidoc.Selection.PickObject(ObjectType.Element, filter, "Pick the elements in numbering order. Press Esc when done (" + order.Count + " picked)"); }
+                            catch (Autodesk.Revit.Exceptions.OperationCanceledException) { break; }
+                            var id = r.ElementId.Value();
+                            if (!order.Contains(id)) order.Add(id);
+                        }
+                        if (order.Count > 0) state.Picked = order;
                     }
                 }
                 catch (Autodesk.Revit.Exceptions.OperationCanceledException) { }
                 uidoc.Selection.SetElementIds(selection);
             }
+        }
+
+        private sealed class IdFilter : ISelectionFilter
+        {
+            private readonly HashSet<long> _ids;
+            public IdFilter(HashSet<long> ids) { _ids = ids; }
+            public bool AllowElement(Element elem) => _ids.Contains(elem.Id.Value());
+            public bool AllowReference(Reference reference, XYZ position) => true;
         }
 
         private sealed class CurveFilter : ISelectionFilter

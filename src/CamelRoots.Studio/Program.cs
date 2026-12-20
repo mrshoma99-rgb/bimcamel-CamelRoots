@@ -36,6 +36,7 @@ namespace CamelRoots.Studio
             ("smart-filter-rule-filters", "Smart Filter: rule filters", SmartFilterRuleFilters),
             ("smart-filter-levels", "Smart Filter: levels", SmartFilterLevels),
             ("renumber", "Renumber", Renumber),
+            ("renumber-rule", "Renumber: numbering rule", RenumberRule),
             ("rename", "Rename", Rename),
             ("sheet-maker", "Sheet Maker: sheet list", () => SheetMakerAt(0)),
             ("sheet-maker-views", "Sheet Maker: view list", () => SheetMakerAt(1)),
@@ -207,10 +208,38 @@ namespace CamelRoots.Studio
         private static Window Renumber()
         {
             var s = RenumberState.Current;
-            s.Format.Digits = 2;
-            s.PerLevel = false;
-            var w = new RenumberWindow(new SampleModel(), IntPtr.Zero);
-            Set(w, "Prefix", "L1-D");
+            s.Scope = Scope.WholeModel;
+            s.Categories = new HashSet<string> { "Doors" };
+            s.Families = new HashSet<string> { "Single-Flush", "Single-Flush Vision" };
+            s.Types = new HashSet<string>(new[] { "Single-Flush: 0864 x 2032mm", "Single-Flush: 0915 x 2134mm", "Single-Flush Vision: 0915 x 2134mm" });
+            s.Format.Prefix = "D-";
+            s.Format.Digits = 3;
+            s.PerLevel = true;
+            s.PreviewColours = true;
+            s.Mode = RenumberMode.Auto;
+            return new RenumberWindow(new SampleModel(), IntPtr.Zero);
+        }
+
+        private static Window RenumberRule()
+        {
+            var s = RenumberState.Current;
+            s.Rules = new List<CamelRoots.Core.Numbering.NumberRule>
+            {
+                new CamelRoots.Core.Numbering.NumberRule
+                {
+                    Parts =
+                    {
+                        new CamelRoots.Core.Numbering.RulePart { Kind = CamelRoots.Core.Numbering.RulePartKind.Parameter, Text = "Level" },
+                        new CamelRoots.Core.Numbering.RulePart { Kind = CamelRoots.Core.Numbering.RulePartKind.Custom, Text = "D" },
+                        new CamelRoots.Core.Numbering.RulePart { Kind = CamelRoots.Core.Numbering.RulePartKind.Counter },
+                    },
+                    CounterDigits = 2,
+                    ResetOn = { "Level" },
+                },
+            };
+            s.UseRule = true;
+            s.RuleIndex = 0;
+            var w = (RenumberWindow)Renumber();
             return w;
         }
 

@@ -114,8 +114,8 @@ namespace CamelRoots.Tools
             var levels = _levelRefs.Where(r => r.Kind == LevelRefKind.Level).ToList();
             if (levels.Count > 1)
             {
-                _levelRules.Add(new LevelRuleRow { Side = Tr.T("Above"), Name = RefName(levels[1]) });
-                _levelRules.Add(new LevelRuleRow { Side = Tr.T("Below"), Name = levels.Count > 2 ? RefName(levels[2]) : RefName(levels[1]) });
+                _levelRules.Add(new LevelRuleRow { Side = "Above", Name = RefName(levels[1]) });
+                _levelRules.Add(new LevelRuleRow { Side = "Below", Name = levels.Count > 2 ? RefName(levels[2]) : RefName(levels[1]) });
             }
             _levelsApplied = true;
             RunLevels();

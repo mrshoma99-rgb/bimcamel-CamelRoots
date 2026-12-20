@@ -38,8 +38,9 @@ namespace CamelRoots.Tools
             var list = Widgets.TickList("Select Container", _containers, () => Count(TabContains), out _, "Level", hideUnchecked: true);
             var left = Widgets.Fill(list, new UIElement[0]).WithTop(cats, 300);
 
-            _defineValue = Ui.Combo(new[] { "Name" }, "Name", _ => ApplyDefineValue(), 180);
-            var right = Widgets.Fill(Results(TabContains, container: true, value: true), Widgets.Row(Ui.Label("Define Value"), _defineValue));
+            _defineValue = Ui.Combo(new[] { "Name" }, "Name", _ => ApplyDefineValue(), 170);
+            _defineValue.ToolTip = Tr.T("Define Value: what the Define Value column shows");
+            var right = Results(TabContains, container: true, value: true, lead: _defineValue);
             var p = P(TabContains);
             var scope = Ui.Segments(new[] { "Whole Model", "Active View" }, 0, i => { p.Scope = i == 1 ? Scope.ActiveView : Scope.WholeModel; Rescope(TabContains); });
             var top = Widgets.Row(kind, scope);
@@ -186,11 +187,12 @@ namespace CamelRoots.Tools
             var export = Widgets.MenuButton("Export", Glyphs.Table, ("Export to Excel", ExportColours), ("Element IDs to CSV", () => ExportIds(TabVisualize)));
             var box = Ui.Button("", () => SectionBoxFor(TabVisualize), Weight.Secondary, Glyphs.SectionBox, "Box the coloured elements in a 3D view, or in a copy of it");
             var save = Ui.Button("Save Selection", () => SaveSelection(TabVisualize), Weight.Secondary, Glyphs.Save);
-            var bar = Widgets.Toolbar(null, export, box, save, random, grad, _ramp, edges, views);
+            var bar = Widgets.Toolbar(null, export, box, save, views);
+            var colours = Widgets.Toolbar(null, random, grad, _ramp, edges);
             _carriedNote = Ui.Muted("");
             _carriedNote.Visibility = Visibility.Collapsed;
             _carriedNote.Margin = new Thickness(0, 0, 0, 8);
-            var right = Widgets.Fill(g, bar, _carriedNote);
+            var right = Widgets.Fill(g, bar, colours, _carriedNote);
 
             LoadVisualizeParams();
             return Layout(TabVisualize, left, right);

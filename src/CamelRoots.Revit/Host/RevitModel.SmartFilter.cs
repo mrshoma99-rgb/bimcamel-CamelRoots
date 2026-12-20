@@ -304,3 +304,24 @@ namespace CamelRoots.Host
         }
     }
 }
+
+namespace CamelRoots.Host
+{
+    using CamelRoots.Core.Numbering;
+
+    internal sealed partial class RevitModel
+    {
+        public Dictionary<long, Rect2> PlanBoxes(IReadOnlyCollection<long> ids)
+        {
+            var map = new Dictionary<long, Rect2>(ids.Count);
+            var view = _isLink ? null : _doc.ActiveView;
+            foreach (var id in ids)
+            {
+                var e = Get(id);
+                var bb = e?.get_BoundingBox(view) ?? e?.get_BoundingBox(null);
+                if (bb != null) map[id] = new Rect2(bb.Min.X, bb.Min.Y, bb.Max.X, bb.Max.Y);
+            }
+            return map;
+        }
+    }
+}
