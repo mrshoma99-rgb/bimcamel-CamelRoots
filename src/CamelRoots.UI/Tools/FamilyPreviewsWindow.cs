@@ -164,8 +164,6 @@ namespace CamelRoots.Tools
                 Ui.Labelled("Size", keep, 160));
             foreach (FrameworkElement c in body.Children) if (c.Margin == default) c.Margin = new Thickness(0, 3, 0, 5);
             var card = Ui.Card(body, new Thickness(14, 12, 14, 12));
-            card.MaxWidth = 720;
-            card.HorizontalAlignment = HorizontalAlignment.Left;
             card.VerticalAlignment = VerticalAlignment.Top;
             return new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = card };
         }
