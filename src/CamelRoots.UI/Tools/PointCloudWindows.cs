@@ -219,6 +219,7 @@ namespace CamelRoots.Tools
         private readonly RadioButton _center, _origin;
         private readonly Action _changed;
         private string _folder;
+        private bool _ready;
 
         public TemplatePicker(string defaultFolder, Action changed)
         {
@@ -233,7 +234,7 @@ namespace CamelRoots.Tools
             DockPanel.SetDock(browse, Dock.Left);
             row.Children.Add(browse);
             row.Children.Add(_folderText);
-            _pick = Ui.Combo(Array.Empty<string>(), null, v => _changed());
+            _pick = Ui.Combo(Array.Empty<string>(), null, v => { if (_ready) _changed(); });
             _center = new RadioButton { Content = Tr.T("Import Center to Center"), IsChecked = settings.Get("pointclouds.origin") != "1", Margin = new Thickness(0, 10, 0, 4), GroupName = "place" + GetHashCode() };
             _origin = new RadioButton { Content = Tr.T("Import Origin to Internal Origin"), IsChecked = settings.Get("pointclouds.origin") == "1", GroupName = "place" + GetHashCode() };
             _center.Style = Themed.Radio();
@@ -244,7 +245,9 @@ namespace CamelRoots.Tools
             Children.Add(_pick);
             Children.Add(_center);
             Children.Add(_origin);
-            Fill();
+            // No change callback while the window that owns the picker is still being built.
+            Fill(notify: false);
+            _ready = true;
         }
 
         public string? Template => _pick.SelectedItem is string name && _folder.Length > 0 ? Path.Combine(_folder, name) : null;
@@ -272,7 +275,7 @@ namespace CamelRoots.Tools
             Fill(Path.GetFileName(dlg.FileName));
         }
 
-        private void Fill(string? select = null)
+        private void Fill(string? select = null, bool notify = true)
         {
             _folderText.Text = _folder.Length == 0 ? Tr.T("No folder chosen") : _folder;
             List<string> names;
@@ -280,7 +283,7 @@ namespace CamelRoots.Tools
             catch (Exception) { names = new List<string>(); }
             _pick.ItemsSource = names;
             _pick.SelectedItem = select != null && names.Contains(select) ? select : names.FirstOrDefault(n => n.IndexOf("Generic Model", StringComparison.OrdinalIgnoreCase) >= 0) ?? names.FirstOrDefault();
-            _changed();
+            if (notify) _changed();
         }
     }
 }
