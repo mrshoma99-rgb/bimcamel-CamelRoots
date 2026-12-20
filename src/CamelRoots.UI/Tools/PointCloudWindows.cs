@@ -39,9 +39,19 @@ namespace CamelRoots.Tools
             _startOffset.TextChanged += (s, e) => Check();
             _endOffset.TextChanged += (s, e) => Check();
 
-            var grid = Widgets.ColumnsSized(16, new[] { new GridLength(1, GridUnitType.Star), new GridLength(180) },
-                Widgets.Stack(Ui.Eyebrow("Start level"), _start, Ui.Eyebrow("End level"), _end),
-                Widgets.Stack(Ui.Eyebrow(Tr.F("Offset ({0})", _unit)), _startOffset, Ui.Eyebrow(Tr.F("Offset ({0})", _unit)), _endOffset));
+            // One row per limit: level and its offset side by side, the same height.
+            UIElement Limit(string label, ComboBox level, TextBox offset)
+            {
+                offset.MinHeight = 0;
+                offset.VerticalContentAlignment = VerticalAlignment.Center;
+                offset.SetBinding(HeightProperty, new System.Windows.Data.Binding("ActualHeight") { Source = level });
+                var row = Widgets.ColumnsSized(16, new[] { new GridLength(1, GridUnitType.Star), new GridLength(180) },
+                    Widgets.Stack(Ui.Eyebrow(label), level), Widgets.Stack(Ui.Eyebrow(Tr.F("Offset ({0})", _unit)), offset));
+                return row;
+            }
+            var end = Limit("End level", _end, _endOffset);
+            ((FrameworkElement)end).Margin = new Thickness(0, 12, 0, 0);
+            var grid = Widgets.Stack(Limit("Start level", _start, _startOffset), end);
             var body = Widgets.Stack(
                 Widgets.Group("Select start and end levels", grid),
                 Ui.Muted("Works in a view that shows the point cloud: a plan, section, elevation or orthographic 3D view. The filter applies to every point cloud in the project; Reset clears it."));
@@ -240,6 +250,8 @@ namespace CamelRoots.Tools
             _origin = new RadioButton { Content = Tr.T("Import Origin to Internal Origin"), IsChecked = settings.Get("pointclouds.origin") == "1", GroupName = "place" + GetHashCode() };
             _center.Style = Themed.Radio();
             _origin.Style = Themed.Radio();
+            _center.SetResourceReference(Control.ForegroundProperty, "Text");
+            _origin.SetResourceReference(Control.ForegroundProperty, "Text");
             Children.Add(Ui.Muted("Family templates folder"));
             Children.Add(row);
             Children.Add(Ui.Muted("Select Family Template"));
