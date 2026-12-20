@@ -91,9 +91,11 @@ namespace CamelRoots.Studio
             ("table-import-texts", "Table Import: text styles", () => TableImportSettings(2)),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
-            ("ids-checker", "IDS Checker: results", IdsChecker),
-            ("ids-checker-walls", "IDS Checker: external walls", IdsCheckerWalls),
+            ("ids-checker", "IDS Checker: pre-validation results", IdsChecker),
+            ("ids-checker-details", "IDS Checker: specification details", IdsCheckerWalls),
             ("ids-checker-open", "IDS Checker: file loaded", IdsCheckerOpen),
+            ("ids-checker-map", "IDS Checker: map properties", IdsCheckerMap),
+            ("ids-checker-create", "IDS Checker: create parameters", IdsCheckerCreate),
             ("it-data-link", "In Italian: Data Link", () => Italian(DataLink)),
             ("it-bulk-edit-where", "In Italian: Bulk Edit", () => Italian(BulkEditWhere)),
             ("it-sheet-maker-revisions", "In Italian: Sheet Maker", () => Italian(() => SheetMakerAt(2))),
@@ -631,15 +633,31 @@ namespace CamelRoots.Studio
         private static Window IdsCheckerWalls()
         {
             var w = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoLoad(true, "External walls are at least 250 mm thick");
+            w.DemoLoad(true, 2);
             return w;
         }
 
         private static Window IdsCheckerOpen()
         {
             var w = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
-            w.DemoLoad(false);
+            w.DemoLoad(false, map: false);
             return w;
+        }
+
+        private static Window IdsCheckerMap()
+        {
+            var w = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
+            w.DemoLoad(false);
+            w.DemoTab(1);
+            return w;
+        }
+
+        private static Window IdsCheckerCreate()
+        {
+            var main = new IdsCheckerWindow(NoSelection(), IntPtr.Zero);
+            main.DemoLoad(false);
+            main.Show(); main.Hide();
+            return main.DemoCreate();
         }
 
         private static Window ModelAuditWarnings()

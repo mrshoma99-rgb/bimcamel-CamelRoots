@@ -356,6 +356,24 @@ namespace CamelRoots.Model
         /// property sets, classifications, materials and containers. One read, then checked in memory.
         /// </summary>
         List<Core.Ids.IdsElement> IdsElements(Scope scope, Action<double>? progress = null);
+
+        /// <summary>IFC class (upper case) to the Revit categories the exporter writes as it, for the Mapped Categories column.</summary>
+        Dictionary<string, List<string>> IfcCategories();
+
+        /// <summary>Parameter names elements of these categories carry (instance and type), sorted, to map IDS properties to.</summary>
+        List<string> MappableParameters(IReadOnlyCollection<string> categories);
+
+        /// <summary>Create and bind a project parameter per row (shared, in CamelRoots' own file), in one transaction.</summary>
+        WriteResult CreateIdsParameters(IReadOnlyList<Core.Ids.IdsParamRow> rows);
+
+        /// <summary>
+        /// Export IFC with Revit's exporter from the setup, adding the user-defined property sets
+        /// in <paramref name="psetFile"/>. The active view only, or the whole model.
+        /// </summary>
+        WriteResult ExportIdsIfc(IfcSettings settings, bool activeView, string psetFile, string path);
+
+        /// <summary>A section box around the elements in the active 3D view (or the default 3D view).</summary>
+        WriteResult BoxAround(IReadOnlyCollection<long> ids);
     }
 
     internal interface IAuditModel

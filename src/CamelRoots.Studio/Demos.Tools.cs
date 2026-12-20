@@ -58,13 +58,23 @@ namespace CamelRoots.Tools
 
     internal sealed partial class IdsCheckerWindow
     {
-        internal void DemoLoad(bool check, string? highlight = null)
+        internal void DemoLoad(bool check, int highlight = -1, bool map = true)
         {
             using var s = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(CamelRoots.Studio.SampleModel.SampleIds));
             Load(Core.Ids.IdsReader.Read(s), @"C:\Projects\Riverside\Riverside handover.ids");
+            // As a user would: the door colour comes from Comments, the window frame from Frame Material.
+            if (map) DemoMap(("Internal Face Color", "Comments"), ("Framing Material", "Frame Material"));
             if (!check) return;
             Run(_model.IdsElements(Scope.WholeModel));
-            if (highlight != null && _specGrid != null) _specGrid.SelectedItem = _specs.FirstOrDefault(r => r.Result.Spec.Name == highlight);
+            if (highlight >= 0) Highlight(highlight);
+        }
+
+        internal void DemoTab(int i) => ShowTab(i);
+
+        internal System.Windows.Window DemoCreate()
+        {
+            var plan = Core.Ids.IdsParamPlan.For(_mapping, e => IfcCategories().TryGetValue(e, out var c) ? c : new List<string>());
+            return BuildCreateWindow(plan, out _);
         }
     }
 

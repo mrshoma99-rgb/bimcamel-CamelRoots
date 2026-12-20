@@ -19,6 +19,10 @@ namespace CamelRoots.Core.Ids
         public Dictionary<string, string> Attributes { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Property set name → property name → value. Parameters with no set sit under "".</summary>
         public Dictionary<string, Dictionary<string, string>> Properties { get; } = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The Revit category name ("Doors"), for people and for mapping parameters to categories.</summary>
+        public string Category { get; set; } = "";
+        /// <summary>Revit parameter name → value as IFC writes it. The instance value wins over the type value.</summary>
+        public Dictionary<string, string> Raw { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public List<(string System, string Value)> Classifications { get; } = new List<(string, string)>();
         public List<string> Materials { get; } = new List<string>();
         /// <summary>Entities this element is part of (its host, assembly, group), upper case.</summary>
@@ -38,6 +42,27 @@ namespace CamelRoots.Core.Ids
         public string Reason { get; }
     }
 
+    /// <summary>The state of a requirement or a whole specification after a check.</summary>
+    public enum IdsStatus { NotRun, Pass, Fail, NotMapped, NotApplicable }
+
+    /// <summary>The outcome of one requirement of a specification.</summary>
+    public sealed class IdsRequirementResult
+    {
+        public IdsRequirementResult(IdsFacet facet, int index) { Facet = facet; Index = index; Text = IdsText.Requirement(facet); }
+        public IdsFacet Facet { get; }
+        /// <summary>0-based position in the specification's requirements.</summary>
+        public int Index { get; }
+        /// <summary>The requirement as a sentence.</summary>
+        public string Text { get; }
+        public List<long> PassedIds { get; } = new List<long>();
+        public List<long> FailedIds { get; } = new List<long>();
+        public int Passed => PassedIds.Count;
+        public int Failed => FailedIds.Count;
+        public IdsStatus Status { get; set; } = IdsStatus.NotRun;
+        /// <summary>"23 passed · 141 failed", "Parameter not mapped" or "No elements".</summary>
+        public string Result { get; set; } = "";
+    }
+
     public sealed class IdsSpecResult
     {
         public IdsSpecResult(IdsSpecification spec) { Spec = spec; }
@@ -47,6 +72,18 @@ namespace CamelRoots.Core.Ids
         public List<IdsFailure> Failures { get; } = new List<IdsFailure>();
         /// <summary>A problem with the specification as a whole, such as "required, but nothing applies".</summary>
         public string? Problem { get; set; }
+        /// <summary>Results for each requirement of the specification, in order.</summary>
+        public List<IdsRequirementResult> Requirements { get; } = new List<IdsRequirementResult>();
+        /// <summary>Ids of applicable elements that pass every requirement that could be judged.</summary>
+        public List<long> PassedIds { get; } = new List<long>();
+        /// <summary>Ids of applicable elements that fail.</summary>
+        public List<long> FailedIds { get; } = new List<long>();
+        /// <summary>Ids of every element the specification applies to.</summary>
+        public List<long> ApplicableIds { get; } = new List<long>();
+        /// <summary>The overall state: NotApplicable, Fail, NotMapped (only unmapped requirements stand in the way) or Pass.</summary>
+        public IdsStatus State { get; set; } = IdsStatus.NotRun;
+        /// <summary>"N passed · M failed".</summary>
+        public string Result => PassedIds.Count + " passed \u00B7 " + FailedIds.Count + " failed";
         public bool Ok => Problem == null && Failures.Count == 0;
         public string Status => Problem != null || Failures.Count > 0 ? "Fail" : Applicable == 0 ? "Not applicable" : "Pass";
     }
@@ -56,32 +93,93 @@ namespace CamelRoots.Core.Ids
         public static List<IdsSpecResult> Check(IdsDocument doc, IReadOnlyList<IdsElement> elements) =>
             doc.Specifications.Select(s => Check(s, elements)).ToList();
 
-        public static IdsSpecResult Check(IdsSpecification spec, IReadOnlyList<IdsElement> elements)
+        /// <summary>
+        /// Checks the document after applying the parameter mapping to every element. A property
+        /// requirement whose parameter is not mapped, and that no applicable element has, is
+        /// reported as NotMapped instead of failing every element.
+        /// </summary>
+        public static List<IdsSpecResult> Check(IdsDocument doc, IReadOnlyList<IdsElement> elements, IdsMapping? mapping)
+        {
+            if (mapping != null) foreach (var e in elements) mapping.Apply(e);
+            return doc.Specifications.Select((s, i) => CheckCore(s, elements, mapping)).ToList();
+        }
+
+        public static IdsSpecResult Check(IdsSpecification spec, IReadOnlyList<IdsElement> elements) => CheckCore(spec, elements, null);
+
+        private static IdsSpecResult CheckCore(IdsSpecification spec, IReadOnlyList<IdsElement> elements, IdsMapping? mapping)
         {
             var r = new IdsSpecResult(spec);
             bool prohibited = spec.MaxOccurs == 0;
-            foreach (var e in elements)
+            var applicable = elements.Where(e => spec.Applicability.All(f => Has(f, e, out _))).ToList();
+            r.Applicable = applicable.Count;
+            foreach (var e in applicable) r.ApplicableIds.Add(e.Id);
+
+            var results = new List<IdsRequirementResult>();
+            var unmapped = new bool[spec.Requirements.Count];
+            for (int i = 0; i < spec.Requirements.Count; i++)
             {
-                if (!spec.Applicability.All(f => Has(f, e, out _))) continue;
-                r.Applicable++;
-                if (prohibited) { r.Failures.Add(new IdsFailure(e, "This specification says no element may match it.")); continue; }
-                string? why = null;
-                foreach (var f in spec.Requirements)
-                {
-                    bool has = Has(f, e, out var detail);
-                    if (f.Cardinality == Cardinality.Required && !has) { why = "Needs " + f.Describe() + (detail.Length > 0 ? ", but it " + detail : "") + "."; break; }
-                    if (f.Cardinality == Cardinality.Prohibited && has) { why = "Must not have " + Strip(f.Describe()) + "."; break; }
-                    // Optional: if present it must meet the value, so only a wrong value fails.
-                    if (f.Cardinality == Cardinality.Optional && !has && detail.StartsWith("is ", StringComparison.Ordinal)) { why = "If it has " + Strip(f.Describe()) + ", the value must match, but it " + detail + "."; break; }
-                }
-                if (why == null) r.Passed++;
-                else r.Failures.Add(new IdsFailure(e, why));
+                var f = spec.Requirements[i];
+                results.Add(new IdsRequirementResult(f, i));
+                if (mapping == null || f.Kind != FacetKind.Property || applicable.Count == 0) continue;
+                var set = f.PropertySet?.Simple; var name = f.Name?.Simple;
+                if (set == null || name == null) continue;
+                var row = mapping.Find(set, name, IdsMapping.EntityOf(spec));
+                if (row == null || row.State != MapState.NotMapped) continue;
+                var any = new IdsFacet { Kind = FacetKind.Property, PropertySet = f.PropertySet, Name = f.Name };
+                if (!applicable.Any(e => Has(any, e, out _))) unmapped[i] = true;
             }
+
+            foreach (var e in applicable)
+            {
+                if (prohibited)
+                {
+                    r.Failures.Add(new IdsFailure(e, "This specification says no element may match it."));
+                    r.FailedIds.Add(e.Id);
+                    continue;
+                }
+                string? why = null;
+                for (int i = 0; i < spec.Requirements.Count; i++)
+                {
+                    if (unmapped[i]) continue;
+                    var f = spec.Requirements[i];
+                    string? w = Eval(f, e);
+                    if (w == null) results[i].PassedIds.Add(e.Id);
+                    else { results[i].FailedIds.Add(e.Id); if (why == null) why = w; }
+                }
+                if (why == null) { r.Passed++; r.PassedIds.Add(e.Id); }
+                else { r.Failures.Add(new IdsFailure(e, why)); r.FailedIds.Add(e.Id); }
+            }
+
+            for (int i = 0; i < results.Count; i++)
+            {
+                var q = results[i];
+                if (applicable.Count == 0) { q.Status = IdsStatus.NotApplicable; q.Result = "No elements"; }
+                else if (unmapped[i]) { q.Status = IdsStatus.NotMapped; q.Result = "Parameter not mapped"; }
+                else { q.Status = q.Failed > 0 ? IdsStatus.Fail : IdsStatus.Pass; q.Result = q.Passed + " passed \u00B7 " + q.Failed + " failed"; }
+                r.Requirements.Add(q);
+            }
+
             if (spec.MinOccurs > 0 && r.Applicable < spec.MinOccurs)
                 r.Problem = r.Applicable == 0 ? "Required, but no element in the model matches it." : "Needs at least " + spec.MinOccurs + " matching elements; found " + r.Applicable + ".";
             if (spec.MaxOccurs is int max && max > 0 && r.Applicable > max)
                 r.Problem = "At most " + max + " elements may match; found " + r.Applicable + ".";
+
+            if (r.Applicable == 0 && spec.MinOccurs == 0 && r.Problem == null) r.State = IdsStatus.NotApplicable;
+            else if (r.Problem != null || r.Failures.Count > 0) r.State = IdsStatus.Fail;
+            else if (unmapped.Any(u => u)) r.State = IdsStatus.NotMapped;
+            else r.State = IdsStatus.Pass;
             return r;
+        }
+
+        /// <summary>Null when the element meets the requirement; otherwise why not.</summary>
+        private static string? Eval(IdsFacet f, IdsElement e)
+        {
+            bool has = Has(f, e, out var detail);
+            if (f.Cardinality == Cardinality.Required && !has) return "Needs " + f.Describe() + (detail.Length > 0 ? ", but it " + detail : "") + ".";
+            if (f.Cardinality == Cardinality.Prohibited && has) return "Must not have " + Strip(f.Describe()) + ".";
+            // Optional: if present it must meet the value, so only a wrong value fails.
+            if (f.Cardinality == Cardinality.Optional && !has && detail.StartsWith("is ", StringComparison.Ordinal)) return "If it has " + Strip(f.Describe()) + ", the value must match, but it " + detail + ".";
+            return null;
         }
 
         private static string Strip(string d) =>

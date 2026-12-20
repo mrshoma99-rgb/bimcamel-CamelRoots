@@ -59,6 +59,7 @@ namespace CamelRoots.Host
                     Id = e.Id.Value(),
                     Label = familyType.Length > 0 ? familyType : cat.Name,
                     Entity = entity,
+                    Category = cat.Name,
                     PredefinedType = predefined.Length > 0 ? predefined : (Predefined(e) ?? t.Predefined ?? "").ToUpperInvariant(),
                 };
 

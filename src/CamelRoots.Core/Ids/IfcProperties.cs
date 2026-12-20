@@ -54,6 +54,7 @@ namespace CamelRoots.Core.Ids
             foreach (var p in parameters)
             {
                 if (p.Value.Length == 0) continue;
+                if (!e.Raw.ContainsKey(p.Name)) e.Raw[p.Name] = p.Value;
                 int dot = p.Name.IndexOf('.');
                 if (dot > 0 && p.Name.StartsWith("Pset_", StringComparison.OrdinalIgnoreCase))
                 {
