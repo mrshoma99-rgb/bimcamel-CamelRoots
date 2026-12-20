@@ -27,9 +27,15 @@ namespace CamelRoots.Core.Ids
         /// <summary>The chosen Revit parameter; "" when none is chosen.</summary>
         public string Parameter { get; set; } = "";
 
+        /// <summary>
+        /// True when the exporter writes this property without a mapping: the model has a
+        /// parameter of the same name, which "Revit property sets" export under its group.
+        /// </summary>
+        public bool ExporterFills { get; set; }
+
         public MapState State =>
             Parameter.Length > 0 ? MapState.Mapped
-            : PropertySet.StartsWith("Pset_", StringComparison.OrdinalIgnoreCase) ? MapState.Default
+            : ExporterFills || PropertySet.StartsWith("Pset_", StringComparison.OrdinalIgnoreCase) ? MapState.Default
             : MapState.NotMapped;
 
         /// <summary>What to show in the mapping column.</summary>

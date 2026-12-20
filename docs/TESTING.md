@@ -97,6 +97,10 @@ real project.
 - [ ] 2023: Assembly Code reads as Uniformat. 2027: note what system the Classification Code should be named, so the checker can use the same name.
 - [ ] A whole model of 20,000 elements checks in under 15 seconds; note the time.
 - [ ] Compare one result with the same IDS in another checker on the exported IFC; note differences.
+- [ ] Map Properties: map a custom-set property (e.g. CustomPset_Door.Internal Face Color) to Comments; Run Pre-validation counts it; the mapping comes back after reopening with the same profile.
+- [ ] Create Parameters: create two parameters from not-mapped rows; they appear bound to the right categories under the chosen group, and the rows switch to the new names.
+- [ ] Right-click a failed row: Select Failing, Isolate and Create Section Box act on that row's elements (the box opens in the 3D view when the window closes).
+- [ ] Export IFC: the file has the mapped custom property sets with values (open it in an IFC viewer); Active View exports only what the view shows.
 
 **Phase 7 additions**
 - [ ] Sheet Maker: paste `A-501; Details; Level 1` (third column a view name): the view lands in the middle of the new sheet. A view already on a sheet, or named twice, is flagged before anything is made. A schedule can go on several new sheets.

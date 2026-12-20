@@ -129,8 +129,8 @@ namespace CamelRoots.Tools
             if (_pendingMapping != null) { _mapping.Load(_pendingMapping); _pendingMapping = null; }
             FillCategories();
             foreach (var f in _fileBoxes) { f.Text = path; f.ToolTip = path; }
-            RebuildValidation();
             RebuildMapping();
+            RebuildValidation();
             Status(doc.Specifications.Count == 0 ? Tr.T("The file has no specifications.")
                 : Tr.F("{0} specifications and {1} properties to map. Review Map Properties, then Run Pre-validation.", doc.Specifications.Count, _mapping.Rows.Count),
                 doc.Specifications.Count == 0 ? Tone.Warn : Tone.Neutral);

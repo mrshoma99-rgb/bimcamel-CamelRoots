@@ -96,18 +96,18 @@ namespace CamelRoots.Tools
             grid.ItemsSource = _checks;
             grid.SelectionMode = DataGridSelectionMode.Extended;
             grid.CanUserSortColumns = false;
-            var id = Ui.Column("Id", "IdText", 56);
+            var id = Ui.Column("Id", "IdText", 50);
             grid.Columns.Add(id);
             var name = Ui.Column("Specification", "Name", 1, star: true);
-            name.MinWidth = 130;
+            name.MinWidth = 110;
             grid.Columns.Add(name);
             AddOptional(grid, "Applicability Details", "Applicability", 2);
             AddOptional(grid, "Requirement Details", "RequirementText", 2);
             AddOptional(grid, "Description", "Description", 1);
             AddOptional(grid, "Instructions", "Instructions", 1);
-            var cats = Ui.Column("Mapped Categories", "Categories", 130);
+            var cats = Ui.Column("Mapped Categories", "Categories", 125);
             grid.Columns.Add(cats);
-            grid.Columns.Add(Ui.Column("Results", "Result", 130));
+            grid.Columns.Add(Ui.Column("Results", "Result", 125));
             grid.Columns.Add(StatusColumn());
             grid.PreviewMouseLeftButtonUp += (s, e) =>
             {
@@ -144,7 +144,7 @@ namespace CamelRoots.Tools
 
             var split = new Grid();
             split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 420 });
-            _detailsColumn = new ColumnDefinition { Width = new GridLength(270) };
+            _detailsColumn = new ColumnDefinition { Width = new GridLength(250) };
             split.ColumnDefinitions.Add(_detailsColumn);
             split.Children.Add(data);
             Grid.SetColumn(_detailsPane, 1);
@@ -165,7 +165,7 @@ namespace CamelRoots.Tools
         private void AddOptional(DataGrid grid, string header, string binding, double star)
         {
             var c = Ui.Column(header, binding, star, star: true);
-            c.MinWidth = 150;
+            c.MinWidth = 110;
             if (c is DataGridTextColumn t)
             {
                 var style = new Style(typeof(TextBlock));
@@ -392,7 +392,7 @@ namespace CamelRoots.Tools
         {
             if (_detailsPane == null || _detailsColumn == null) return;
             _detailsPane.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-            _detailsColumn.Width = open ? new GridLength(270) : new GridLength(0);
+            _detailsColumn.Width = open ? new GridLength(250) : new GridLength(0);
             if (open) ShowDetails();
         }
 
@@ -442,9 +442,11 @@ namespace CamelRoots.Tools
             _chips.Children.Clear();
             var specs = _allChecks.Where(r => r.IsSpec).ToList();
             if (specs.All(r => r.State == IdsStatus.NotRun)) { _chips.Children.Add(Ui.Chip(Tr.F("{0} specifications", specs.Count), Tone.Neutral)); return; }
+            // Specifications by result; "not mapped" counts the requirements that wait for a mapping.
+            int Count(IdsStatus st) => st == IdsStatus.NotMapped ? _allChecks.Count(r => !r.IsSpec && r.State == st) : specs.Count(r => r.State == st);
             foreach (var (state, label, tone) in new[] { (IdsStatus.Fail, "\u2715 {0} Failed", Tone.Bad), (IdsStatus.NotMapped, "\u26A0 {0} Not mapped", Tone.Warn), (IdsStatus.Pass, "\u2713 {0} Passed", Tone.Good), (IdsStatus.NotApplicable, "{0} No elements", Tone.Neutral) })
             {
-                var chip = Ui.Chip(Tr.F(label, specs.Count(r => r.State == state)), tone);
+                var chip = Ui.Chip(Tr.F(label, Count(state)), tone);
                 chip.Margin = new Thickness(0, 0, 6, 0);
                 _chips.Children.Add(chip);
             }
@@ -465,9 +467,9 @@ namespace CamelRoots.Tools
             _results = IdsChecker.Check(_doc, elements, _mapping);
             _checked = DateTime.Now;
             RebuildValidation();
-            int fail = _results.Count(r => r.State == IdsStatus.Fail), unmapped = _results.Count(r => r.State == IdsStatus.NotMapped);
+            int fail = _results.Count(r => r.State == IdsStatus.Fail), unmapped = _results.Sum(r => r.Requirements.Count(q => q.Status == IdsStatus.NotMapped));
             Status(fail == 0 && unmapped == 0 ? Tr.F("Every specification passes on {0} elements.", _elements)
-                : Tr.F("{0} of {1} specifications fail and {2} need mapping. Right-click a row to select or isolate its elements.", fail, _results.Count, unmapped),
+                : Tr.F("{0} of {1} specifications fail and {2} requirements need a mapping. Right-click a row to select or isolate its elements.", fail, _results.Count, unmapped),
                 fail == 0 && unmapped == 0 ? Tone.Good : Tone.Warn);
         }
 

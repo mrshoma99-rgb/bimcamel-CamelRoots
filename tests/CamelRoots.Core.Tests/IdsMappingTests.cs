@@ -25,6 +25,15 @@ public class IdsMappingTests
     }
 
     [Fact]
+    public void ExporterFilledPropertyIsDefaultAndNeedsNoParameter()
+    {
+        var m = IdsMapping.From(Doc());
+        m.Rows[1].ExporterFills = true;
+        Assert.Equal(MapState.Default, m.Rows[1].State);
+        Assert.DoesNotContain(IdsParamPlan.For(m, _ => new string[0]), r => r.Id == m.Rows[1].Id);
+    }
+
+    [Fact]
     public void FromBuildsRowsAndSkipsDuplicates()
     {
         var m = IdsMapping.From(Doc());

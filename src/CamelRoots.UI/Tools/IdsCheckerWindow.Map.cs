@@ -25,7 +25,7 @@ namespace CamelRoots.Tools
                 _row = row;
                 _changed = changed;
                 var choices = new List<string> { Tr.T(NotMapped) };
-                if (row.PropertySet.StartsWith("Pset_", StringComparison.OrdinalIgnoreCase)) choices.Add(DefaultText);
+                if (row.PropertySet.StartsWith("Pset_", StringComparison.OrdinalIgnoreCase) || row.ExporterFills) choices.Add(DefaultText);
                 choices.AddRange(parameters);
                 if (row.Parameter.Length > 0 && !choices.Contains(row.Parameter)) choices.Add(row.Parameter);
                 Choices = choices;
@@ -93,7 +93,7 @@ namespace CamelRoots.Tools
             grid.RowHeight = 27;
             grid.ItemsSource = _maps;
             grid.SelectionMode = DataGridSelectionMode.Extended;
-            grid.Columns.Add(ReadOnly(Ui.Column("Spec Id", "Id", 64)));
+            grid.Columns.Add(ReadOnly(Ui.Column("Spec Id", "Id", 72)));
             grid.Columns.Add(ReadOnly(Ui.Column("IFC Entity", "Entity", 130)));
             var set = Ui.Column("IFC Property Set", "PropertySet", 1, star: true);
             set.MinWidth = 130;
@@ -144,6 +144,8 @@ namespace CamelRoots.Tools
         {
             _allMaps.Clear();
             var parameters = _mapping.Rows.Count > 0 ? Parameters() : new List<string>();
+            var names = new HashSet<string>(parameters, StringComparer.OrdinalIgnoreCase);
+            foreach (var r in _mapping.Rows) r.ExporterFills = names.Contains(r.Property);
             foreach (var r in _mapping.Rows) _allMaps.Add(new MapRow(r, parameters, MappingChanged));
             RefilterMaps();
         }
@@ -248,7 +250,7 @@ namespace CamelRoots.Tools
             cats.MinWidth = 130;
             grid.Columns.Add(cats);
             grid.Columns.Add(GridCells.ComboColumn("Instance/Type", "Kinds", "Kind", 110, null));
-            grid.Columns.Add(ReadOnly(Ui.Column("Parameter Type", "RevitType", 100)));
+            grid.Columns.Add(ReadOnly(Ui.Column("Parameter Type", "RevitType", 125)));
             grid.Columns.Add(GridCells.ComboColumn("Group Under", "Groups", "Group", 150, null));
             var ok = Ui.Button("Create and Map", () =>
             {
