@@ -216,8 +216,7 @@ namespace CamelRoots.Tools
             foreach (var c in clouds)
             {
                 var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2), Background = Brushes.Transparent };
-                var eye = Ui.Button("", () => { var id = c.Id; var vis = !c.Visible; Work(() => _model!.SetCloudVisibility(new[] { id }, vis)); }, glyph: c.Visible ? Glyphs.Eye : Glyphs.Hide, tip: c.Visible ? "Hide in the active view" : "Show in the active view");
-                eye.Padding = new Thickness(4, 2, 4, 2);
+                var eye = Ui.RowIcon(c.Visible ? Glyphs.Eye : Glyphs.Hide, () => { var id = c.Id; var vis = !c.Visible; Work(() => _model!.SetCloudVisibility(new[] { id }, vis)); }, c.Visible ? "Hide in the active view" : "Show in the active view", c.Visible ? "Text" : "Faint");
                 DockPanel.SetDock(eye, Dock.Right);
                 row.Children.Add(eye);
                 var name = Ui.Text(c.Name, Ui.Small, c.Visible ? "Text" : "Faint");

@@ -127,6 +127,27 @@ namespace CamelRoots.UI
             return b;
         }
 
+        /// <summary>
+        /// A mark-only button that sits inside a list row (show/hide eye, remove bin): no frame,
+        /// a hover tint only, and small enough to fit the row so neighbouring rows never overlap.
+        /// </summary>
+        public static Button RowIcon(string glyph, Action onClick, string tip, string ink = "Muted")
+        {
+            var b = Button("", onClick, Weight.Quiet, glyph, tip);
+            b.MinHeight = 0;
+            b.Height = RowHeight - 3;
+            b.Width = RowHeight;
+            b.Padding = new Thickness(0);
+            b.VerticalAlignment = VerticalAlignment.Center;
+            if (b.Content is StackPanel row && row.Children.Count > 0 && row.Children[0] is FrameworkElement g)
+            {
+                if (g is Viewbox vb && vb.Child is Canvas c && c.Children.Count > 0 && c.Children[0] is Path p)
+                    p.SetResourceReference(Shape.StrokeProperty, glyph == Glyphs.Bin ? "RedTx" : ink);
+                row.HorizontalAlignment = HorizontalAlignment.Center;
+            }
+            return b;
+        }
+
         /// <summary>Change a button's caption, keeping its glyph and look.</summary>
         public static void SetCaption(Button b, string caption)
         {

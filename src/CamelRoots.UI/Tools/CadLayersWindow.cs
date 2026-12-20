@@ -95,9 +95,8 @@ namespace CamelRoots.Tools
             }
             if (layer != null)
             {
-                var eye = Ui.Button("", () => { layer.Visible = !layer.Visible; Write(_model.SetLayersVisible(new[] { layer.Id }, layer.Visible)); FillLayers(); },
-                    glyph: layer.Visible ? Glyphs.Eye : Glyphs.Hide, tip: layer.Visible ? "Hide in the active view" : "Show in the active view");
-                eye.Padding = new Thickness(6, 3, 6, 3);
+                var eye = Ui.RowIcon(layer.Visible ? Glyphs.Eye : Glyphs.Hide, () => { layer.Visible = !layer.Visible; Write(_model.SetLayersVisible(new[] { layer.Id }, layer.Visible)); FillLayers(); },
+                    layer.Visible ? "Hide in the active view" : "Show in the active view", layer.Visible ? "Text" : "Faint");
                 DockPanel.SetDock(eye, Dock.Right);
                 row.Children.Add(eye);
                 var swatch = new Border
