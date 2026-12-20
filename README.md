@@ -40,6 +40,8 @@ All tools live on the **BIMCamel** ribbon tab, in the *CamelRoots* panels.
 | **Family Editor** | Family types and parameters across many families at once, through Revit's family editor in the background. Rename family parameters across many families (find and replace, or one by one). |
 | **Model Audit** | Unused families and types, views on no sheet, and warnings grouped by text, in one window. Purge the unused, delete loose views, select the elements behind a warning, and save it all as an Excel report. |
 | **IDS Checker** | Check the model against a buildingSMART IDS file (1.0) before exporting to IFC. Elements are read as the IFC exporter writes them (IfcExportAs, Pset_ parameters, common properties, classification codes, materials). Pass or fail per specification, the failing elements and why, select them in Revit, save an Excel report. |
+| **Project Standards** | Copy families, view templates, sheets, schedules, filters, materials, patterns, text and dimension styles, system types and scope boxes from one open project into others, with overwrite, skip or ask for name clashes. |
+| **Hide Across Views** | Hide or show the selection in many views at once. |
 | **Model Purge** | Unused views, sheets, templates, filters, links, images, families and styles in one ticked tree. Clean asks for DELETE first and stays one undo step; a deep clean purges inside the families that stay. |
 | **Revision Cleanup** | Delete revision clouds in bulk, optionally keeping their revisions on the sheets so revision schedules don't change. |
 | **Style Merge** | Line, fill, text, dimension and other styles side by side with their duplicates: move every use from one style to another, then delete the leftovers. |
