@@ -537,6 +537,65 @@ namespace CamelRoots.Model
         WriteResult RemoveClouds(IReadOnlyList<long> clouds);
     }
 
+    // ── Point cloud tools ──
+
+    internal sealed class ScopeBoxInfo
+    {
+        public string Name = "";
+        /// <summary>Model coordinates, mm.</summary>
+        public double MinX, MinY, MinZ, MaxX, MaxY, MaxZ;
+    }
+
+    internal sealed class CloudDisplay
+    {
+        public Core.Points.CloudColorMode Color;
+        public bool Halftone;
+        /// <summary>Why the colour cannot change here (a view template controls it), or "".</summary>
+        public string Locked = "";
+    }
+
+    /// <summary>
+    /// The point cloud tools on the model. Lengths are mm in model (internal) coordinates.
+    /// The filter applies to every point cloud in the project, as Revit's own selection filter does.
+    /// </summary>
+    internal interface ICloudModel : IPointModel
+    {
+        string ActiveViewName();
+        /// <summary>Plans, sections, elevations and orthographic 3D views take a drawn box.</summary>
+        bool ViewTakesBox();
+        /// <summary>Levels marked Building Story, mm.</summary>
+        List<Core.Points.LevelInfo> StoryLevels();
+        List<ScopeBoxInfo> ScopeBoxBounds();
+        /// <summary>Boundaries and presets kept in the model.</summary>
+        Core.Points.CloudStore LoadCloudStore();
+        WriteResult SaveCloudStore(Core.Points.CloudStore store);
+        /// <summary>Keep only the points inside every plane on every cloud; no planes clears the filter.</summary>
+        WriteResult FilterClouds(IReadOnlyList<Core.Points.Plane3> planes);
+        /// <summary>Whether any point lies inside the planes (sampled), for greying out empty spaces and boundaries.</summary>
+        bool AnyPointInside(IReadOnlyList<Core.Points.Plane3> planes);
+        CloudDisplay ReadCloudDisplay();
+        WriteResult SetCloudDisplay(CloudDisplay display, IReadOnlyList<Core.Points.LevelInfo> levels);
+        void SelectElements(IReadOnlyList<long> ids);
+        WriteResult IsolateInView(long cloud);
+        void ZoomTo(long cloud);
+        /// <summary>Points of the clouds (the visible ones when none are given), filtered, thinned to the density. Model coordinates, mm.</summary>
+        List<Core.Points.CloudPoint> ReadCloudPoints(IReadOnlyList<long>? clouds, Core.Points.CloudDensity density);
+        /// <summary>A .pts or .xyz file (metres) as a new point cloud at the internal origin.</summary>
+        WriteResult ImportAsciiCloud(string path);
+        /// <summary>A new family from the template with the DXF imported into it, opened for editing.</summary>
+        WriteResult DxfToFamily(string template, string dxf, bool originToOrigin);
+        /// <summary>Revit's family template folder from its options.</summary>
+        string FamilyTemplateFolder();
+    }
+
+    /// <summary>Runs work where the model may be changed: at once in the Studio, through an external event in Revit.</summary>
+    internal interface IModelRunner
+    {
+        void Run(Action work);
+        /// <summary>A rectangle drawn by the user in the active view, in model mm (min, max), or null when cancelled. Revit only.</summary>
+        void PickBox(Action<(double MinX, double MinY, double MinZ, double MaxX, double MaxY, double MaxZ)?> done);
+    }
+
     // ── Data Link extras ──
 
     internal sealed class ScheduleItem

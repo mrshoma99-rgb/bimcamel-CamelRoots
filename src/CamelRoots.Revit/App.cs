@@ -31,6 +31,8 @@ namespace CamelRoots
             {
                 CamelRoots.UI.ToolWindow.HostIsDark = Host.Compat.RevitIsDark;
                 application.ControlledApplication.DocumentOpened += SyncTables;
+                Host.AsciiCloudEngine.Register();
+                Commands.CloudPaneHost.Register(application);
                 try { application.CreateRibbonTab(TabName); }
                 catch (Autodesk.Revit.Exceptions.ArgumentException) { /* another BIMCamel add-in made it */ }
 
@@ -113,6 +115,26 @@ namespace CamelRoots
                 Add(site, "Points", "Points", typeof(Commands.PointsCommand), Glyphs.Points, "Fam.Inspect",
                     "Export element coordinates, place setting-out points from a CSV, and show or hide point clouds.",
                     "Coordinates are shared (survey) coordinates, in millimetres, metres or feet.");
+                var clouds = application.CreateRibbonPanel(TabName, "CamelRoots · Point Clouds");
+                Add(clouds, "CloudManager", "Cloud\nManager", typeof(Commands.CloudManagerCommand), Glyphs.PointClouds, "Fam.Inspect",
+                    "Show or hide the Cloud Manager pane: clouds in the view, display, levels, boundaries and presets.",
+                    "Filters work on every point cloud in the model. Boundaries and presets are saved in the project.");
+                Add(clouds, "CloudBox", "Select\nPoints", typeof(Commands.CloudBoxCommand), Glyphs.Boundary, "Fam.Inspect",
+                    "Drag a rectangle; only the points inside it stay visible.",
+                    "Works in plans, sections, elevations and orthographic 3D views. Undo and Reset step back.");
+                Add(clouds, "CloudLevels", "Between\nLevels", typeof(Commands.CloudLevelsCommand), Glyphs.Levels, "Fam.Inspect",
+                    "Keep only the points between two levels, each moved by an offset.", "");
+                Add(clouds, "CloudUndo", "Undo", typeof(Commands.CloudUndoCommand), Glyphs.Undo, "Fam.Inspect", "Undo the last point filter.", "");
+                Add(clouds, "CloudRedo", "Redo", typeof(Commands.CloudRedoCommand), Glyphs.Redo, "Fam.Inspect", "Redo the point filter.", "");
+                Add(clouds, "CloudReset", "Reset", typeof(Commands.CloudResetCommand), Glyphs.Sync, "Fam.Inspect", "Show every point again.", "");
+                Add(clouds, "CloudExport", "Export\nPoints", typeof(Commands.CloudExportCommand), Glyphs.BatchExport, "Fam.Inspect",
+                    "Save the visible points, or a mesh made from them, as PTS, XYZ or DXF.",
+                    "A DXF can be opened straight away in a new family made from your template.");
+                Add(clouds, "AsciiCloud", "Link\nASCII", typeof(Commands.AsciiCloudCommand), Glyphs.Open, "Fam.Inspect",
+                    "Link a .pts, .xyz, .txt or .csv point file as a point cloud.", "Read in place: nothing is converted or copied.");
+                Add(clouds, "DxfFamily", "DXF to\nFamily", typeof(Commands.DxfFamilyCommand), Glyphs.Folder, "Fam.Inspect",
+                    "Import a DXF into a new family made from your template.", "");
+
                 Add(site, "About", "Settings\nand About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
                     "Version and links.", "CamelRoots is free and open source, from BIMCamel.");
 

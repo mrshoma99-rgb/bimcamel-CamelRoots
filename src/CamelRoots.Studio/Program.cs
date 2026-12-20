@@ -69,6 +69,11 @@ namespace CamelRoots.Studio
             ("batch-export-create", "Batch Export: the queue", () => BatchExportAt(2, null)),
             ("table-import", "Table Import", TableImport),
             ("points", "Points: export coordinates", PointsExport),
+            ("point-cloud-manager", "Point Cloud Manager", () => CloudPane(false)),
+            ("point-cloud-manager-filtered", "Point Cloud Manager: levels and a boundary", () => CloudPane(true)),
+            ("cloud-levels", "Select Between Levels", () => new CloudLevelsWindow(NoSelection(), IntPtr.Zero)),
+            ("cloud-export", "Point Cloud Export", CloudExport),
+            ("dxf-family", "Import DXF File", DxfFamily),
             ("points-place", "Points: place points", PointsPlace),
             ("point-clouds", "Points: point clouds", PointClouds),
             ("family-editor", "Family Editor: export to library", FamilyEditorExport),
@@ -383,6 +388,32 @@ namespace CamelRoots.Studio
         {
             var w = new BatchExportWindow(NoSelection(), IntPtr.Zero);
             w.Demo(tab, new[] { CamelRoots.Core.Export.ExportKind.Pdf, CamelRoots.Core.Export.ExportKind.Dwg, CamelRoots.Core.Export.ExportKind.Ifc }, 6, show);
+            return w;
+        }
+
+        private static readonly string[] Templates = { "Generic Model.rft", "Generic Model face based.rft", "Metric Generic Model.rft", "Metric Generic Model Adaptive.rft", "Metric Mass.rft" };
+
+        private static Window CloudPane(bool filtered)
+        {
+            var model = NoSelection();
+            var pane = new CloudManagerPane(() => model, new StudioRunner());
+            if (filtered) pane.DemoState(1, 2, "East wing");
+            var w = new Window { Title = "Point Cloud Manager", Width = 380, Height = 900, Content = pane };
+            CamelRoots.UI.Skin.Apply(w);
+            return w;
+        }
+
+        private static Window CloudExport()
+        {
+            var w = new CloudExportWindow(NoSelection(), IntPtr.Zero);
+            w.Templates.UseTemplates(@"C:\ProgramData\Autodesk\RVT 2027\Family Templates\English", Templates);
+            return w;
+        }
+
+        private static Window DxfFamily()
+        {
+            var w = new DxfFamilyWindow(NoSelection(), IntPtr.Zero);
+            w.Templates.UseTemplates(@"C:\ProgramData\Autodesk\RVT 2027\Family Templates\English", Templates);
             return w;
         }
 

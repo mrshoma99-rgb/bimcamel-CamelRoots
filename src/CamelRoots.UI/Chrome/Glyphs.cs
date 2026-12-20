@@ -31,6 +31,11 @@ namespace CamelRoots.UI
         public const string ToBottom = "M6,19 L18,19 M6,8 L12,14 L18,8";
         public const string Pencil = "M4,20 L4,16 L15,5 L19,9 L8,20 Z M13,7 L17,11";
         public const string Menu = "M7,10 L12,15 L17,10";
+        public const string PointClouds = "M6.5,17.5 A3.8,3.8 0 0 1 6.8,10 A5.2,5.2 0 0 1 16.8,8.6 A4.5,4.5 0 0 1 17.5,17.5 Z M9,14 L9,14.4 M12,12.5 L12,12.9 M15,14.5 L15,14.9 M12,15.5 L12,15.9";
+        public const string Eye = "M2.5,12 C5,7 9,5 12,5 C15,5 19,7 21.5,12 C19,17 15,19 12,19 C9,19 5,17 2.5,12 Z M12,9 A3,3 0 1 0 12.01,9";
+        public const string Redo = "M15,7 L20,12 L15,17 M20,12 L9,12 A5,5 0 0 0 9,22";
+        public const string Boundary = "M4,4 L20,4 L20,20 L4,20 Z M8,8 L16,8 L16,16 L8,16 Z";
+        public const string Levels = "M4,8 L20,8 M4,13 L20,13 M4,18 L20,18 M7,4 L7,20";
         public const string Sync = "M19.5,10 A8,8 0 0 0 5.5,7.5 M4.5,3.5 L5,8 L9.5,7.5 M4.5,14 A8,8 0 0 0 18.5,16.5 M19.5,20.5 L19,16 L14.5,16.5";
         public const string Sliders = "M4,7 L20,7 M4,17 L20,17 M9,4.5 L9,9.5 M15,14.5 L15,19.5";
         public const string Undo = "M9,7 L4,12 L9,17 M4,12 L15,12 A5,5 0 0 1 15,22";
