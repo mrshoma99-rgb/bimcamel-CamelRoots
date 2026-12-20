@@ -13,6 +13,10 @@ namespace CamelRoots.Core.Frame
         ToCreate = 2,
         /// <summary>Marked for deletion; Apply deletes it.</summary>
         ToDelete = 3,
+        /// <summary>Its source changed since it was written; Apply updates it.</summary>
+        Outdated = 4,
+        /// <summary>Its source is gone; it cannot be updated.</summary>
+        Missing = 5,
     }
 
     /// <summary>The footer counts of a staging grid.</summary>

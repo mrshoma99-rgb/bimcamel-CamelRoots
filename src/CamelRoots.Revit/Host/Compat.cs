@@ -196,5 +196,15 @@ namespace CamelRoots.Host
 #else
             "2020";
 #endif
+
+        /// <summary>Image import options; 2021 added the source and relative-path arguments.</summary>
+        public static ImageTypeOptions ImageOptions(string path)
+        {
+#if REVIT2021_OR_GREATER
+            return new ImageTypeOptions(path, false, ImageTypeSource.Import);
+#else
+            return new ImageTypeOptions(path);
+#endif
+        }
     }
 }

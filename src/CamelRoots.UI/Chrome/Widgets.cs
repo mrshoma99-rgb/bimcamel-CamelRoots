@@ -328,6 +328,8 @@ namespace CamelRoots.UI
                     Core.Frame.StageState.Modified => (Glyphs.Pencil, "AmberTx", "Edited: Apply writes it"),
                     Core.Frame.StageState.ToCreate => (Glyphs.Add, "Accent", "New: Apply creates it"),
                     Core.Frame.StageState.ToDelete => (Glyphs.Bin, "RedTx", "Apply deletes it"),
+                    Core.Frame.StageState.Outdated => (Glyphs.Sync, "Ok", "The file changed: Apply updates it"),
+                    Core.Frame.StageState.Missing => (Glyphs.Close, "RedTx", "The file is missing"),
                     _ => (Glyphs.Tick, "Ok", "As in the model"),
                 };
                 var g = Ui.Glyph(glyph, 13, brush);

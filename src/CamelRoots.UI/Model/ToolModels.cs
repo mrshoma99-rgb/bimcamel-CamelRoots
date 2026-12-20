@@ -433,12 +433,59 @@ namespace CamelRoots.Model
         List<KeyValuePair<string, long>> TextTypes();
         /// <summary>The text type's size on paper, mm.</summary>
         double TextSize(long textType);
-        /// <summary>Make a drafting view holding the table; returns its name.</summary>
-        string CreateTable(string viewName, TableLayout layout, long textType, int scale);
+        /// <summary>Tables imported earlier: views that carry a table link.</summary>
+        List<ImportedTable> ImportedTables();
+        /// <summary>The folder the project is saved in, for relative paths ("" when unsaved).</summary>
+        string ModelFolder();
+        /// <summary>Line style names (Lines subcategories).</summary>
+        List<string> LineStyleNames();
+        /// <summary>Whether the project has a legend view to copy; legends cannot be made from nothing.</summary>
+        bool HasLegendView();
+        /// <summary>Create or update each job's view in one transaction; sets each link's ViewId and FileTicks.</summary>
+        WriteResult ApplyTables(IReadOnlyList<TableJob> jobs, TableSettings settings, Action<double>? progress = null);
+        /// <summary>Copies of the views with their tables and links.</summary>
+        WriteResult DuplicateTableViews(IReadOnlyList<long> views);
+        WriteResult DeleteTableViews(IReadOnlyList<long> views);
+        /// <summary>Remove the link and keep the view as it is.</summary>
+        WriteResult UnlinkTables(IReadOnlyList<long> views);
+        /// <summary>Store changed links (path, auto sync…) on their views.</summary>
+        WriteResult SaveLinks(IReadOnlyList<TableLink> links);
         /// <summary>The project's key schedules, with their fields and current keys.</summary>
         List<KeyScheduleInfo> KeySchedules();
         /// <summary>Add and update key schedule rows in one transaction.</summary>
         WriteResult FillKeySchedule(long schedule, IReadOnlyList<KeyRow> rows, Action<double>? progress = null);
+    }
+
+    internal sealed class ImportedTable
+    {
+        public TableLink Link = new TableLink();
+        public string ViewName = "";
+        public bool OnSheet;
+    }
+
+    /// <summary>One row of Apply: the link, and the laid table or the image pages.</summary>
+    internal sealed class TableJob
+    {
+        public TableLink Link = new TableLink();
+        public StyledTable? Table;
+        public string FullPath = "";
+        public List<int> Pages = new List<int>();
+    }
+
+    /// <summary>The settings dialog: formatting, black and white, style mapping.</summary>
+    internal sealed class TableSettings
+    {
+        public bool AdvancedMapping = true;
+        public UpdateBehavior Update = UpdateBehavior.DataOnly;
+        public TextLineMode TextLines = TextLineMode.Keep;
+        public BackgroundMode Backgrounds = BackgroundMode.KeepGrays;
+        public bool SystemDecimal;
+        /// <summary>Excel border key to a Revit line style; missing or "" makes "CamelRoots &lt;key&gt;".</summary>
+        public Dictionary<string, string> LineMap = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>Excel font key to a text type id; missing or -1 makes "CamelRoots &lt;key&gt;".</summary>
+        public Dictionary<string, long> TextMap = new Dictionary<string, long>(StringComparer.Ordinal);
+        /// <summary>Without advanced mapping every text uses this type and every line Thin Lines.</summary>
+        public long PlainTextType = -1;
     }
 
     internal sealed class KeyScheduleInfo

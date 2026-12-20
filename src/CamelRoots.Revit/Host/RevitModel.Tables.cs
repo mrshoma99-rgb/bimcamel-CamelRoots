@@ -23,37 +23,6 @@ namespace CamelRoots.Host
             return p == null ? 0 : p.AsDouble() * MmPerFoot;
         }
 
-        public string CreateTable(string viewName, TableLayout layout, long textType, int scale)
-        {
-            var draftingType = new FilteredElementCollector(_doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>()
-                .FirstOrDefault(t => t.ViewFamily == ViewFamily.Drafting) ?? throw new InvalidOperationException("The project has no drafting view type.");
-            var taken = new HashSet<string>(new FilteredElementCollector(_doc).OfClass(typeof(ViewDrafting)).Cast<View>().Select(v => v.Name), StringComparer.OrdinalIgnoreCase);
-            var name = Core.Text.NamePattern.Unique(viewName, taken);
-
-            double F(double mm) => mm / MmPerFoot / scale;
-            using var t = Quiet("CamelRoots import table");
-            var view = ViewDrafting.Create(_doc, draftingType.Id);
-            view.Scale = scale;
-            view.Name = name;
-            var options = new TextNoteOptions(Compat.Id(textType))
-            {
-                HorizontalAlignment = HorizontalTextAlignment.Left,
-                VerticalAlignment = VerticalTextAlignment.Top,
-            };
-            foreach (var l in layout.Lines)
-            {
-                var a = new XYZ(F(l.X1), -F(l.Y1), 0);
-                var b = new XYZ(F(l.X2), -F(l.Y2), 0);
-                if (a.DistanceTo(b) < _doc.Application.ShortCurveTolerance) continue;
-                _doc.Create.NewDetailCurve(view, Line.CreateBound(a, b));
-            }
-            foreach (var c in layout.Texts)
-                TextNote.Create(_doc, view.Id, new XYZ(F(c.X), -F(c.Y), 0), c.Text, options);
-            t.Commit();
-            OpenLater(view.Id.Value());
-            return name;
-        }
-
         public List<ScheduleItem> Schedules() =>
             new FilteredElementCollector(_doc).OfClass(typeof(ViewSchedule)).Cast<ViewSchedule>()
                 .Where(s => !s.IsTemplate && !s.IsTitleblockRevisionSchedule && !s.IsInternalKeynoteSchedule)

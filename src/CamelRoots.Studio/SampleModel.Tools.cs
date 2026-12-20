@@ -414,7 +414,36 @@ namespace CamelRoots.Studio
 
         public double TextSize(long textType) => textType == 620002 ? 3.5 : 2.5;
 
-        public string CreateTable(string viewName, TableLayout layout, long textType, int scale) => viewName;
+        internal const string SampleFolder = @"C:\Projects\Riverside Tower";
+
+        public List<ImportedTable> ImportedTables() => new List<ImportedTable>
+        {
+            new ImportedTable { ViewName = "Door Types", OnSheet = true, Link = new TableLink { Path = @".\Tables\Door Types.xlsx", Relative = true, Source = TableSource.Excel, Sheet = "Doors", View = TableViewKind.Legend, AutoSync = true, FileTicks = SampleTicks, ViewId = 980001, ViewName = "Door Types" } },
+            new ImportedTable { ViewName = "Room Finishes", OnSheet = true, Link = new TableLink { Path = @".\Tables\Door Types.xlsx", Relative = true, Source = TableSource.Excel, Sheet = "Finishes", Region = RegionKind.Named, RegionName = "FinishTable", View = TableViewKind.Schedule, FileTicks = SampleTicks - 1, ViewId = 980002, ViewName = "Room Finishes" } },
+            new ImportedTable { ViewName = "General Notes", Link = new TableLink { Path = SampleFolder + @"\Notes\General Notes.pdf", Source = TableSource.Pdf, RegionName = "1-2", View = TableViewKind.Drafting, Dpi = 300, FileTicks = SampleTicks, ViewId = 980003, ViewName = "General Notes" } },
+            new ImportedTable { ViewName = "Client Logo", OnSheet = true, Link = new TableLink { Path = SampleFolder + @"\Images\Client Logo.png", Source = TableSource.Image, View = TableViewKind.Legend, Dpi = 150, FileTicks = SampleTicks, ViewId = 980004, ViewName = "Client Logo" } },
+        };
+
+        /// <summary>20 Nov 2026 09:41, the "last modified" of the sample files.</summary>
+        internal static readonly long SampleTicks = new DateTime(2026, 11, 20, 8, 41, 12, DateTimeKind.Utc).Ticks;
+
+        public string ModelFolder() => SampleFolder;
+
+        public List<string> LineStyleNames() => new List<string> { "Thin Lines", "Medium Lines", "Wide Lines", "<Hidden>", "<Overhead>", "Dash 1mm", "CamelRoots Thin" };
+
+        public bool HasLegendView() => true;
+
+        public WriteResult ApplyTables(IReadOnlyList<TableJob> jobs, TableSettings settings, Action<double>? progress = null)
+        {
+            long next = 980100;
+            foreach (var j in jobs) if (j.Link.ViewId < 0) j.Link.ViewId = next++;
+            return new WriteResult { Written = jobs.Count };
+        }
+
+        public WriteResult DuplicateTableViews(IReadOnlyList<long> views) => new WriteResult { Written = views.Count };
+        public WriteResult DeleteTableViews(IReadOnlyList<long> views) => new WriteResult { Written = views.Count };
+        public WriteResult UnlinkTables(IReadOnlyList<long> views) => new WriteResult { Written = views.Count };
+        public WriteResult SaveLinks(IReadOnlyList<TableLink> links) => new WriteResult { Written = links.Count };
 
         public List<KeyScheduleInfo> KeySchedules() => new List<KeyScheduleInfo>
         {

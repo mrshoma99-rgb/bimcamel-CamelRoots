@@ -30,6 +30,7 @@ namespace CamelRoots
             try
             {
                 CamelRoots.UI.ToolWindow.HostIsDark = Host.Compat.RevitIsDark;
+                application.ControlledApplication.DocumentOpened += SyncTables;
                 try { application.CreateRibbonTab(TabName); }
                 catch (Autodesk.Revit.Exceptions.ArgumentException) { /* another BIMCamel add-in made it */ }
 
@@ -124,7 +125,24 @@ namespace CamelRoots
             }
         }
 
-        public Result OnShutdown(UIControlledApplication application) => Result.Succeeded;
+        public Result OnShutdown(UIControlledApplication application)
+        {
+            application.ControlledApplication.DocumentOpened -= SyncTables;
+            return Result.Succeeded;
+        }
+
+        /// <summary>
+        /// Table Import's Auto Sync: when a project opens, tables whose files changed are rewritten.
+        /// A project with no imported tables costs one schema lookup.
+        /// </summary>
+        private static void SyncTables(object sender, Autodesk.Revit.DB.Events.DocumentOpenedEventArgs e)
+        {
+            var doc = e.Document;
+            if (doc == null || doc.IsFamilyDocument || doc.IsLinked || doc.IsReadOnly) return;
+            if (Autodesk.Revit.DB.ExtensibleStorage.Schema.Lookup(Host.RevitModel.TableLinkSchema) == null) return;
+            try { new Host.RevitModel(new Autodesk.Revit.UI.UIDocument(doc)).AutoSyncTables(CamelRoots.Tools.TableImportWindow.SharedSettings); }
+            catch (Exception) { /* a sync problem never blocks opening the project */ }
+        }
 
         private static void Add(RibbonPanel panel, string id, string text, Type command, string glyph, string family, string tip, string longTip)
         {

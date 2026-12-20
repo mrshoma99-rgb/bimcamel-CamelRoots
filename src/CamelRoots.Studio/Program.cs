@@ -80,7 +80,10 @@ namespace CamelRoots.Studio
             ("family-editor-rename", "Family Editor: rename parameters", FamilyEditorRename),
             ("project-standards", "Project Standards", ProjectStandards),
             ("project-standards-modify", "Project Standards: modify names", ProjectStandardsModify),
-            ("table-import-key", "Table Import: into a key schedule", TableImportKey),
+            ("table-import-sync", "Table Import: a file changed", () => TableImportDemo(true)),
+            ("table-import-settings", "Table Import: settings", () => TableImportSettings(0)),
+            ("table-import-lines", "Table Import: line styles", () => TableImportSettings(1)),
+            ("table-import-texts", "Table Import: text styles", () => TableImportSettings(2)),
             ("model-audit", "Model Audit: unused families", ModelAudit),
             ("model-audit-warnings", "Model Audit: warnings", ModelAuditWarnings),
             ("ids-checker", "IDS Checker: results", IdsChecker),
@@ -383,39 +386,27 @@ namespace CamelRoots.Studio
             return w;
         }
 
-        private static Window TableImport()
+        private static Window TableImport() => TableImportDemo(false);
+
+        private static Window TableImportDemo(bool synced)
         {
-            var w = new TableImportWindow(NoSelection(), IntPtr.Zero);
-            var rows = new List<string?[]>
-            {
-                new string?[] { "Door type", "Leaf width", "Leaf height", "Fire rating", "Ironmongery set", "Finish" },
-                new string?[] { "D01 Single flush", "926", "2040", "FD30", "IS-01", "Painted white" },
-                new string?[] { "D02 Single flush vision", "926", "2040", "FD30S", "IS-02", "Painted white" },
-                new string?[] { "D03 Double glass", "2 x 826", "2340", "", "IS-05", "Anodised aluminium" },
-                new string?[] { "D04 Riser door", "626", "2040", "FD60", "IS-09", "Primed" },
-                new string?[] { "D05 Plant room double", "2 x 926", "2340", "FD60", "IS-07", "Steel, powder coated" },
-                new string?[] { "D06 WC cubicle", "700", "1900", "", "Cubicle set", "Laminate" },
-            };
-            w.LoadRows("Door Types", rows);
+            var w = new TableImportWindow(NoSelection(), IntPtr.Zero) { Demoing = true };
+            var folder = SampleModel.SampleFolder;
+            var doors = folder + @"\Tables\Door Types.xlsx";
+            var windows = folder + @"\Tables\Window Schedule.xlsx";
+            var changed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { doors };
+            w.TicksOverride = p => changed.Contains(p) && synced ? SampleModel.SampleTicks + TimeSpan.FromDays(3).Ticks : SampleModel.SampleTicks + (p == windows ? TimeSpan.FromHours(2).Ticks : 0);
+            w.UseBook(doors, DemoBooks.DoorTypes(), w.TicksOverride(doors));
+            w.UseBook(windows, DemoBooks.Windows(), w.TicksOverride(windows));
+            w.AddFiles(new[] { windows, folder + @"\Tables\Area Summary.csv", folder + @"\Notes\Fire Strategy.pdf" });
+            if (synced) w.DemoSync();
             return w;
         }
 
-        private static Window TableImportKey()
+        private static Window TableImportSettings(int page)
         {
-            var w = new TableImportWindow(NoSelection(), IntPtr.Zero);
-            w.LoadRows("Room finishes", new List<string?[]>
-            {
-                new string?[] { "Key Name", "Floor Finish", "Base Finish", "Wall Finish", "Ceiling Finish", "Notes" },
-                new string?[] { "Office", "Carpet tile", "Timber skirting", "Paint, white", "Mineral fibre tile", "" },
-                new string?[] { "Corridor", "Vinyl sheet", "Vinyl coved", "Paint, grey", "Plasterboard", "Durable paint" },
-                new string?[] { "Toilet", "Ceramic tile", "Ceramic coved", "Ceramic tile", "Moisture-resistant board", "" },
-                new string?[] { "Meeting", "Carpet tile", "Timber skirting", "Acoustic panel", "Mineral fibre tile", "" },
-                new string?[] { "Plant", "Sealed concrete", "None", "Fair-faced block", "Exposed soffit", "" },
-                new string?[] { "", "Vinyl sheet", "", "", "", "" },
-            });
-            var into = Find<RadioButton>(w, r => (r.Content as string) == "A key schedule");
-            if (into != null) into.IsChecked = true;
-            return w;
+            var w = (TableImportWindow)TableImportDemo(false);
+            return w.SettingsDialog(false, page);
         }
 
         private static Window PointsExport()
