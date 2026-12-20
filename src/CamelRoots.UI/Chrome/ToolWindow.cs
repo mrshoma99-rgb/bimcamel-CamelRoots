@@ -121,6 +121,8 @@ namespace CamelRoots.UI
                 brand.Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
                 sub.Visibility = ActualWidth < 980 ? Visibility.Collapsed : Visibility.Visible;
                 progressBox.Width = ActualWidth < 1000 ? 130 : 212;
+                // In a small tool window the profiles give way, so the tool name always reads whole.
+                profiles.Visibility = ActualWidth < 720 ? Visibility.Collapsed : Visibility.Visible;
             };
 
             var stripBg = new Border { Child = strip };

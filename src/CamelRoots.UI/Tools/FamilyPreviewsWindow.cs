@@ -54,6 +54,9 @@ namespace CamelRoots.Tools
 
         internal void DemoTab(int i) => ShowTab(i);
 
+        internal void DemoOverride(string view, string display, string detail, params string[] categories) =>
+            _overrides.Add(new OverrideRow(new ThumbOverride { Categories = categories.ToList(), Look = new ThumbAppearance { ViewType = view, DisplayStyle = display, DetailLevel = detail } }));
+
         private static ThumbnailSettings Load()
         {
             try { return File.Exists(FilePath) ? ThumbnailSettings.Parse(File.ReadAllText(FilePath)) : new ThumbnailSettings(); }
@@ -118,7 +121,9 @@ namespace CamelRoots.Tools
                 Ui.Button("", () => { var r = new OverrideRow(new ThumbOverride()); _overrides.Add(r); PickCategories(r); }, glyph: Glyphs.Add, tip: "Add an override"),
                 Ui.Button("", () => { if (grid.SelectedItem is OverrideRow r) PickCategories(r); }, glyph: Glyphs.Pencil, tip: "Choose the categories of the selected override"),
                 Ui.Button("", () => { foreach (var r in grid.SelectedItems.OfType<OverrideRow>().ToList()) _overrides.Remove(r); }, glyph: Glyphs.Bin, tip: "Delete the selected overrides"));
-            var overrides = Widgets.Fill(grid, bar, Ui.Muted("The first override whose categories include the family's category is used; others use the defaults above."));
+            var note = Ui.Muted("The first override whose categories include the family's category is used; others use the defaults above.");
+            note.Margin = new Thickness(0, 0, 0, 8);
+            var overrides = Widgets.Fill(grid, bar, note);
             return Widgets.Fill(overrides, defaults);
         }
 
@@ -186,7 +191,7 @@ namespace CamelRoots.Tools
             var output = Ui.Field(_s.OutputFolder, "Folder for the updated families");
             output.TextChanged += (s, e) => _s.OutputFolder = output.Text.Trim();
             var outputRow = FolderRow(output, "Folder for the updated families");
-            var inPlace = Ui.Check("Save updated families in the same source location (with a backup)", _s.SaveInPlace, v => { _s.SaveInPlace = v; outputRow.IsEnabled = !v; });
+            var inPlace = Ui.Check("Save in the source location (with a backup)", _s.SaveInPlace, v => { _s.SaveInPlace = v; outputRow.IsEnabled = !v; });
             outputRow.IsEnabled = !_s.SaveInPlace;
             var kind = Ui.Segments(new[] { "Load from folder", "Update opened families" }, _openFamilies ? 1 : 0, i =>
             {

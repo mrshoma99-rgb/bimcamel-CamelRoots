@@ -69,7 +69,9 @@ namespace CamelRoots.Tools
                 s => { MeasureSession.Unit = Enum.GetValues(typeof(LengthUnit)).Cast<LengthUnit>().First(u => MeasureCalc.UnitName(u) == s); Show(); }, 140);
             var decimals = Ui.Combo(new[] { "0", "1", "2", "3", "4" }, MeasureSession.Decimals.ToString(CultureInfo.InvariantCulture),
                 s => { MeasureSession.Decimals = int.Parse(s, CultureInfo.InvariantCulture); Show(); }, 70);
-            var unitRow = Widgets.Row(Ui.Labelled("Units", units, 50), Ui.Labelled("Decimals", decimals, 70));
+            var unitsField = Ui.Labelled("Units", units, 56);
+            if (unitsField is FrameworkElement uf) uf.Margin = new Thickness(0, 0, 24, 0);
+            var unitRow = Widgets.Row(unitsField, Ui.Labelled("Decimals", decimals, 70));
             unitRow.Margin = new Thickness(0, 10, 0, 0);
             origin.Margin = new Thickness(0, 10, 0, 0);
             SetBody(Widgets.Stack(pickRow, grid, origin, unitRow));

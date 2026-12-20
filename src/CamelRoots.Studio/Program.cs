@@ -501,6 +501,8 @@ namespace CamelRoots.Studio
         private static Window FamilyPreviews()
         {
             var w = new FamilyPreviewsWindow(NoSelection(), IntPtr.Zero);
+            w.DemoOverride("Front", "Hidden Line", "Medium", "Doors", "Windows");
+            w.DemoOverride("3D View: Front, Left", "Shaded", "Fine", "Furniture");
             return w;
         }
 
