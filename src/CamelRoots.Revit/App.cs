@@ -112,6 +112,9 @@ namespace CamelRoots
                     "Pick a reference viewport, tick the others, choose the point that lines up. One undo step.");
                 Add(views, "RevisionCleanup", "Revision\nCleanup", typeof(Commands.RevisionCleanupCommand), Glyphs.Bin, "Fam.Views",
                     "Delete revision clouds in bulk.", "Optionally keep their revisions on the sheets, so revision schedules don't change.");
+                Add(views, "CadLayers", "CAD\nLayers", typeof(Commands.CadLayersCommand), Glyphs.Hide, "Fam.Views",
+                    "Show, hide and recolour the layers of imported and linked CAD, and trace them into Revit lines.",
+                    "Tracing draws the ticked layers as detail lines in a legend or drafting view, with a line style per layer or per shape.");
                 Add(views, "BatchExport", "Batch\nExport", typeof(Commands.BatchExportCommand), Glyphs.BatchExport, "Fam.Views",
                     "Export sheets and views to PDF, DWG, DWF, DGN, images, IFC and NWC in one run.",
                     "File names from tokens with sheet parameters, combined or separate PDFs, saved export setups, Revit print sets.");

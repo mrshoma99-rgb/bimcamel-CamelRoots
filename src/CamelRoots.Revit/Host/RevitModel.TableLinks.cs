@@ -177,23 +177,34 @@ namespace CamelRoots.Host
             switch (link.View)
             {
                 case TableViewKind.Legend:
-                    var source = AnyLegend() ?? throw new InvalidOperationException("Revit makes a legend only as a copy of another; the project has none.");
-                    view = (View)_doc.GetElement(source.Duplicate(ViewDuplicateOption.Duplicate));
-                    // A plain duplicate of a legend keeps its components; the table starts empty.
-                    var inside = new FilteredElementCollector(_doc, view.Id).WhereElementIsNotElementType().ToElementIds();
-                    if (inside.Count > 0) _doc.Delete(inside);
+                    view = NewDetailView(legend: true);
                     break;
                 case TableViewKind.Schedule:
                     view = ViewSchedule.CreateKeySchedule(_doc, new ElementId(BuiltInCategory.OST_Rooms));
                     break;
                 default:
-                    var type = new FilteredElementCollector(_doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>()
-                        .FirstOrDefault(x => x.ViewFamily == ViewFamily.Drafting) ?? throw new InvalidOperationException("The project has no drafting view type.");
-                    view = ViewDrafting.Create(_doc, type.Id);
+                    view = NewDetailView(legend: false);
                     break;
             }
             TryName(view, link.ViewName.Length > 0 ? link.ViewName : "Imported Table");
             return view;
+        }
+
+        /// <summary>An empty legend (Revit makes one only as a copy of another) or a new drafting view.</summary>
+        private View NewDetailView(bool legend)
+        {
+            if (legend)
+            {
+                var source = AnyLegend() ?? throw new InvalidOperationException("Revit makes a legend only as a copy of another; the project has none.");
+                var view = (View)_doc.GetElement(source.Duplicate(ViewDuplicateOption.Duplicate));
+                // A plain duplicate of a legend keeps its components; the new view starts empty.
+                var inside = new FilteredElementCollector(_doc, view.Id).WhereElementIsNotElementType().ToElementIds();
+                if (inside.Count > 0) _doc.Delete(inside);
+                return view;
+            }
+            var type = new FilteredElementCollector(_doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>()
+                .FirstOrDefault(x => x.ViewFamily == ViewFamily.Drafting) ?? throw new InvalidOperationException("The project has no drafting view type.");
+            return ViewDrafting.Create(_doc, type.Id);
         }
 
         private void TryName(View view, string name)

@@ -419,6 +419,46 @@ namespace CamelRoots.Model
         List<long> StyleUsers(Core.Styles.StyleKind kind, long id);
     }
 
+    // ── CAD Layers ──
+
+    internal sealed class CadLayerInfo
+    {
+        /// <summary>The layer's sub-category of the import's category.</summary>
+        public long Id;
+        public string Name = "";
+        public string Color = "";
+        /// <summary>Shown in the active view.</summary>
+        public bool Visible = true;
+        /// <summary>How many of each shape the layer holds, for the tracing list.</summary>
+        public Dictionary<Core.Cad.CadShape, int> Shapes = new Dictionary<Core.Cad.CadShape, int>();
+    }
+
+    internal sealed class CadLinkInfo
+    {
+        /// <summary>The import instance.</summary>
+        public long Id;
+        public string Name = "";
+        public bool IsLinked;
+        public List<CadLayerInfo> Layers = new List<CadLayerInfo>();
+    }
+
+    internal interface ICadModel
+    {
+        /// <summary>Every CAD import and link, with its layers. Shape counts are read only with shapes on (it walks geometry).</summary>
+        List<CadLinkInfo> CadLinks(bool shapes);
+        /// <summary>Show or hide layers in the active view.</summary>
+        WriteResult SetLayersVisible(IReadOnlyList<long> layers, bool visible);
+        /// <summary>A layer's colour for the whole project ("#RRGGBB").</summary>
+        WriteResult SetLayerColor(long layer, string color);
+        /// <summary>Legends (or drafting views) to draw into instead of a new view.</summary>
+        List<(long Id, string Name)> TraceTargets(bool legend);
+        /// <summary>
+        /// Draw the CAD's ticked layers as detail lines in a legend or drafting view: a new one named newName,
+        /// or the existing target. byShape maps by shape instead of by layer.
+        /// </summary>
+        WriteResult TraceCad(long cad, IReadOnlyCollection<string> layers, Core.Cad.TracingMap map, bool byShape, bool legend, long target, string newName);
+    }
+
     // ── Sheet Maker: revisions ──
 
     internal sealed class RevisionItem

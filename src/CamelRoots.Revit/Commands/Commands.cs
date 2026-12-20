@@ -134,6 +134,12 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class CadLayersCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new CadLayersWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class RevisionCleanupCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new RevisionCleanupWindow(m, owner));

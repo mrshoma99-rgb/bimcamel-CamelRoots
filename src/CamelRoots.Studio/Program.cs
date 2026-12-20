@@ -104,6 +104,8 @@ namespace CamelRoots.Studio
             ("model-purge-open", "Model Purge: groups open", PurgeOpen),
             ("model-purge-confirm", "Model Purge: type DELETE", PurgeConfirm),
             ("revision-cleanup", "Revision Cleanup", RevisionCleanup),
+            ("cad-layers", "CAD Layers: manage layers", () => new CadLayersWindow(NoSelection(), IntPtr.Zero)),
+            ("cad-tracing", "CAD Layers: tracing", CadTracing),
             ("style-merge", "Style Merge: line styles", () => StyleMerge(Core.Styles.StyleKind.LineStyles)),
             ("style-merge-text", "Style Merge: text styles", () => StyleMerge(Core.Styles.StyleKind.TextStyles)),
             ("style-merge-families", "Style Merge: families", () => StyleMerge(Core.Styles.StyleKind.Families)),
@@ -431,6 +433,20 @@ namespace CamelRoots.Studio
             if (kind == Core.Styles.StyleKind.LineStyles) { rows[7].Replace = "<Thin Lines>"; rows[9].Replace = "Overhead"; rows[4].Replace = "<Thin Lines>"; }
             if (kind == Core.Styles.StyleKind.TextStyles) { rows[1].Replace = "2.5mm Arial"; rows[2].Replace = "2.5mm Arial"; }
             if (kind == Core.Styles.StyleKind.Families) { rows.First(r => r.Name == "Single-Flush 2").Replace = "Single-Flush"; }
+            return w;
+        }
+
+        private static Window CadTracing()
+        {
+            var w = new CadLayersWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTab(1);
+            var grid = FindChild<System.Windows.Controls.DataGrid>(w);
+            if (grid?.ItemsSource is System.Collections.IEnumerable rows)
+            {
+                var styles = new[] { "Medium Lines", "", "Thin Lines", "Wide Lines", "Thin Lines", "Dash 1mm" };
+                int i = 0;
+                foreach (var r in rows) if (r is CadLayersWindow.TraceRow t && i < styles.Length) { if (styles[i].Length > 0) t.Style = styles[i]; i++; }
+            }
             return w;
         }
 
