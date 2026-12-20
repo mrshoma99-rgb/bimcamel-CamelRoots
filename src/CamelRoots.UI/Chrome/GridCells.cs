@@ -16,8 +16,11 @@ namespace CamelRoots.UI
             if (selected != null) f.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(selected) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
             if (enabled != null) f.SetBinding(UIElement.IsEnabledProperty, new Binding(enabled));
             f.SetValue(Control.FontSizeProperty, Ui.Small);
-            f.SetValue(FrameworkElement.HeightProperty, 24.0);
+            // Fits inside a standard grid row (Ui.RowHeight) with a pixel to spare above and
+            // below, so the field never runs past the row line.
+            f.SetValue(FrameworkElement.HeightProperty, Ui.RowHeight - 3);
             f.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 1, 2, 1));
+            f.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
             f.SetValue(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center);
             f.SetValue(Control.PaddingProperty, new Thickness(5, 0, 4, 0));
             f.SetValue(Control.TemplateProperty, Ui.PickTemplate());

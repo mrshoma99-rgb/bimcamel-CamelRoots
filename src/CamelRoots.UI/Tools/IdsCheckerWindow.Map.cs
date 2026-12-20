@@ -90,7 +90,7 @@ namespace CamelRoots.Tools
             bar.Children.Add(search);
 
             var grid = Ui.Grid(readOnly: false);
-            grid.RowHeight = 27;
+            grid.RowHeight = Ui.RowHeight;
             grid.ItemsSource = _maps;
             grid.SelectionMode = DataGridSelectionMode.Extended;
             grid.Columns.Add(ReadOnly(Ui.Column("Spec Id", "Id", 72)));
@@ -235,7 +235,7 @@ namespace CamelRoots.Tools
             var w = SmallWindow(940);
             w.Title = Tr.T("Create Parameters");
             var grid = Ui.Grid(readOnly: false);
-            grid.RowHeight = 27;
+            grid.RowHeight = Ui.RowHeight;
             grid.Height = 300;
             grid.ItemsSource = rows;
             grid.Columns.Add(GridCells.CheckColumn("", "Create", null));

@@ -233,7 +233,7 @@ namespace CamelRoots.Tools
             public string Label => Tr.T(Def.Label);
             public string Kind => Tr.T(Def.IsYesNo ? "Yes/No" : Def.IsLength || Def.Key == "Rotation" ? "Number" : "Text");
             public bool On { get => _on; set => Set(ref _on, value); }
-            public string Target { get => _target; set => Set(ref _target, value ?? Choices[0]); }
+            public string Target { get => _target; set => Set(ref _target, value != null && Choices.Contains(value) ? value : Choices[0]); }
         }
     }
 }

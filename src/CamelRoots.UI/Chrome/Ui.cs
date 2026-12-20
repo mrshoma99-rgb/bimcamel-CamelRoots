@@ -83,6 +83,9 @@ namespace CamelRoots.UI
 
         // ── Buttons ──────────────────────────────────────────────────────────
 
+        /// <summary>Height of a grid row; cell controls are sized to fit inside it.</summary>
+        public const double RowHeight = 23;
+
         public static Button Button(string caption, Action? onClick = null, Weight weight = Weight.Secondary, string? glyph = null, string? tip = null)
         {
             caption = Tr.T(caption);
@@ -689,7 +692,7 @@ namespace CamelRoots.UI
                 // No column is squeezed to a sliver; a grid that is too narrow scrolls sideways instead.
                 MinColumnWidth = 44,
                 BorderThickness = new Thickness(1),
-                RowHeight = 23,
+                RowHeight = RowHeight,
                 FontSize = Small,
                 EnableRowVirtualization = true,
                 EnableColumnVirtualization = true,
