@@ -1,0 +1,21 @@
+{
+  "id": "it-parameter-manager-add",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Parametri di progetto e condivisi in blocco",
+      "Detail": "needs 224 px wide, has 206",
+      "X": 241,
+      "Y": 18,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

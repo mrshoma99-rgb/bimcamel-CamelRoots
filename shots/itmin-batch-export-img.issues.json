@@ -1,0 +1,49 @@
+{
+  "id": "itmin-batch-export-img",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "RadioButton",
+      "Text": "Orizzontale",
+      "Detail": "shown 49x16 of 82x16",
+      "X": 202,
+      "Y": 267,
+      "W": 82,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Orizzontale",
+      "Detail": "shown 26x15 of 59x15",
+      "X": 225,
+      "Y": 267,
+      "W": 59,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "% della dimensione reale",
+      "Detail": "shown 124x15 of 131x15",
+      "X": 127,
+      "Y": 331,
+      "W": 131,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

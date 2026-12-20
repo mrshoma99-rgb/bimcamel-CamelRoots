@@ -1,0 +1,35 @@
+{
+  "id": "itmin-section-box",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox",
+      "Text": "Chiudi dopo l\u0027applicazione",
+      "Detail": "shown 702x11 of 702x16",
+      "X": 16,
+      "Y": 364,
+      "W": 702,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Chiudi dopo l\u0027applicazione",
+      "Detail": "shown 141x11 of 141x15",
+      "X": 39,
+      "Y": 364,
+      "W": 141,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "itmin-parameter-manager-create",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Elimina gruppo",
+      "Detail": "shown 23x15 of 81x15",
+      "X": 179,
+      "Y": 160,
+      "W": 81,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 491x26 of 600x26",
+      "X": 236,
+      "Y": 193,
+      "W": 600,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "fd6fc206-bf5d-444a-9fdc-05f939cf8d36",
+      "Detail": "needs 205 px wide, has 192",
+      "X": 528,
+      "Y": 224,
+      "W": 192,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "a1d72458-a3ec-4665-8de4-2536c6adf5c0",
+      "Detail": "needs 213 px wide, has 192",
+      "X": 528,
+      "Y": 250,
+      "W": 192,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "9f81a006-bd5e-4c32-b9e6-c66dd35ef38c",
+      "Detail": "needs 213 px wide, has 192",
+      "X": 528,
+      "Y": 276,
+      "W": 192,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

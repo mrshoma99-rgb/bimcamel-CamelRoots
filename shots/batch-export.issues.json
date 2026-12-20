@@ -1,0 +1,21 @@
+{
+  "id": "batch-export",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Sheets and views to PDF, CAD, NWC, IFC and images",
+      "Detail": "needs 278 px wide, has 258",
+      "X": 190,
+      "Y": 18,
+      "W": 258,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

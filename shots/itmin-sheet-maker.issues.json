@@ -1,0 +1,35 @@
+{
+  "id": "itmin-sheet-maker",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 700x30 of 878x30",
+      "X": 17,
+      "Y": 191,
+      "W": 878,
+      "H": 30,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Elevations \u0026 Sections",
+      "Detail": "needs 113 px wide, has 74",
+      "X": 635,
+      "Y": 356,
+      "W": 74,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

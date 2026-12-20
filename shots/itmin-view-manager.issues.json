@@ -1,0 +1,35 @@
+{
+  "id": "itmin-view-manager",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Selezionati 3 di 39 \u00B7 Invariati 34 \u00B7 Modificati 1 \u00B7 Da cr...",
+      "Detail": "shown 374x15 of 515x15",
+      "X": 16,
+      "Y": 407,
+      "W": 515,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 700x26 of 803x26",
+      "X": 17,
+      "Y": 191,
+      "W": 803,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

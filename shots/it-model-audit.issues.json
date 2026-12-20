@@ -1,0 +1,21 @@
+{
+  "id": "it-model-audit",
+  "width": 1028,
+  "height": 641,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Famiglie inutilizzate, viste sciolte e avvisi in un unico report",
+      "Detail": "needs 310 px wide, has 258",
+      "X": 189,
+      "Y": 18,
+      "W": 258,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

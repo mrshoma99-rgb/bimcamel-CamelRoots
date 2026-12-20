@@ -1,0 +1,49 @@
+{
+  "id": "family-editor-import",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Family Library / Lighting Fixtures",
+      "Detail": "needs 172 px wide, has 138",
+      "X": 79,
+      "Y": 310,
+      "W": 138,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "C:\\BIMCamel\\Family Library\\Lighting Fixtures",
+      "Detail": "needs 242 px wide, has 204",
+      "X": 799,
+      "Y": 382,
+      "W": 204,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "C:\\BIMCamel\\Family Library\\Lighting Fixtures",
+      "Detail": "needs 242 px wide, has 204",
+      "X": 799,
+      "Y": 408,
+      "W": 204,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

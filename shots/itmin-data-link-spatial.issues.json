@@ -1,0 +1,91 @@
+{
+  "id": "itmin-data-link-spatial",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "Button",
+      "Text": "Spaziali",
+      "Detail": "shown 33x33 of 64x33",
+      "X": 479,
+      "Y": 61,
+      "W": 64,
+      "H": 33,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Spaziali",
+      "Detail": "shown 23x17 of 44x17",
+      "X": 489,
+      "Y": 69,
+      "W": 44,
+      "H": 17,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "PARAMETRI DISPONIBILI",
+      "Detail": "needs 121 px wide, has 21",
+      "X": 350,
+      "Y": 142,
+      "W": 21,
+      "H": 13,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 127x26 of 206x26",
+      "X": 351,
+      "Y": 213,
+      "W": 206,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "PARAMETRI SELEZIONATI",
+      "Detail": "needs 124 px wide, has 21",
+      "X": 599,
+      "Y": 142,
+      "W": 21,
+      "H": 13,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 127x26 of 206x26",
+      "X": 600,
+      "Y": 213,
+      "W": 206,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

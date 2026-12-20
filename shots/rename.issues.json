@@ -1,0 +1,35 @@
+{
+  "id": "rename",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "M_Concrete-Rectangular-Column",
+      "Detail": "needs 180 px wide, has 119",
+      "X": 59,
+      "Y": 378,
+      "W": 119,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "BC_M_Concrete Rectangular Column",
+      "Detail": "needs 196 px wide, has 119",
+      "X": 192,
+      "Y": 378,
+      "W": 119,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

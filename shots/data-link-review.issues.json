@@ -1,0 +1,91 @@
+{
+  "id": "data-link-review",
+  "width": 984,
+  "height": 601,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Windows",
+      "Detail": "shown 106x4 of 106x15",
+      "X": 23,
+      "Y": 411,
+      "W": 106,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "4",
+      "Detail": "shown 36x4 of 36x15",
+      "X": 143,
+      "Y": 411,
+      "W": 36,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "310313",
+      "Detail": "shown 146x4 of 146x15",
+      "X": 193,
+      "Y": 411,
+      "W": 146,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Mark",
+      "Detail": "shown 156x4 of 156x15",
+      "X": 353,
+      "Y": 411,
+      "W": 156,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "3",
+      "Detail": "shown 206x4 of 206x15",
+      "X": 523,
+      "Y": 411,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "W-103",
+      "Detail": "shown 206x4 of 206x15",
+      "X": 743,
+      "Y": 411,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

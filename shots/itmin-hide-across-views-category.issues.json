@@ -1,0 +1,49 @@
+{
+  "id": "itmin-hide-across-views-category",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Il modello di vista controlla le categorie",
+      "Detail": "needs 207 px wide, has 186",
+      "X": 523,
+      "Y": 322,
+      "W": 186,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Il modello di vista controlla le categorie",
+      "Detail": "needs 207 px wide, has 186",
+      "X": 523,
+      "Y": 348,
+      "W": 186,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x1 of 16x16",
+      "X": 27,
+      "Y": 373,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

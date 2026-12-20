@@ -1,0 +1,35 @@
+{
+  "id": "it-batch-export-format",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Visualizza collegamenti in blu (solo stampe a colori)",
+      "Detail": "shown 256x15 of 272x15",
+      "X": 713,
+      "Y": 213,
+      "W": 272,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "I bordi delle regioni mascherano le linee coincidenti",
+      "Detail": "shown 256x15 of 272x15",
+      "X": 713,
+      "Y": 345,
+      "W": 272,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

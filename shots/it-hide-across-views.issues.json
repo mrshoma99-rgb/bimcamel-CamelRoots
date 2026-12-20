@@ -1,0 +1,91 @@
+{
+  "id": "it-hide-across-views",
+  "width": 1028,
+  "height": 641,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Nascondi la selezione in molte viste insieme",
+      "Detail": "needs 231 px wide, has 216",
+      "X": 231,
+      "Y": 18,
+      "W": 216,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x8 of 16x16",
+      "X": 27,
+      "Y": 566,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "2 Office - Elevation A",
+      "Detail": "shown 414x7 of 414x15",
+      "X": 59,
+      "Y": 567,
+      "W": 414,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Elevation",
+      "Detail": "shown 126x7 of 126x15",
+      "X": 487,
+      "Y": 567,
+      "W": 126,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "",
+      "Detail": "shown 166x7 of 166x15",
+      "X": 627,
+      "Y": 567,
+      "W": 166,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "",
+      "Detail": "shown 186x7 of 186x15",
+      "X": 807,
+      "Y": 567,
+      "W": 186,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

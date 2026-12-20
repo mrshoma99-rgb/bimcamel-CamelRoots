@@ -1,0 +1,21 @@
+{
+  "id": "dark-it-sheet-maker-revisions",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Svuota le modifiche in attesa",
+      "Detail": "shown 52x15 of 152x15",
+      "X": 701,
+      "Y": 117,
+      "W": 152,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

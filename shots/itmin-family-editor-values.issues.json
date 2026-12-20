@@ -1,0 +1,91 @@
+{
+  "id": "itmin-family-editor-values",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "Button",
+      "Text": "Rinomina parametri",
+      "Detail": "shown 7x33 of 140x33",
+      "X": 505,
+      "Y": 61,
+      "W": 140,
+      "H": 33,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Single-Flush Vision",
+      "Detail": "needs 100 px wide, has 84",
+      "X": 79,
+      "Y": 310,
+      "W": 84,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x13 of 16x16",
+      "X": 27,
+      "Y": 361,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Troffer",
+      "Detail": "shown 84x12 of 84x15",
+      "X": 79,
+      "Y": 362,
+      "W": 84,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Lighting Fixtures",
+      "Detail": "shown 116x12 of 116x15",
+      "X": 177,
+      "Y": 362,
+      "W": 116,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "2",
+      "Detail": "shown 56x12 of 56x15",
+      "X": 307,
+      "Y": 362,
+      "W": 56,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

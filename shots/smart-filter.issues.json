@@ -1,0 +1,21 @@
+{
+  "id": "smart-filter",
+  "width": 1028,
+  "height": 741,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Find elements by category, parameter, room or level",
+      "Detail": "needs 275 px wide, has 267",
+      "X": 181,
+      "Y": 18,
+      "W": 267,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

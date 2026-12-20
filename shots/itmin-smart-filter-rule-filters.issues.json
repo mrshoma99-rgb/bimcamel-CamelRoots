@@ -1,0 +1,91 @@
+{
+  "id": "itmin-smart-filter-rule-filters",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 368x26 of 520x26",
+      "X": 359,
+      "Y": 177,
+      "W": 520,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader",
+      "Text": "Nome tipo",
+      "Detail": "shown 108x26 of 140x26",
+      "X": 619,
+      "Y": 177,
+      "W": 140,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "1830 x 2134mm",
+      "Detail": "shown 102x15 of 126x15",
+      "X": 625,
+      "Y": 208,
+      "W": 126,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "0864 x 2032mm",
+      "Detail": "shown 102x15 of 126x15",
+      "X": 625,
+      "Y": 234,
+      "W": 126,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "0915 x 2134mm",
+      "Detail": "shown 102x15 of 126x15",
+      "X": 625,
+      "Y": 260,
+      "W": 126,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "0915 x 2134mm",
+      "Detail": "shown 102x15 of 126x15",
+      "X": 625,
+      "Y": 286,
+      "W": 126,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

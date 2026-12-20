@@ -1,0 +1,35 @@
+{
+  "id": "data-link-linked",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Assembly Code",
+      "Detail": "needs 82 px wide, has 79",
+      "X": 393,
+      "Y": 297,
+      "W": 79,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Type Comments",
+      "Detail": "needs 87 px wide, has 79",
+      "X": 393,
+      "Y": 427,
+      "W": 79,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "dark-point-cloud-manager",
+  "width": 364,
+  "height": 749,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Dimensione punto",
+      "Detail": "needs 98 px wide, has 84",
+      "X": 30,
+      "Y": 362.21000000000004,
+      "W": 84,
+      "H": 15.96,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Superiore",
+      "Detail": "shown 50x8 of 50x16",
+      "X": 30,
+      "Y": 740.9250000000001,
+      "W": 50,
+      "H": 15.96,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Superiore",
+      "Detail": "needs 51 px wide, has 50",
+      "X": 30,
+      "Y": 740.9250000000001,
+      "W": 50,
+      "H": 15.96,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBox",
+      "Text": "0 mm",
+      "Detail": "shown 90x18 of 90x35",
+      "X": 80,
+      "Y": 731.26,
+      "W": 90,
+      "H": 35.290000000000006,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Inferiore",
+      "Detail": "shown 60x8 of 60x16",
+      "X": 170,
+      "Y": 740.9250000000001,
+      "W": 60,
+      "H": 15.96,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBox",
+      "Text": "0 mm",
+      "Detail": "shown 90x18 of 90x35",
+      "X": 230,
+      "Y": 731.26,
+      "W": 90,
+      "H": 35.290000000000006,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

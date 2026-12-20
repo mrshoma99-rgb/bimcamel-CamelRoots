@@ -1,0 +1,91 @@
+{
+  "id": "itmin-project-standards-modify",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "Button",
+      "Text": "Avanti",
+      "Detail": "shown 123x4 of 123x32",
+      "X": 441,
+      "Y": 371,
+      "W": 123,
+      "H": 32,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "Button",
+      "Text": "Tutti",
+      "Detail": "shown 123x4 of 123x32",
+      "X": 570,
+      "Y": 371,
+      "W": 123,
+      "H": 32,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x12 of 16x15",
+      "X": 43,
+      "Y": 337,
+      "W": 16,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x12 of 16x16",
+      "X": 59,
+      "Y": 337,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Casement 3x3",
+      "Detail": "shown 242x12 of 242x15",
+      "X": 83,
+      "Y": 337,
+      "W": 242,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "",
+      "Detail": "shown 66x11 of 66x15",
+      "X": 331,
+      "Y": 338,
+      "W": 66,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

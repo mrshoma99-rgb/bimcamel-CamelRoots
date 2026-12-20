@@ -1,0 +1,35 @@
+{
+  "id": "it-batch-export-ifc",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Includi la quota IfcSite nel posizionamento del sito",
+      "Detail": "shown 256x15 of 265x15",
+      "X": 713,
+      "Y": 279,
+      "W": 265,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Salva il GUID IFC in un parametro dopo l\u0027esportazione",
+      "Detail": "shown 256x15 of 281x15",
+      "X": 713,
+      "Y": 301,
+      "W": 281,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

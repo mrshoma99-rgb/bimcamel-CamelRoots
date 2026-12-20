@@ -1,0 +1,77 @@
+{
+  "id": "view-manager-range",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 994x26 of 1007x26",
+      "X": 17,
+      "Y": 189,
+      "W": 1007,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "The view depth is above the bottom.",
+      "Detail": "needs 193 px wide, has 136",
+      "X": 867,
+      "Y": 246,
+      "W": 136,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "The view depth is above the bottom.",
+      "Detail": "needs 193 px wide, has 136",
+      "X": 867,
+      "Y": 324,
+      "W": 136,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "The view depth is above the bottom.",
+      "Detail": "needs 193 px wide, has 136",
+      "X": 867,
+      "Y": 402,
+      "W": 136,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "The view depth is above the bottom.",
+      "Detail": "needs 193 px wide, has 136",
+      "X": 867,
+      "Y": 480,
+      "W": 136,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

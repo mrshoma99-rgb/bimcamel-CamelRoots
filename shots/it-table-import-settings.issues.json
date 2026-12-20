@@ -1,0 +1,21 @@
+{
+  "id": "it-table-import-settings",
+  "width": 624,
+  "height": 701.29,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Comportamento di aggiornamento",
+      "Detail": "needs 186 px wide, has 150",
+      "X": 29,
+      "Y": 105.98,
+      "W": 150,
+      "H": 15.96,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "it-table-import",
+  "width": 1028,
+  "height": 661,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Excel, CSV, PDF e immagini come viste Revit collegate",
+      "Detail": "needs 283 px wide, has 257",
+      "X": 190,
+      "Y": 18,
+      "W": 257,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 994x26 of 1648x26",
+      "X": 17,
+      "Y": 151,
+      "W": 1648,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader",
+      "Text": "Selezione regione / pagina",
+      "Detail": "shown 132x26 of 270x26",
+      "X": 879,
+      "Y": 151,
+      "W": 270,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridColumnHeader",
+      "Text": "Selezione regione / pagina",
+      "Detail": "shown 124x15 of 141x15",
+      "X": 887,
+      "Y": 156,
+      "W": 141,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "overlap",
+      "Element": "TextBlock / TextBlock",
+      "Text": "Totale 8 | Legende 6 | Abachi 1 | Disegno 1 | Preparazione 4",
+      "Detail": "overlap 263x15",
+      "X": 16,
+      "Y": 580,
+      "W": 996,
+      "H": 15,
+      "X2": 382,
+      "Y2": 580,
+      "W2": 263,
+      "H2": 15
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "it-family-editor-edit",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBox",
+      "Text": "",
+      "Detail": "shown 252x27 of 252x35",
+      "X": 29,
+      "Y": 628,
+      "W": 252,
+      "H": 35,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

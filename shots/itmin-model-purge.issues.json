@@ -1,0 +1,35 @@
+{
+  "id": "itmin-model-purge",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox#kindOtherStyles",
+      "Text": "Other Styles",
+      "Detail": "shown 210x1 of 210x16",
+      "X": 31,
+      "Y": 362,
+      "W": 210,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock",
+      "Text": "Other Styles",
+      "Detail": "shown 63x1 of 63x15",
+      "X": 54,
+      "Y": 362,
+      "W": 63,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

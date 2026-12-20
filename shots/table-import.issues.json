@@ -1,0 +1,63 @@
+{
+  "id": "table-import",
+  "width": 1028,
+  "height": 661,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader#PART_FillerColumnHeader",
+      "Text": "",
+      "Detail": "shown 994x26 of 1648x26",
+      "X": 17,
+      "Y": 151,
+      "W": 1648,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "DataGridColumnHeader",
+      "Text": "Region / Page Selection",
+      "Detail": "shown 132x26 of 270x26",
+      "X": 879,
+      "Y": 151,
+      "W": 270,
+      "H": 26,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridColumnHeader",
+      "Text": "Region / Page Selection",
+      "Detail": "shown 124x15 of 126x15",
+      "X": 887,
+      "Y": 156,
+      "W": 126,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "overlap",
+      "Element": "TextBlock / TextBlock",
+      "Text": "Total 8 | Legends 6 | Schedules 1 | Drafting 1 | Staging 4",
+      "Detail": "overlap 234x15",
+      "X": 16,
+      "Y": 580,
+      "W": 996,
+      "H": 15,
+      "X2": 397,
+      "Y2": 580,
+      "W2": 234,
+      "H2": 15
+    }
+  ]
+}

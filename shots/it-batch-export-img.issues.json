@@ -1,0 +1,21 @@
+{
+  "id": "it-batch-export-img",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Viste non ombreggiate",
+      "Detail": "needs 120 px wide, has 110",
+      "X": 29,
+      "Y": 469,
+      "W": 110,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

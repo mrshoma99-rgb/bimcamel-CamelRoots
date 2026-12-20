@@ -1,0 +1,21 @@
+{
+  "id": "parameter-manager",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Furniture, Lighting Fixtures, Plumbing Fixtures",
+      "Detail": "needs 242 px wide, has 195",
+      "X": 808,
+      "Y": 461,
+      "W": 195,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

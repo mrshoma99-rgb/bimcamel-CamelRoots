@@ -1,0 +1,35 @@
+{
+  "id": "it-smart-filter-visualize",
+  "width": 1028,
+  "height": 741,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Trova elementi per categoria, parametro, locale o livello",
+      "Detail": "needs 292 px wide, has 266",
+      "X": 181,
+      "Y": 18,
+      "W": 266,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x1 of 16x16",
+      "X": 27,
+      "Y": 409,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

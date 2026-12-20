@@ -1,0 +1,49 @@
+{
+  "id": "it-view-manager-transfer",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Medium  \u00B7  non incluso",
+      "Detail": "needs 122 px wide, has 116",
+      "X": 569,
+      "Y": 296,
+      "W": 116,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x1 of 16x16",
+      "X": 334,
+      "Y": 555,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Arch Furniture 1:50",
+      "Detail": "needs 100 px wide, has 91",
+      "X": 782,
+      "Y": 274,
+      "W": 91,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

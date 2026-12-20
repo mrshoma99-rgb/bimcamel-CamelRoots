@@ -1,0 +1,63 @@
+{
+  "id": "family-editor",
+  "width": 1028,
+  "height": 721,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "C:\\BIMCamel\\Family Library\\Door Tags",
+      "Detail": "needs 208 px wide, has 206",
+      "X": 797,
+      "Y": 200,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "C:\\BIMCamel\\Family Library\\Lighting Fixtures",
+      "Detail": "needs 242 px wide, has 206",
+      "X": 797,
+      "Y": 330,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "C:\\BIMCamel\\Family Library\\Room Tags",
+      "Detail": "needs 214 px wide, has 206",
+      "X": 797,
+      "Y": 356,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "C:\\BIMCamel\\Family Library\\Section Marks",
+      "Detail": "needs 229 px wide, has 206",
+      "X": 797,
+      "Y": 382,
+      "W": 206,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

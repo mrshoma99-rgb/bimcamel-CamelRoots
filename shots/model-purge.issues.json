@@ -1,0 +1,21 @@
+{
+  "id": "model-purge",
+  "width": 964,
+  "height": 641,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Unused views, sheets, templates, filters, links, images, families and styles",
+      "Detail": "needs 380 px wide, has 356",
+      "X": 192,
+      "Y": 18,
+      "W": 356,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

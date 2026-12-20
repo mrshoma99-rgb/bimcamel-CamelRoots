@@ -1,0 +1,91 @@
+{
+  "id": "dark-data-link",
+  "width": 1028,
+  "height": 681,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox in DataGridCell",
+      "Text": "",
+      "Detail": "shown 16x13 of 16x16",
+      "X": 27,
+      "Y": 579,
+      "W": 16,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Windows",
+      "Detail": "shown 148x12 of 148x15",
+      "X": 79,
+      "Y": 580,
+      "W": 148,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "cut-by-container",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "132",
+      "Detail": "shown 56x12 of 56x15",
+      "X": 241,
+      "Y": 580,
+      "W": 56,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Assembly Code",
+      "Detail": "needs 82 px wide, has 79",
+      "X": 393,
+      "Y": 258,
+      "W": 79,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "To Room: Number",
+      "Detail": "needs 98 px wide, has 79",
+      "X": 393,
+      "Y": 466,
+      "W": 79,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    },
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock in DataGridCell",
+      "Text": "Type Comments",
+      "Detail": "needs 87 px wide, has 79",
+      "X": 393,
+      "Y": 492,
+      "W": 79,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

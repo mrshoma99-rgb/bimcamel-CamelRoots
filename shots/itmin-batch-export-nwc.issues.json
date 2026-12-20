@@ -1,0 +1,21 @@
+{
+  "id": "itmin-batch-export-nwc",
+  "width": 744,
+  "height": 441,
+  "issues": [
+    {
+      "Kind": "cut-by-container",
+      "Element": "CheckBox",
+      "Text": "Converti URL",
+      "Detail": "shown 208x14 of 208x16",
+      "X": 29,
+      "Y": 361,
+      "W": 208,
+      "H": 16,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}

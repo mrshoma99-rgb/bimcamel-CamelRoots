@@ -1,0 +1,21 @@
+{
+  "id": "dark-model-audit",
+  "width": 1028,
+  "height": 641,
+  "issues": [
+    {
+      "Kind": "text-truncated",
+      "Element": "TextBlock",
+      "Text": "Unused families, loose views and warnings in one report",
+      "Detail": "needs 295 px wide, has 259",
+      "X": 189,
+      "Y": 18,
+      "W": 259,
+      "H": 15,
+      "X2": 0,
+      "Y2": 0,
+      "W2": 0,
+      "H2": 0
+    }
+  ]
+}
