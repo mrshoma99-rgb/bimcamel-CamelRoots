@@ -460,6 +460,55 @@ namespace CamelRoots.UI
             return System.IO.Path.GetDirectoryName(dlg.FileName);
         }
 
+        /// <summary>Swatches offered by the colour picker: greys, then the hue wheel.</summary>
+        protected static readonly string[] ColourPalette =
+        {
+            "#000000", "#404040", "#808080", "#C0C0C0", "#FFFFFF", "#FF0000", "#FF7F00", "#FFFF00",
+            "#7FFF00", "#00FF00", "#00FFFF", "#007FFF", "#0000FF", "#7F00FF", "#FF00FF", "#7F3F00",
+            "#B3261E", "#C2410C", "#B8860B", "#4D7C0F", "#1A8F4C", "#0369A1", "#2563EB", "#6D46C8",
+        };
+
+        /// <summary>
+        /// The shared colour picker: a palette and a #RRGGBB field. Returns the chosen colour as
+        /// upper-case #RRGGBB, or null when cancelled or not a colour.
+        /// </summary>
+        protected string? PickColour(string question, string start)
+        {
+            var w = SmallWindow(360);
+            var hex = Ui.Field(start, "#RRGGBB");
+            var preview = new Border { Width = 30, Height = 24, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Margin = new Thickness(8, 8, 0, 0) };
+            preview.SetResourceReference(Border.BorderBrushProperty, "Bd");
+            void Show() { var t = hex.Text.Trim(); preview.Background = ParseHex(t) != null ? Skin.Brush(t.StartsWith("#") ? t : "#" + t) : Brushes.Transparent; }
+            hex.TextChanged += (_, __) => Show();
+            Show();
+            var grid = new WrapPanel { MaxWidth = 8 * 34, Margin = new Thickness(0, 8, 0, 0) };
+            foreach (var c in ColourPalette)
+            {
+                var b = new Border { Width = 30, Height = 24, Margin = new Thickness(2), CornerRadius = new CornerRadius(3), Background = Skin.Brush(c), BorderThickness = new Thickness(1), Cursor = System.Windows.Input.Cursors.Hand, ToolTip = c };
+                b.SetResourceReference(Border.BorderBrushProperty, "Bd");
+                var colour = c;
+                b.MouseLeftButtonUp += (_, __) => hex.Text = colour;
+                grid.Children.Add(b);
+            }
+            hex.Margin = new Thickness(0, 8, 0, 0);
+            hex.Width = 140;
+            var field = Widgets.Row(hex, preview);
+            var ok = Ui.Button("Apply", () => w.DialogResult = true, Weight.Primary);
+            ok.IsDefault = true;
+            w.Content = SmallBody(w, Widgets.Stack(Ui.Text(Tr.T(question), Ui.Body, "Text", FontWeights.SemiBold), grid), field, ok);
+            if (w.ShowDialog() != true) return null;
+            var n = ParseHex(hex.Text.Trim());
+            if (n == null) { Status(Tr.T("Type the colour as #RRGGBB."), Tone.Warn); return null; }
+            return "#" + n.Value.ToString("X6", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static int? ParseHex(string text)
+        {
+            text = text.TrimStart('#');
+            if (text.Length != 6) return null;
+            return int.TryParse(text, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : (int?)null;
+        }
+
         protected Window SmallWindow(double width = 400)
         {
             var w = new Window

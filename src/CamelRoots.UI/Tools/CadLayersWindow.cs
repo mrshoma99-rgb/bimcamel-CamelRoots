@@ -20,11 +20,6 @@ namespace CamelRoots.Tools
     /// </summary>
     internal sealed class CadLayersWindow : ToolWindow
     {
-        private static readonly string[] Palette =
-        {
-            "#000000", "#404040", "#808080", "#C0C0C0", "#FFFFFF", "#FF0000", "#FF7F00", "#FFFF00",
-            "#7FFF00", "#00FF00", "#00FFFF", "#007FFF", "#0000FF", "#7F00FF", "#FF00FF", "#7F3F00",
-        };
         private readonly IModel _model;
         private List<CadLinkInfo> _links = new List<CadLinkInfo>();
         private readonly HashSet<long> _closed = new HashSet<long>();
@@ -134,25 +129,9 @@ namespace CamelRoots.Tools
 
         private void PickColor(CadLayerInfo layer)
         {
-            var w = SmallWindow(360);
-            string chosen = layer.Color;
-            var grid = new UniformGridPanel(8);
-            var hex = Ui.Field(chosen, "#RRGGBB");
-            foreach (var c in Palette)
-            {
-                var b = new Border { Width = 30, Height = 24, Margin = new Thickness(2), CornerRadius = new CornerRadius(3), Background = Skin.Brush(c), BorderThickness = new Thickness(1), Cursor = Cursors.Hand };
-                b.SetResourceReference(Border.BorderBrushProperty, "Bd");
-                var colour = c;
-                b.MouseLeftButtonUp += (s, e) => hex.Text = colour;
-                grid.Children.Add(b);
-            }
-            var ok = Ui.Button("Apply", () => w.DialogResult = true, Weight.Primary);
-            hex.Margin = new Thickness(0, 8, 0, 0);
-            w.Content = SmallBody(w, Widgets.Stack(Ui.Text(Tr.F("Colour of {0}", layer.Name), Ui.Body, "Text", FontWeights.SemiBold), grid), hex, ok);
-            if (w.ShowDialog() != true) return;
-            var text = hex.Text.Trim();
-            if (text.Length != 7 || text[0] != '#') { Status(Tr.T("Type the colour as #RRGGBB."), Tone.Warn); return; }
-            layer.Color = text.ToUpperInvariant();
+            var chosen = PickColour(Tr.F("Colour of {0}", layer.Name), layer.Color);
+            if (chosen == null) return;
+            layer.Color = chosen;
             Write(_model.SetLayerColor(layer.Id, layer.Color));
             FillLayers();
         }
@@ -160,12 +139,6 @@ namespace CamelRoots.Tools
         private void Write(WriteResult r)
         {
             if (r.Failures.Count > 0) Status(r.Failures[0], Tone.Bad);
-        }
-
-        /// <summary>A plain wrap of fixed-width cells, for the colour palette.</summary>
-        private sealed class UniformGridPanel : WrapPanel
-        {
-            public UniformGridPanel(int columns) { MaxWidth = columns * 34; Margin = new Thickness(0, 8, 0, 0); }
         }
 
         // ── CAD Tracing ──────────────────────────────────────────────────────

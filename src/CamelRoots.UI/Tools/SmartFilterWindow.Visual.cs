@@ -170,7 +170,10 @@ namespace CamelRoots.Tools
             g.Columns.Add(ReadOnly("Hex", nameof(ColourRow.Hex), 90));
             g.Columns.Add(ReadOnly("Count", nameof(ColourRow.Count), 80));
             var menu = new ContextMenu();
-            var colorize = new MenuItem { Header = Tr.T("Colorize Highlighted Elements") };
+            g.SelectionMode = DataGridSelectionMode.Extended;
+            g.ToolTip = Tr.T("Highlight one or more values (Ctrl or Shift for several), then Set Color, or double-click a value.");
+            g.MouseDoubleClick += (s, e) => ColorizeHighlighted(g.SelectedItems.OfType<ColourRow>().ToList());
+            var colorize = new MenuItem { Header = Tr.T("Set Color of Highlighted Values…") };
             colorize.Click += (s, e) => ColorizeHighlighted(g.SelectedItems.OfType<ColourRow>().ToList());
             menu.Items.Add(colorize);
             var sel = new MenuItem { Header = Tr.T("Select Highlighted Elements") };
@@ -178,6 +181,7 @@ namespace CamelRoots.Tools
             menu.Items.Add(sel);
             g.ContextMenu = menu;
 
+            var setColour = Ui.Button("Set Color…", () => ColorizeHighlighted(g.SelectedItems.OfType<ColourRow>().ToList()), Weight.Secondary, Glyphs.Pencil, "One colour for every highlighted value");
             var random = Ui.Button("Randomize", () => { _seed++; _gradient = false; Recolour(); }, Weight.Secondary, Glyphs.Undo, "Give every value a new random colour");
             var grad = Ui.Check("Gradient Colors", _gradient, v => { _gradient = v; if (_ramp != null) _ramp.IsEnabled = v; Recolour(); });
             _ramp = Ui.Combo(ColorRamp.Defaults.Select(r => r.Name).ToList(), ColorRamp.Defaults[0].Name, _ => Recolour(), 170);
@@ -188,7 +192,7 @@ namespace CamelRoots.Tools
             var box = Ui.Button("Section Box", () => SectionBoxFor(TabVisualize), Weight.Secondary, Glyphs.SectionBox, "Box the coloured elements in a 3D view, or in a copy of it");
             var save = Ui.Button("Save Selection", () => SaveSelection(TabVisualize), Weight.Secondary, Glyphs.Save);
             var bar = Widgets.Toolbar(null, export, box, save, views);
-            var colours = Widgets.Toolbar(null, random, grad, _ramp, edges);
+            var colours = Widgets.Toolbar(null, setColour, random, grad, _ramp, edges);
             _carriedNote = Ui.Muted("");
             _carriedNote.Visibility = Visibility.Collapsed;
             _carriedNote.Margin = new Thickness(0, 0, 0, 8);
@@ -279,11 +283,10 @@ namespace CamelRoots.Tools
 
         private void ColorizeHighlighted(List<ColourRow> rows)
         {
-            if (rows.Count == 0) { Status("Highlight rows first.", Tone.Warn); return; }
-            var hex = Ask("Colour for the highlighted values, as #RRGGBB", rows[0].Hex, "Apply");
+            if (rows.Count == 0) { Status("Highlight one or more values first (Ctrl or Shift for several).", Tone.Warn); return; }
+            var hex = PickColour(rows.Count == 1 ? Tr.F("Colour for {0}", rows[0].Shown) : Tr.F("One colour for the {0} highlighted values", rows.Count), rows[0].Hex);
             if (hex == null) return;
-            hex = hex.Trim().TrimStart('#');
-            if (hex.Length != 6 || !int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var n)) { Status("Type a colour such as #2B6CD8.", Tone.Warn); return; }
+            var n = int.Parse(hex.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             foreach (var r in rows) r.Colour = new Rgb((byte)(n >> 16), (byte)(n >> 8), (byte)n);
         }
 
