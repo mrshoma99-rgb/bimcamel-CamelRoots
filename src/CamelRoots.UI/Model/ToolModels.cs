@@ -405,6 +405,20 @@ namespace CamelRoots.Model
         WriteResult RemoveClouds(IReadOnlyList<long> ids, bool keepOnSheets);
     }
 
+    // ── Style Merge ──
+
+    internal interface IStyleModel
+    {
+        /// <summary>Every style of a kind with its instance count. One pass per kind over the users of that style.</summary>
+        List<Core.Styles.StyleEntry> Styles(Core.Styles.StyleKind kind);
+        /// <summary>Move every user of each From style to its To style, in one undo step.</summary>
+        WriteResult MergeStyles(Core.Styles.StyleKind kind, IReadOnlyList<(long From, long To)> pairs, Action<double>? progress = null);
+        /// <summary>Delete styles; one still in use is a failure, not a delete.</summary>
+        WriteResult DeleteStyles(Core.Styles.StyleKind kind, IReadOnlyList<long> ids);
+        /// <summary>The elements that use a style, to select them in Revit.</summary>
+        List<long> StyleUsers(Core.Styles.StyleKind kind, long id);
+    }
+
     // ── Sheet Maker: revisions ──
 
     internal sealed class RevisionItem

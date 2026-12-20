@@ -77,6 +77,9 @@ namespace CamelRoots
                 Add(model, "ModelPurge", "Model\nPurge", typeof(Commands.ModelPurgeCommand), Glyphs.Bin, "Fam.Model",
                     "Delete unused views, sheets, templates, filters, links, imports, images, families and styles in one go.",
                     "Tick the kinds on the left, review the elements on the right, type DELETE to clean. One undo step.");
+                Add(model, "StyleMerge", "Style\nMerge", typeof(Commands.StyleMergeCommand), Glyphs.Sync, "Fam.Model",
+                    "Move everything from one line style, pattern, filled region, text or dimension style, material or family to another.",
+                    "Look-alike styles are marked with the same colour. Sync moves the users; Delete then clears the styles nothing uses.");
                 Add(model, "ModelAudit", "Model\nAudit", typeof(Commands.ModelAuditCommand), Glyphs.ModelAudit, "Fam.Model",
                     "Unused families, views on no sheet and warnings, in one report.",
                     "Purge unused families and types, delete loose views, select the elements behind each kind of warning, " +

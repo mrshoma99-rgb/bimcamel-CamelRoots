@@ -128,6 +128,12 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.Manual)]
+    public sealed class StyleMergeCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new StyleMergeWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
     public sealed class RevisionCleanupCommand : ToolCommand
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new RevisionCleanupWindow(m, owner));

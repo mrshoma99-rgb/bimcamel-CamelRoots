@@ -132,40 +132,9 @@ namespace CamelRoots.Tools
             return c;
         }
 
-        private static FrameworkElementFactory Combo(string items, string? selected, string? enabled)
-        {
-            var f = new FrameworkElementFactory(typeof(ComboBox));
-            f.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(items));
-            if (selected != null) f.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(selected) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
-            if (enabled != null) f.SetBinding(UIElement.IsEnabledProperty, new Binding(enabled));
-            f.SetValue(Control.FontSizeProperty, Ui.Small);
-            f.SetValue(FrameworkElement.HeightProperty, 24.0);
-            f.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 1, 2, 1));
-            f.SetValue(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center);
-            f.SetValue(Control.PaddingProperty, new Thickness(5, 0, 4, 0));
-            f.SetValue(Control.TemplateProperty, Ui.PickTemplate());
-            f.SetResourceReference(Control.BackgroundProperty, "Field");
-            f.SetResourceReference(Control.BorderBrushProperty, "FieldBd");
-            f.SetResourceReference(Control.ForegroundProperty, "Text");
-            return f;
-        }
-
-        private static DataGridTemplateColumn ComboCol(string header, string items, string selected, double width, string? enabled, string? visible = null)
-        {
-            var f = Combo(items, selected, enabled);
-            if (visible != null) f.SetBinding(UIElement.VisibilityProperty, new Binding(visible));
-            return new DataGridTemplateColumn { Header = Tr.T(header), Width = width, CellTemplate = new DataTemplate { VisualTree = f }, SortMemberPath = selected };
-        }
-
-        private static DataGridTemplateColumn CheckCol(string header, string binding, string? enabled)
-        {
-            var f = new FrameworkElementFactory(typeof(CheckBox));
-            f.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(binding) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
-            if (enabled != null) f.SetBinding(UIElement.IsEnabledProperty, new Binding(enabled));
-            f.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            f.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-            return new DataGridTemplateColumn { Header = Tr.T(header), Width = header.Length > 10 ? 136 : 96, CellTemplate = new DataTemplate { VisualTree = f }, SortMemberPath = binding };
-        }
+        private static FrameworkElementFactory Combo(string items, string? selected, string? enabled) => GridCells.Combo(items, selected, enabled);
+        private static DataGridTemplateColumn ComboCol(string header, string items, string selected, double width, string? enabled, string? visible = null) => GridCells.ComboColumn(header, items, selected, width, enabled, visible);
+        private static DataGridTemplateColumn CheckCol(string header, string binding, string? enabled) => GridCells.CheckColumn(header, binding, enabled);
 
         /// <summary>Sheet and region for a workbook; the page list for a PDF.</summary>
         private static DataGridTemplateColumn RegionCol()

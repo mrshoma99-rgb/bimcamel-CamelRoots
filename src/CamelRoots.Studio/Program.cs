@@ -104,6 +104,9 @@ namespace CamelRoots.Studio
             ("model-purge-open", "Model Purge: groups open", PurgeOpen),
             ("model-purge-confirm", "Model Purge: type DELETE", PurgeConfirm),
             ("revision-cleanup", "Revision Cleanup", RevisionCleanup),
+            ("style-merge", "Style Merge: line styles", () => StyleMerge(Core.Styles.StyleKind.LineStyles)),
+            ("style-merge-text", "Style Merge: text styles", () => StyleMerge(Core.Styles.StyleKind.TextStyles)),
+            ("style-merge-families", "Style Merge: families", () => StyleMerge(Core.Styles.StyleKind.Families)),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
         };
 
@@ -413,6 +416,19 @@ namespace CamelRoots.Studio
         {
             var w = new ModelPurgeWindow(NoSelection(), IntPtr.Zero);
             return w.ConfirmWindow(new[] { "Views: 9", "Legends: 1", "Schedules: 1", "View Templates: 2", "Families: 4" });
+        }
+
+        private static Window StyleMerge(Core.Styles.StyleKind kind)
+        {
+            var w = new StyleMergeWindow(NoSelection(), IntPtr.Zero);
+            w.DemoTab((int)kind);
+            var tab = w.Tab(kind);
+            var rows = tab.Rows.ToList();
+            // A merge in progress: look-alikes pointed at the style they copy.
+            if (kind == Core.Styles.StyleKind.LineStyles) { rows[7].Replace = "<Thin Lines>"; rows[9].Replace = "Overhead"; rows[4].Replace = "<Thin Lines>"; }
+            if (kind == Core.Styles.StyleKind.TextStyles) { rows[1].Replace = "2.5mm Arial"; rows[2].Replace = "2.5mm Arial"; }
+            if (kind == Core.Styles.StyleKind.Families) { rows.First(r => r.Name == "Single-Flush 2").Replace = "Single-Flush"; }
+            return w;
         }
 
         private static Window RevisionCleanup()
