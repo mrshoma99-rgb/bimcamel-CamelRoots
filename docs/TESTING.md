@@ -165,6 +165,15 @@ real project.
 **Family Editor**
 - [ ] Ten door families: list their types and parameters, change a type parameter in three families and add a type; the families reload into the project. Revit 2023 and 2027.
 
+**Point clouds** (needs a ReCap .rcp or .rcs linked in the project)
+- [ ] Point Clouds > Cloud Manager opens a pane on the right; it lists the clouds of the active view, and the eye hides and shows each one. Switching views updates the list.
+- [ ] Mark three levels as Building Story. Click a band between two levels in the pane: only those points stay; Shift+click a second band widens the range; Undo and Redo step back and forth; Reset shows everything.
+- [ ] In a plan, Select Points: drag a rectangle; only points inside stay, in the plan and in a 3D view. Check the points are the right ones (the filter is applied in the cloud's own coordinates; a rotated or moved cloud is the real test).
+- [ ] New boundary in the pane, then Batch from two scope boxes: three boundaries; clicking one isolates it; a boundary with no points shows greyed. Close and reopen the project: boundaries and presets are still there.
+- [ ] Color by Levels and Halftone in Display Settings change the cloud in the view.
+- [ ] Export Points as PTS and DXF at Low density; open the DXF with "Open Family After Export": a new family opens with the points in it.
+- [ ] Link ASCII: a .xyz or .pts file shows as a point cloud in the right place; it survives closing and reopening the project with CamelRoots loaded.
+
 **Theme and language**
 - [ ] Revit 2027 in dark theme: windows open dark with Match Revit. The sun/moon switch flips the window and is remembered. Settings > Light overrides Revit.
 - [ ] Put a two-line `it.txt` in `%AppData%\BIMCamel\CamelRoots\lang`, choose Italiano in Settings: those two strings show in Italian, the rest in English.
