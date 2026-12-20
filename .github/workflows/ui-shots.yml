@@ -74,8 +74,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan ui-shots
+          git checkout --orphan ui-review-shots
           git rm -rf --quiet . > /dev/null
           git add --force shots
           git commit --quiet -m "Windows as rendered from ${GITHUB_SHA:0:7} on ${GITHUB_REF_NAME}"
-          git push --force origin ui-shots
+          git push --force origin ui-review-shots

@@ -639,26 +639,40 @@ namespace CamelRoots.Studio
             Directory.CreateDirectory(dir);
             var log = new List<string>();
             int failed = 0;
-            // Every screen twice: as it looks in light Revit and in dark Revit (dark-<id>.png).
+            var report = new List<string>();
+            // Every screen four ways: light, dark (dark-<id>), Italian (it-<id>, longer strings) and
+            // Italian at the window's smallest size (itmin-<id>), the worst case for clipping.
             foreach (var s in Screens)
-                foreach (var dark in new[] { false, true })
+                foreach (var variant in new[] { "", "dark-", "it-", "itmin-" })
                 {
                     if (only != null && !only.Contains(s.Id)) continue;
-                    var id = (dark ? "dark-" : "") + s.Id;
+                    if (s.Id.StartsWith("it-", StringComparison.Ordinal) && variant.StartsWith("it", StringComparison.Ordinal)) continue;
+                    var id = variant + s.Id;
                     var sw = Stopwatch.StartNew();
                     try
                     {
-                        var w = dark ? Dark(s.Open) : s.Open();
+                        var w = variant == "dark-" ? Dark(s.Open) : variant.StartsWith("it", StringComparison.Ordinal) ? Italian(s.Open) : s.Open();
                         w.WindowStartupLocation = WindowStartupLocation.Manual;
                         w.Left = 0;
                         w.Top = 0;
                         w.ShowActivated = false;
+                        if (variant == "itmin-")
+                        {
+                            w.SizeToContent = SizeToContent.Manual;
+                            if (w.MinWidth > 0) w.Width = w.MinWidth;
+                            if (w.MinHeight > 0) w.Height = w.MinHeight;
+                        }
                         w.Show();
                         for (int i = 0; i < 6; i++) ToolWindow.DoEvents();
                         w.UpdateLayout();
                         ToolWindow.DoEvents();
                         var root = (FrameworkElement)w.Content;
                         Save(root, Path.Combine(dir, id + ".png"));
+                        var issues = LayoutCheck.Run(root);
+                        File.WriteAllText(Path.Combine(dir, id + ".issues.json"),
+                            System.Text.Json.JsonSerializer.Serialize(new { id, width = root.ActualWidth, height = root.ActualHeight, issues },
+                                new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                        report.Add(id + "  " + issues.Count + " issues");
                         w.Close();
                         log.Add("ok    " + id + "  " + sw.ElapsedMilliseconds + " ms  " + (int)root.ActualWidth + "x" + (int)root.ActualHeight);
                     }
@@ -668,6 +682,7 @@ namespace CamelRoots.Studio
                         log.Add("FAIL  " + id + "  " + ex);
                     }
                 }
+            File.WriteAllLines(Path.Combine(dir, "_layout.txt"), report);
             if (only != null)
                 foreach (var id in only.Where(id => Screens.All(s => s.Id != id)))
                 {
