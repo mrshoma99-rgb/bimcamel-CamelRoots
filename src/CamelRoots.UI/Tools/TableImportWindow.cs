@@ -95,7 +95,10 @@ namespace CamelRoots.Tools
             var name = Ui.Column("View Name", nameof(TableRow.Name), 170);
             name.IsReadOnly = false;
             _grid.Columns.Add(name);
-            _grid.Columns.Add(ComboCol("DPI", nameof(TableRow.DpiChoices), nameof(TableRow.Dpi), 84, null, nameof(TableRow.ImageVisible)));
+            var dpi = Combo(nameof(TableRow.DpiChoices), null, null);
+            dpi.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedIndexProperty, new Binding(nameof(TableRow.DpiIndex)) { Mode = BindingMode.TwoWay });
+            dpi.SetBinding(UIElement.VisibilityProperty, new Binding(nameof(TableRow.ImageVisible)));
+            _grid.Columns.Add(new DataGridTemplateColumn { Header = Tr.T("DPI"), Width = 96, CellTemplate = new DataTemplate { VisualTree = dpi }, SortMemberPath = nameof(TableRow.Dpi) });
             _grid.Columns.Add(CheckCol("Auto Sync", nameof(TableRow.AutoSync), null));
             _grid.Columns.Add(CheckCol("Black and White", nameof(TableRow.BlackWhite), nameof(TableRow.IsTable)));
             _grid.Columns.Add(TextCol("Last Modified", nameof(TableRow.Modified), 150));
@@ -129,11 +132,11 @@ namespace CamelRoots.Tools
             return c;
         }
 
-        private static FrameworkElementFactory Combo(string items, string selected, string? enabled)
+        private static FrameworkElementFactory Combo(string items, string? selected, string? enabled)
         {
             var f = new FrameworkElementFactory(typeof(ComboBox));
             f.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(items));
-            f.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(selected) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+            if (selected != null) f.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(selected) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
             if (enabled != null) f.SetBinding(UIElement.IsEnabledProperty, new Binding(enabled));
             f.SetValue(Control.FontSizeProperty, Ui.Small);
             f.SetValue(FrameworkElement.HeightProperty, 24.0);
@@ -235,7 +238,7 @@ namespace CamelRoots.Tools
             t.SetValue(FrameworkElement.MarginProperty, new Thickness(4, 0, 2, 0));
             t.SetValue(TextBlock.FontSizeProperty, Ui.Small);
             dock.AppendChild(t);
-            return new DataGridTemplateColumn { Header = Tr.T("File Path"), Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = 140, CellTemplate = new DataTemplate { VisualTree = dock }, SortMemberPath = nameof(TableRow.PathText) };
+            return new DataGridTemplateColumn { Header = Tr.T("File Path"), Width = 280, CellTemplate = new DataTemplate { VisualTree = dock }, SortMemberPath = nameof(TableRow.PathText) };
         }
 
         // ── Adding files ─────────────────────────────────────────────────────

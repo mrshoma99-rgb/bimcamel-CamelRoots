@@ -107,6 +107,13 @@ namespace CamelRoots.Tools
             }
         }
 
+        /// <summary>The DPI as a position in <see cref="DpiChoices"/>, which a combo cell binds most reliably.</summary>
+        public int DpiIndex
+        {
+            get => IsImage ? DpiChoices.IndexOf(_dpi) : -1;
+            set { if (value >= 0 && value < DpiChoices.Count) Dpi = DpiChoices[value]; Raise(nameof(DpiIndex)); }
+        }
+
         public bool AutoSync { get => _autoSync; set { Set(ref _autoSync, value); Link.AutoSync = value; Touch(linkOnly: true); } }
 
         public bool BlackWhite { get => _blackWhite; set { Set(ref _blackWhite, value); Link.BlackWhite = value; Touch(); } }
