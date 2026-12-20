@@ -91,6 +91,7 @@ Download **CamelRootsSetup.exe** from the latest
 [release](https://github.com/mrshoma99-rgb/bimcamel-CamelRoots/releases) and run it.
 It installs per user (no admin rights) for every supported Revit it finds.
 The release also carries the plain bundle zip and a SHA-256 checksum.
+Silent modes, manual install and troubleshooting: [docs/INSTALLING.md](docs/INSTALLING.md).
 
 ## Repository layout
 

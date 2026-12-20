@@ -161,8 +161,11 @@ namespace CamelRoots
                 Add(clouds, "DxfFamily", "DXF to\nFamily", typeof(Commands.DxfFamilyCommand), Glyphs.Folder, "Fam.Inspect",
                     "Import a DXF into a new family made from your template.", "");
 
-                Add(site, "About", "Settings\nand About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
-                    "Version and links.", "CamelRoots is free and open source, from BIMCamel.");
+                var help = application.CreateRibbonPanel(TabName, "CamelRoots");
+                Add(help, "Settings", "Settings", typeof(Commands.SettingsCommand), Glyphs.Sliders, "Fam.Home",
+                    "Theme and language for every CamelRoots window.", "Light, dark or match Revit; English or Italian.");
+                Add(help, "About", "About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
+                    "Version, links and licence.", "CamelRoots is free and open source (MIT), part of the BIMCamel toolset.");
 
                 return Result.Succeeded;
             }

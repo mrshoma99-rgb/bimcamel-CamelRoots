@@ -13,6 +13,11 @@
     <ProjectReference Include="..\..\src\CamelRoots.Core\CamelRoots.Core.csproj" />
   </ItemGroup>
 
+  <!-- The installer is a Windows WPF exe, but its version rule is pure: link-compile it here. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\CamelRoots.Installer\BundleVersion.cs" Link="Installer\BundleVersion.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />

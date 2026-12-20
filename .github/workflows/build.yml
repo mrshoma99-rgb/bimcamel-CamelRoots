@@ -33,6 +33,11 @@ jobs:
       - name: Bundle manifest lists every supported year
         run: python3 tools/check-manifest.py
 
+      # Declared in PackageContents.xml, staged by release.yml, gated there: a year that is
+      # declared but never staged loads in Revit and then fails.
+      - name: Bundle manifest and release workflow agree
+        run: python3 tools/check-bundle.py
+
       - name: Setup .NET SDK 8
         uses: actions/setup-dotnet@v4
         with:

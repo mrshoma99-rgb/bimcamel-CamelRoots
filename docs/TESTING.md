@@ -19,7 +19,7 @@ Run this short list first, on a copy of a real project, in both years. It touche
 every part that CI can't reach: the ribbon, transactions, the Revit API calls
 that differ between years, and the dark theme. The full list follows.
 
-1. [ ] **Load.** The BIMCamel tab shows the four CamelRoots panels; icons are sharp; Settings and About opens.
+1. [ ] **Load.** The BIMCamel tab shows the CamelRoots panels; icons are sharp; Settings opens the theme and language, About opens the black BIMCamel About window with the version and working links.
 2. [ ] **Theme.** 2027 in dark theme: the windows open dark with "Match Revit". 2023 (no dark theme): they open light; the moon switch turns them dark.
 3. [ ] **Language.** Settings > Language > Italiano, Save, open Data Link: tabs, buttons and labels are in Italian.
 4. [ ] **Data Link.** Export doors with Mark and a type parameter; change two values in Excel; Import shows two changes; write; Undo once reverts both.

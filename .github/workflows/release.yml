@@ -14,7 +14,9 @@ name: release
 #
 # Asset names are a contract with the BIMCamel website, which picks them by
 # pattern: CamelRootsSetup.exe, CamelRoots-bundle-<tag>.zip and
-# CamelRootsSetup.exe.sha256.
+# CamelRootsSetup.exe.sha256. The website and the docs link the stable form
+# https://github.com/<repo>/releases/latest/download/<name>, so the exe and its
+# checksum keep these exact names on every release; only the bundle zip carries the tag.
 
 on:
   push:
@@ -43,6 +45,7 @@ jobs:
         run: |
           python3 tools/check-branding.py
           python3 tools/check-manifest.py
+          python3 tools/check-bundle.py
 
       - name: Setup .NET SDKs
         uses: actions/setup-dotnet@v4
@@ -158,7 +161,9 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Compress-Archive -Path 'staging/CamelRoots.bundle' -DestinationPath 'staging/payload.zip' -Force
           $payload = (Resolve-Path 'staging/payload.zip').Path
-          dotnet build src/CamelRoots.Installer/CamelRoots.Installer.csproj -c Release -p:BundlePayload="$payload" -p:Version=$env:VERSION --nologo -v q
+          # --no-incremental is load-bearing: MSBuild's up-to-date check does not treat the added
+          # EmbeddedResource as a change, and an incremental build here ships a payload-less exe.
+          dotnet build src/CamelRoots.Installer/CamelRoots.Installer.csproj -c Release -p:BundlePayload="$payload" -p:Version=$env:VERSION --no-incremental --nologo -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify the payload is embedded
@@ -170,7 +175,13 @@ jobs:
           if ($asm.GetManifestResourceNames() -notcontains 'CamelRoots.Installer.payload.zip') {
             Write-Host "::error::Installer carries no embedded bundle."; exit 1
           }
-          Write-Host "OK - payload embedded, $([math]::Round((Get-Item $exe).Length / 1KB)) KB"
+          # A resource is stored verbatim, so the exe MUST be larger than the payload it carries.
+          $payloadSize = (Get-Item 'staging/payload.zip').Length
+          $exeSize = (Get-Item $exe).Length
+          if ($exeSize -le $payloadSize) {
+            Write-Host "::error::CamelRootsSetup.exe ($exeSize bytes) is smaller than its payload ($payloadSize bytes) - the bundle was not embedded"; exit 1
+          }
+          Write-Host "OK - payload embedded, $([math]::Round($exeSize / 1KB)) KB"
 
       - name: Sign the installer
         if: env.SIGNTOOL != ''
@@ -217,6 +228,25 @@ jobs:
           **CamelRoots-bundle-$tag.zip**: the same payload as a plain folder. Copy it into ``%APPDATA%\Autodesk\ApplicationPlugins\``.
 
           **CamelRootsSetup.exe.sha256**: the installer checksum. Check the download with ``Get-FileHash CamelRootsSetup.exe -Algorithm SHA256``.
+
+          ## Install
+
+          1. Download ``CamelRootsSetup.exe`` and run it. It installs per user into ``%APPDATA%\Autodesk\ApplicationPlugins``, no admin rights needed.
+          2. If Windows SmartScreen appears (unsigned download), click **More info -> Run anyway**.
+          3. Start Revit. The **BIMCamel** ribbon tab appears with the CamelRoots tools.
+
+          Uninstall from **Settings -> Apps -> BIMCamel CamelRoots**, or rerun the setup.
+          Silent modes: ``CamelRootsSetup.exe /silent`` and ``CamelRootsSetup.exe /uninstall /silent``.
+
+          Stable links: ``https://github.com/${{ github.repository }}/releases/latest/download/CamelRootsSetup.exe`` and ``.../CamelRootsSetup.exe.sha256``.
+
+          ## Troubleshooting
+
+          If you copied the plain bundle by hand and the add-in does not load, Windows has marked the files as downloaded. Unblock them and restart Revit:
+
+          ``Get-ChildItem "`$env:APPDATA\Autodesk\ApplicationPlugins\CamelRoots.bundle" -Recurse -File | Unblock-File``
+
+          Full guide: https://github.com/${{ github.repository }}/blob/main/docs/INSTALLING.md
           "@
           if (-not $env:SIGNTOOL) {
             $notes += "`n`nThis build is not code-signed, so Windows and Revit will warn about an unknown publisher."

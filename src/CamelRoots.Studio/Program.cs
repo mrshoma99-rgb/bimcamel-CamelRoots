@@ -120,6 +120,7 @@ namespace CamelRoots.Studio
             ("style-merge", "Style Merge: line styles", () => StyleMerge(Core.Styles.StyleKind.LineStyles)),
             ("style-merge-text", "Style Merge: text styles", () => StyleMerge(Core.Styles.StyleKind.TextStyles)),
             ("style-merge-families", "Style Merge: families", () => StyleMerge(Core.Styles.StyleKind.Families)),
+            ("about", "About", () => AboutDialog.Create(IntPtr.Zero)),
             ("settings", "Settings", () => new SettingsWindow("2027", IntPtr.Zero)),
         };
 

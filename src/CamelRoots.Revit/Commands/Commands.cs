@@ -286,12 +286,22 @@ namespace CamelRoots.Commands
     }
 
     [Transaction(TransactionMode.ReadOnly)]
-    public sealed class AboutCommand : IExternalCommand
+    public sealed class SettingsCommand : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             var w = new CamelRoots.Tools.SettingsWindow(Compat.BuiltFor, commandData.Application.MainWindowHandle);
             w.ShowDialog();
+            return Result.Succeeded;
+        }
+    }
+
+    [Transaction(TransactionMode.ReadOnly)]
+    public sealed class AboutCommand : IExternalCommand
+    {
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
+        {
+            CamelRoots.Tools.AboutDialog.Show(commandData.Application.MainWindowHandle);
             return Result.Succeeded;
         }
     }
