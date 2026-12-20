@@ -40,14 +40,85 @@ namespace CamelRoots.Tools
 
     internal sealed partial class SmartFilterWindow
     {
-        internal void Demo(string[] categories, IEnumerable<Condition> conditions, bool matchAll, string colourBy)
+        private void DemoTick(int tab, params string[] categories)
         {
-            foreach (var c in _categories) c.On = categories.Contains(c.Name);
-            var group = new RuleGroup { MatchAll = matchAll };
+            foreach (var c in P(tab).Categories) c.On = categories.Contains(c.Name);
+        }
+
+        internal void DemoFilter()
+        {
+            ShowTab(TabFilter);
+            DemoTick(TabFilter, "Doors", "Windows");
+            LoadFilterParams();
+            if (_byValue != null) _byValue.SelectedItem = Pseudo.Family;
+            if (_op != null) _op.SelectedIndex = 2;
+            if (_value != null) _value.Text = "Single";
+            _filterApplied = true;
+            RunFilter();
+        }
+
+        internal void DemoRules(IEnumerable<Condition> conditions)
+        {
+            ShowTab(TabRules);
+            DemoTick(TabRules, "Doors");
+            LoadRuleParams();
+            var group = new RuleGroup { MatchAll = true };
             group.Conditions.AddRange(conditions);
             _editor.Load(group);
-            if (_colourBy != null) _colourBy.SelectedItem = colourBy;
-            Find();
+            _rulesApplied = true;
+            RunRules();
+        }
+
+        internal void DemoContains()
+        {
+            ShowTab(TabContains);
+            DemoTick(TabContains, "Doors", "Furniture");
+            foreach (var c in _containers.Take(4)) c.On = true;
+            LoadDefineValues();
+            FindContained();
+        }
+
+        internal void DemoVisualize()
+        {
+            ShowTab(TabVisualize);
+            DemoTick(TabVisualize, "Doors");
+            LoadVisualizeParams();
+            foreach (var p in _vizParams) p.On = p.Name == "Fire Rating";
+            if (!_vizParams.Any(p => p.On) && _vizParams.Count > 4) _vizParams[4].On = true;
+            LoadColours();
+        }
+
+        internal void DemoSelections()
+        {
+            ShowTab(TabSelections);
+            if (_selections.Count > 0) _selections[0].On = true;
+            LoadCategories(TabSelections, SelectionCategory);
+            foreach (var c in P(TabSelections).Categories) c.On = true;
+            RunSelections();
+        }
+
+        internal void DemoRuleFilters()
+        {
+            ShowTab(TabRuleFilters);
+            foreach (var f in _ruleFilters.Take(1)) f.On = true;
+            LoadCategories(TabRuleFilters, RuleFilterCategory);
+            foreach (var c in P(TabRuleFilters).Categories) c.On = true;
+            RunRuleFilters();
+        }
+
+        internal void DemoLevels()
+        {
+            ShowTab(TabLevels);
+            DemoTick(TabLevels, "Furniture", "Lighting Fixtures");
+            _levelRules.Clear();
+            var levels = _levelRefs.Where(r => r.Kind == LevelRefKind.Level).ToList();
+            if (levels.Count > 1)
+            {
+                _levelRules.Add(new LevelRuleRow { Side = Tr.T("Above"), Name = RefName(levels[1]) });
+                _levelRules.Add(new LevelRuleRow { Side = Tr.T("Below"), Name = levels.Count > 2 ? RefName(levels[2]) : RefName(levels[1]) });
+            }
+            _levelsApplied = true;
+            RunLevels();
         }
     }
 

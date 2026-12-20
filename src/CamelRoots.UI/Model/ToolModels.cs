@@ -628,3 +628,64 @@ namespace CamelRoots.Model
         WriteResult Transfer(string source, IReadOnlyList<long> items, IReadOnlyList<string> targets, Func<string, long, ClashChoice> onClash, Action<double>? progress = null);
     }
 }
+
+namespace CamelRoots.Model
+{
+    using CamelRoots.Core.Filtering;
+
+    // ── Smart Filter ──
+
+    /// <summary>A room, space, mass, zone, area or scope box elements can sit inside.</summary>
+    internal sealed class ContainerItem
+    {
+        public long Id { get; set; }
+        public string Number { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Level { get; set; } = "";
+        /// <summary>Number and name as Set Parameter Value writes them.</summary>
+        public string Label => Number.Length > 0 && Name.Length > 0 ? Number + " " + Name : Number + Name;
+    }
+
+    /// <summary>A rule-based filter defined in the project (View/Visibility filters).</summary>
+    internal sealed class RuleFilterItem
+    {
+        public long Id { get; set; }
+        public string Name { get; set; } = "";
+        public List<long> Categories { get; } = new List<long>();
+    }
+
+    /// <summary>A saved selection (Manage > Selection > Save).</summary>
+    internal sealed class SavedSelectionItem
+    {
+        public long Id { get; set; }
+        public string Name { get; set; } = "";
+        public List<long> Ids { get; } = new List<long>();
+    }
+
+    internal interface ISmartFilterModel
+    {
+        /// <summary>Category, family, type and in-place flag of each element, for the grouped grid.</summary>
+        List<ElementKey> Describe(IReadOnlyCollection<long> ids);
+        List<ContainerItem> Containers(ContainerKind kind, Scope scope);
+        /// <summary>For each container asked for, the elements (of those given) inside it.</summary>
+        Dictionary<long, List<long>> Contained(ContainerKind kind, IReadOnlyCollection<long> containers, IReadOnlyCollection<long> elements);
+        /// <summary>Levels and horizontal reference planes, lowest first.</summary>
+        List<LevelRef> LevelRefs();
+        /// <summary>Bottom and top of each element's extent, in millimetres.</summary>
+        Dictionary<long, KeyValuePair<double, double>> Heights(IReadOnlyCollection<long> ids);
+        List<RuleFilterItem> RuleFilters();
+        /// <summary>The elements (of those given) that pass the project filter.</summary>
+        HashSet<long> Passing(long filterId, IReadOnlyCollection<long> elements);
+        List<SavedSelectionItem> Selections();
+        WriteResult SaveSelection(string name, IReadOnlyCollection<long> ids);
+        /// <summary>Write text into an instance text parameter, one value per element, as one undo step.</summary>
+        WriteResult SetText(string parameter, IReadOnlyDictionary<long, string> values);
+        /// <summary>Views (not templates) whose elements can be coloured, name to id.</summary>
+        List<KeyValuePair<string, long>> ColourableViews();
+        long ActiveViewId { get; }
+        /// <summary>Zoom the active view to the elements (Revit's Show).</summary>
+        void Show(IReadOnlyCollection<long> ids);
+        WriteResult ColourIn(IReadOnlyCollection<long> views, IReadOnlyList<KeyValuePair<Rgb, List<long>>> groups, bool edges);
+        WriteResult ResetColoursIn(IReadOnlyCollection<long> views, IReadOnlyCollection<long> ids);
+    }
+}

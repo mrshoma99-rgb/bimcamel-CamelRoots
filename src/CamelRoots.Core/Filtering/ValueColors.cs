@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CamelRoots.Core.Text;
 
 namespace CamelRoots.Core.Filtering
@@ -81,5 +82,69 @@ namespace CamelRoots.Core.Filtering
         }
 
         private static byte ToByte(double v) => (byte)Math.Max(0, Math.Min(255, Math.Round(v * 255)));
+    }
+}
+
+namespace CamelRoots.Core.Filtering
+{
+    /// <summary>Two-colour ramps for the Visualize tab's gradient option, and random palettes.</summary>
+    public sealed class ColorRamp
+    {
+        public ColorRamp(string name, Rgb from, Rgb to) { Name = name; From = from; To = to; }
+        public string Name { get; }
+        public Rgb From { get; }
+        public Rgb To { get; }
+
+        public static readonly ColorRamp[] Defaults =
+        {
+            new ColorRamp("Blue to Red", new Rgb(0x2B, 0x6C, 0xD8), new Rgb(0xD8, 0x3A, 0x2B)),
+            new ColorRamp("Green to Red", new Rgb(0x2E, 0xA0, 0x4A), new Rgb(0xD8, 0x3A, 0x2B)),
+            new ColorRamp("Light to Dark Blue", new Rgb(0xC6, 0xDB, 0xF5), new Rgb(0x0B, 0x2E, 0x6B)),
+            new ColorRamp("Yellow to Purple", new Rgb(0xF5, 0xD0, 0x2B), new Rgb(0x6B, 0x2E, 0xA8)),
+        };
+
+        /// <summary>The colour at t in [0, 1], blended in RGB.</summary>
+        public Rgb At(double t)
+        {
+            t = Math.Max(0, Math.Min(1, t));
+            byte L(byte a, byte b) => (byte)Math.Round(a + (b - a) * t);
+            return new Rgb(L(From.R, To.R), L(From.G, To.G), L(From.B, To.B));
+        }
+
+        /// <summary>
+        /// Colours for the given values in order. Numbers are placed by their value between the
+        /// smallest and largest; when any value is not a number they are spread evenly by position.
+        /// </summary>
+        public List<Rgb> Spread(IReadOnlyList<string> values)
+        {
+            var result = new List<Rgb>(values.Count);
+            if (values.Count == 0) return result;
+            var nums = new double[values.Count];
+            bool allNumbers = true;
+            for (int i = 0; i < values.Count; i++)
+                if (!Numbers.TryParse(values[i], out nums[i])) { allNumbers = false; break; }
+            if (allNumbers)
+            {
+                double min = nums.Min(), max = nums.Max();
+                foreach (var n in nums) result.Add(At(max - min < 1e-12 ? 0 : (n - min) / (max - min)));
+            }
+            else
+                for (int i = 0; i < values.Count; i++) result.Add(At(values.Count == 1 ? 0 : (double)i / (values.Count - 1)));
+            return result;
+        }
+
+        /// <summary>Distinct random-looking colours, the same for the same seed.</summary>
+        public static List<Rgb> Random(int count, int seed)
+        {
+            var rnd = new System.Random(seed);
+            double offset = rnd.NextDouble() * 360;
+            var list = new List<Rgb>(count);
+            for (int i = 0; i < count; i++)
+            {
+                double h = (offset + i * 137.508) % 360;
+                list.Add(ValueColors.FromHsl(h, 0.55 + rnd.NextDouble() * 0.3, 0.45 + rnd.NextDouble() * 0.15));
+            }
+            return list;
+        }
     }
 }

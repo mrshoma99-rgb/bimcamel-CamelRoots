@@ -6,256 +6,339 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using CamelRoots.Core.Filtering;
+using CamelRoots.Core.Text;
+using CamelRoots.Core.Xlsx;
 using CamelRoots.Model;
 using CamelRoots.UI;
 using Microsoft.Win32;
-using Grid = System.Windows.Controls.Grid;
 
 using ComboBox = System.Windows.Controls.ComboBox;
-using TextBox = System.Windows.Controls.TextBox;
-using Condition = CamelRoots.Core.Filtering.Condition;
 
 namespace CamelRoots.Tools
 {
     /// <summary>
-    /// Smart Filter: find elements by category and parameter rules, then select, isolate or colour
-    /// them by value. Rules can be saved as presets and shared as small JSON files.
+    /// Smart Filter: find elements by category and parameter value, by rules, by the room or
+    /// other container they sit in, between levels, by the project's own filters or by a saved
+    /// selection; then select, isolate, box or colour them. Every tab shares the results grid,
+    /// grouped by type, and the same export, section box, save and isolate verbs.
     /// </summary>
     internal sealed partial class SmartFilterWindow : ToolWindow
     {
-        private sealed class Hit
+        private const int TabFilter = 0, TabRules = 1, TabContains = 2, TabVisualize = 3, TabSelections = 4, TabRuleFilters = 5, TabLevels = 6;
+
+        /// <summary>One row of a results grid: the elements of one type, optionally in one container.</summary>
+        private sealed class GroupRow : Notify
         {
-            public Hit(long elementId, string category, string family, string type, string value)
-            {
-                ElementId = elementId; Id = elementId.ToString(CultureInfo.InvariantCulture); Category = category; Family = family; Type = type; Value = value;
-            }
-            public long ElementId { get; }
-            public string Id { get; }
-            public string Category { get; }
-            public string Family { get; }
-            public string Type { get; }
-            public string Value { get; }
+            private bool _on = true;
+            private string _value = "";
+            public GroupRow(TypeGroup g, string container = "") { Group = g; Container = container; }
+            public TypeGroup Group { get; }
+            public bool On { get => _on; set => Set(ref _on, value); }
+            public string Category => Group.Category;
+            public string Family => Group.Family;
+            public string Type => Group.Type;
+            public string InPlace => Group.InPlace ? Tr.T("Yes") : Tr.T("No");
+            public int Count => Group.Count;
+            public string Container { get; }
+            /// <summary>The Define Value column: a parameter's value(s) on the row's elements.</summary>
+            public string Value { get => _value; set => Set(ref _value, value); }
+        }
+
+        /// <summary>The state behind one tab: its scope, category list and results.</summary>
+        private sealed class Pane
+        {
+            public Scope Scope = Scope.WholeModel;
+            public readonly ObservableCollection<PickRow<CategoryInfo>> Categories = new ObservableCollection<PickRow<CategoryInfo>>();
+            public readonly List<GroupRow> All = new List<GroupRow>();
+            public readonly ObservableCollection<GroupRow> Rows = new ObservableCollection<GroupRow>();
+            public string Search = "";
+            public DataGrid? Grid;
+            public List<long> Ticked() => All.Where(r => r.On).SelectMany(r => r.Group.Ids).Distinct().ToList();
+            public int Found => All.Sum(r => r.Count);
         }
 
         private readonly IModel _model;
-        private Scope _scope;
-        private readonly ObservableCollection<PickRow<CategoryInfo>> _categories = new ObservableCollection<PickRow<CategoryInfo>>();
-        private readonly RuleEditor _editor = new RuleEditor();
-        private RuleGroup _rules => _editor.Rules;
-        private readonly List<string> _paramNames = new List<string>();
-        private readonly ObservableCollection<Hit> _hits = new ObservableCollection<Hit>();
-        private readonly TextBlock _hitCount = Ui.Text("", Ui.Small, "Faint");
-        private ComboBox? _colourBy;
-        private DataGridTextColumn? _valueColumn;
+        private readonly Dictionary<int, Pane> _panes = new Dictionary<int, Pane>();
+        private int _tab;
 
         public SmartFilterWindow(IModel model, IntPtr owner)
-            : base("Smart Filter", "Find elements by category and parameter value", "Fam.Inspect", Glyphs.SmartFilter, owner)
+            : base("Smart Filter", "Find elements by category, parameter, room or level", "Fam.Inspect", Glyphs.SmartFilter, owner, 1240, 780)
         {
             _model = model;
-            _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.ActiveView;
+            var start = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
+            foreach (var t in new[] { TabFilter, TabRules, TabContains, TabVisualize, TabSelections, TabRuleFilters, TabLevels })
+                _panes[t] = new Pane { Scope = t == TabVisualize || t == TabFilter ? start : Scope.WholeModel };
 
-            SetBody(Build());
-            LoadCategories();
-            _editor.Add(new Condition(Pseudo.Type, Op.Contains, ""));
+            AddTab("Filter", FilterTab);
+            AddTab("Rules & Sets", RulesTab);
+            AddTab("Contains", ContainsTab);
+            AddTab("Visualize", VisualizeTab);
+            AddTab("Selections", SelectionsTab);
+            AddTab("Rule Filters", RuleFiltersTab);
+            AddTab("Levels", LevelsTab);
 
-            AddAction(Ui.Button("Colour by value", ColourByValue, glyph: Glyphs.Model, tip: "Give each value of the chosen parameter its own colour in the active view"));
-            AddAction(Ui.Button("Reset colours", ResetColours, Weight.Quiet, tip: "Remove the colours this tool set in the active view"));
-            AddAction(Ui.Button("Isolate", Isolate, tip: "Temporarily isolate the results in the active view"));
-            AddAction(Ui.Button("Select in Revit", SelectInRevit, Weight.Primary, Glyphs.Tick));
+            AddAction(Ui.Button("Reset", ResetTab, Weight.Quiet, Glyphs.Undo, "Clear this tab's filters and results"));
+            AddAction(Ui.Button("Contains", () => CarryTo(TabContains), tip: "Look for these elements' rooms, spaces or areas"), TabLevels);
+            AddAction(Ui.Button("Visualize", () => CarryTo(TabVisualize), tip: "Colour the ticked elements by a parameter's value"),
+                TabFilter, TabRules, TabContains, TabSelections, TabRuleFilters, TabLevels);
+            AddAction(Ui.Button("Find", FindContained, Weight.Secondary, Glyphs.Find, "List the ticked categories' elements inside the ticked containers"), TabContains);
+            AddAction(Ui.Button("Set Parameter Value", SetContainerValue, tip: "Write each element's room, space or area into a text parameter"), TabContains);
+            AddAction(Ui.Button("Apply Colors", () => ApplyColours(false), Weight.Secondary, Glyphs.Model, "Colour the elements in the active view"), TabVisualize);
+            AddAction(Ui.Button("Reset Overrides", ResetOverrides, Weight.Quiet, tip: "Remove the colour overrides from the active view"), TabVisualize);
+            AddAction(Ui.Button("Select", SelectInRevit, Weight.Primary, Glyphs.Tick, "Select the ticked elements in Revit"));
         }
 
-        private UIElement Build()
+        protected override void OnTabShown(int index)
         {
-            var scope = Widgets.ScopeRow(_scope, s => { _scope = s; LoadCategories(); });
-            var scopeRow = Widgets.Row(Ui.Label("Search in"), scope);
-            scopeRow.Margin = new Thickness(0, 0, 0, 10);
+            _tab = index;
+            Count(index);
+        }
 
-            var cats = Widgets.TickList("Categories", _categories, () => { RefreshParamNames(); Find(); }, out _, "Elements", discipline: c => c.Discipline, hideUnchecked: true);
+        private Pane P(int tab) => _panes[tab];
 
-            // Rules card.
-            _editor.Submitted += Find;
-            var head = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8) };
-            head.Children.Add(Ui.Eyebrow("Rules"));
-            var matchRow = _editor.MatchRow;
-            matchRow.Margin = new Thickness(16, -6, 0, 0);
-            head.Children.Add(matchRow);
-            var load = Ui.Button("Load", LoadPreset, Weight.Quiet, Glyphs.Folder, "Load a saved rule set");
-            var save = Ui.Button("Save", SavePreset, Weight.Quiet, Glyphs.Save, "Save these rules to a file");
-            DockPanel.SetDock(save, Dock.Right);
-            DockPanel.SetDock(load, Dock.Right);
-            head.Children.Add(save);
-            head.Children.Add(load);
+        // ── Shared pieces ──
 
-            var add = _editor.AddButton;
-            var findBtn = Ui.Button("Find", Find, glyph: Glyphs.Find);
-            findBtn.HorizontalAlignment = HorizontalAlignment.Right;
-            var actions = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 4, 0, 0) };
-            DockPanel.SetDock(findBtn, Dock.Right);
-            actions.Children.Add(findBtn);
-            actions.Children.Add(add);
+        /// <summary>The category list on the left of every tab, with discipline filter and Hide un-checked.</summary>
+        private FrameworkElement CategoryList(int tab, Action changed)
+        {
+            return Widgets.TickList("Select Category", P(tab).Categories, changed, out _, "Elements",
+                discipline: c => c.Discipline, hideUnchecked: true);
+        }
 
-            var rulesCard = Ui.Card(Widgets.Stack(head, _editor.Rows, actions));
-            rulesCard.Margin = new Thickness(0, 0, 0, 12);
+        private void LoadCategories(int tab, Func<CategoryInfo, bool>? keepOnly = null)
+        {
+            var p = P(tab);
+            var on = new HashSet<string>(p.Categories.Where(c => c.On).Select(c => c.Name));
+            p.Categories.Clear();
+            foreach (var c in _model.Categories(p.Scope, includeAnnotation: false))
+                if (keepOnly == null || keepOnly(c))
+                    p.Categories.Add(new PickRow<CategoryInfo>(c, c.Name, count: c.Count) { On = on.Contains(c.Name) });
+        }
 
-            // Results.
-            var grid = Ui.Grid();
-            grid.Columns.Add(Ui.Column("Id", "Id", 90));
-            grid.Columns.Add(Ui.Column("Category", "Category", 150));
-            grid.Columns.Add(Ui.Column("Family", "Family", 1, star: true));
-            grid.Columns.Add(Ui.Column("Type", "Type", 1, star: true));
-            _valueColumn = Ui.Column("Value", "Value", 1, star: true);
-            grid.Columns.Add(_valueColumn);
-            grid.ItemsSource = _hits;
-            grid.MouseDoubleClick += (s, e) =>
+        /// <summary>The element ids of the ticked categories.</summary>
+        private List<long> Candidates(int tab) => P(tab).Categories.Where(c => c.On).SelectMany(c => c.Item.Elements).ToList();
+
+        /// <summary>The grid on the right of every tab, with the verbs above it.</summary>
+        private FrameworkElement Results(int tab, bool container = false, bool value = false)
+        {
+            var p = P(tab);
+            var g = Ui.Grid(readOnly: false);
+            g.ItemsSource = p.Rows;
+            g.Columns.Add(Ui.CheckColumn(nameof(GroupRow.On)));
+            if (container) g.Columns.Add(ReadOnly("Container", nameof(GroupRow.Container), 170));
+            g.Columns.Add(ReadOnly("Category", nameof(GroupRow.Category), 150));
+            g.Columns.Add(ReadOnly("Family Name", nameof(GroupRow.Family), star: true));
+            g.Columns.Add(ReadOnly("Type Name", nameof(GroupRow.Type), star: true));
+            if (value) g.Columns.Add(ReadOnly("Define Value", nameof(GroupRow.Value), 170));
+            else g.Columns.Add(ReadOnly("In-Place", nameof(GroupRow.InPlace), 80));
+            g.Columns.Add(ReadOnly("Count", nameof(GroupRow.Count), 70));
+            g.ContextMenu = RowMenu(g);
+            p.Grid = g;
+            foreach (var c in g.Columns) c.MinWidth = Math.Max(c.MinWidth, 60);
+
+            var export = Widgets.MenuButton("Export", Glyphs.Table, ("Export to Excel", () => ExportExcel(tab)), ("Element IDs to CSV", () => ExportIds(tab)));
+            var box = Ui.Button("", () => SectionBoxFor(tab), Weight.Secondary, Glyphs.SectionBox, "Box the ticked elements in a 3D view, or in a copy of it");
+            var save = Ui.Button("Save Selection", () => SaveSelection(tab), Weight.Secondary, Glyphs.Save, "Save the ticked elements as a Revit selection set");
+            var iso = Ui.Button("Isolate Selection", () => IsolateTicked(tab), Weight.Secondary, Glyphs.Hide, "Temporarily isolate the ticked elements in the active view");
+            var search = Ui.Search(q => { p.Search = q; Refilter(tab); }, "Search");
+            var bar = Widgets.Toolbar(search, export, box, save, iso);
+            return Widgets.Fill(g, bar);
+        }
+
+        private static DataGridTextColumn ReadOnly(string header, string binding, double width = 0, bool star = false)
+        {
+            var c = star ? Ui.Column(header, binding, 1, star: true) : Ui.Column(header, binding, width);
+            c.IsReadOnly = true;
+            if (star) c.MinWidth = 140;
+            return c;
+        }
+
+        private ContextMenu RowMenu(DataGrid g)
+        {
+            List<long> Highlighted() => g.SelectedItems.OfType<GroupRow>().SelectMany(r => r.Group.Ids).Distinct().ToList();
+            var menu = new ContextMenu();
+            void Add(string caption, Action<List<long>> run)
             {
-                if (grid.SelectedItem is Hit h)
+                var item = new MenuItem { Header = Tr.T(caption) };
+                item.Click += (s, e) => { var ids = Highlighted(); if (ids.Count == 0) { Status("Highlight rows first.", Tone.Warn); return; } run(ids); };
+                menu.Items.Add(item);
+            }
+            Add("Select Highlighted Elements", ids => { _model.Select(ids); Status(Tr.F("Selected {0} elements in Revit.", ids.Count), Tone.Good); });
+            Add("Show Highlighted Elements", ids => { _model.Select(ids); _model.Show(ids); });
+            Add("Isolate Highlighted Elements", ids => { var v = _model.Isolate(ids); Status(Tr.F("Isolated {0} elements in {1}.", ids.Count, v), Tone.Good); });
+            return menu;
+        }
+
+        /// <summary>Fill a tab's results with the given ids, grouped by type (and container, when given).</summary>
+        private void ShowResults(int tab, IReadOnlyCollection<long> ids, IReadOnlyDictionary<long, string>? containerOf = null)
+        {
+            var p = P(tab);
+            p.All.Clear();
+            var keys = _model.Describe(ids);
+            if (containerOf == null)
+                foreach (var g in TypeGroups.Group(keys)) p.All.Add(new GroupRow(g));
+            else
+                foreach (var byContainer in keys.GroupBy(k => containerOf.TryGetValue(k.Id, out var c) ? c : "").OrderBy(x => x.Key, Core.Text.NaturalComparer.Instance))
+                    foreach (var g in TypeGroups.Group(byContainer)) p.All.Add(new GroupRow(g, byContainer.Key));
+            foreach (var r in p.All) r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(GroupRow.On)) Count(tab); };
+            Refilter(tab);
+        }
+
+        private void Refilter(int tab)
+        {
+            var p = P(tab);
+            var q = SearchQuery.Parse(p.Search);
+            p.Rows.Clear();
+            foreach (var r in p.All)
+                if (q.Matches(new string?[] { r.Category, r.Family, r.Type, r.Container, r.Value })) p.Rows.Add(r);
+            Count(tab);
+        }
+
+        private void Count(int tab)
+        {
+            if (tab != _tab || !_panes.ContainsKey(tab)) return;
+            var p = P(tab);
+            if (tab == TabVisualize) { CountVisualize(); return; }
+            Status(Tr.F("Total number of elements found {0}", p.Found.ToString("N0", CultureInfo.CurrentCulture)) + " · " +
+                   Tr.F("Selected {0}", p.Ticked().Count.ToString("N0", CultureInfo.CurrentCulture)));
+        }
+
+        private bool NeedTicked(int tab, out List<long> ids)
+        {
+            ids = tab == TabVisualize ? VisualizeIds() : P(tab).Ticked();
+            if (ids.Count > 0) return true;
+            Status("Tick some results first.", Tone.Warn);
+            return false;
+        }
+
+        // ── Verbs above the grid ──
+
+        private void ExportExcel(int tab)
+        {
+            var p = P(tab);
+            if (p.Rows.Count == 0) { Status("There are no results to export.", Tone.Warn); return; }
+            var dlg = new SaveFileDialog { Filter = "Excel workbook (*.xlsx)|*.xlsx", FileName = _model.Title + " - filter.xlsx" };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                bool container = tab == TabContains;
+                XlsxWriter.WriteFile(dlg.FileName, w =>
                 {
-                    _model.Select(new[] { h.ElementId });
-                    Close();
-                }
-            };
-
-            _colourBy = Ui.Combo(Array.Empty<string>(), width: 200);
-            _colourBy.IsEditable = false;
-            var colourRow = Widgets.Row(Ui.Label("Colour by"), _colourBy);
-            DockPanel.SetDock(colourRow, Dock.Right);
-            var resultsHead = ToolWindow.ListHeader("Results", _hitCount, colourRow);
-
-            var right = Widgets.Fill(grid, rulesCard, resultsHead);
-            var body = Widgets.ColumnsSized(14, new[] { new GridLength(280), new GridLength(1, GridUnitType.Star) }, cats, right);
-            return Widgets.Fill(body, scopeRow);
-        }
-
-        private void LoadCategories()
-        {
-            var on = new HashSet<string>(_categories.Where(c => c.On).Select(c => c.Name));
-            bool first = _categories.Count == 0;
-            _categories.Clear();
-            foreach (var c in _model.Categories(_scope, includeAnnotation: true))
-                _categories.Add(new PickRow<CategoryInfo>(c, c.Name, count: c.Count) { On = first ? _scope != Scope.WholeModel : on.Contains(c.Name) });
-            RefreshParamNames();
-            Find();
-        }
-
-        private void RefreshParamNames()
-        {
-            _paramNames.Clear();
-            _paramNames.AddRange(Pseudo.All);
-            var names = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
-            foreach (var c in _categories.Where(c => c.On))
-                foreach (var p in _model.Parameters(c.Item, sample: 150))
-                    names.Add(p.Name);
-            foreach (var n in names) if (!_paramNames.Contains(n)) _paramNames.Add(n);
-
-            _editor.SetParameters(_paramNames);
-
-            if (_colourBy != null)
-            {
-                var keep = _colourBy.SelectedItem as string;
-                _colourBy.ItemsSource = null;
-                _colourBy.ItemsSource = _paramNames;
-                _colourBy.SelectedItem = !string.IsNullOrEmpty(keep) && _paramNames.Contains(keep!) ? keep : Pseudo.Type;
+                    var head = new List<XlsxCell>();
+                    if (container) head.Add("Container");
+                    head.AddRange(new XlsxCell[] { "Category", "Family Name", "Type Name", container ? "Define Value" : "In-Place", "Count", "Element Ids" });
+                    w.BeginSheet("Results", new SheetOptions { FreezeRows = 1, AutoFilterColumns = head.Count, ColumnWidths = container ? new[] { 26.0, 20, 32, 32, 24, 10, 50 } : new[] { 20.0, 32, 32, 10, 10, 50 } });
+                    w.WriteRow(head);
+                    foreach (var r in p.Rows)
+                    {
+                        var row = new List<XlsxCell>();
+                        if (container) row.Add(r.Container);
+                        row.AddRange(new XlsxCell[] { r.Category, r.Family, r.Type, container ? r.Value : r.InPlace, new XlsxCell(r.Count), string.Join(";", r.Group.Ids) });
+                        w.WriteRow(row);
+                    }
+                });
+                Status(Tr.F("Wrote {0} rows to {1}.", p.Rows.Count, Path.GetFileName(dlg.FileName)), Tone.Good);
             }
+            catch (Exception ex) { Status(Tr.F("Could not write the file: {0}", ex.Message), Tone.Bad); }
         }
 
-        private void Find()
+        private void ExportIds(int tab)
         {
-            if (_valueColumn == null) return;
-            var cats = _categories.Where(c => c.On).Select(c => c.Item).ToList();
-            _hits.Clear();
-            if (cats.Count == 0)
+            if (!NeedTicked(tab, out var ids)) return;
+            var dlg = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = _model.Title + " - element ids.csv" };
+            if (dlg.ShowDialog(this) != true) return;
+            try
             {
-                _hitCount.Text = "tick a category";
-                return;
+                File.WriteAllLines(dlg.FileName, new[] { "Element Id" }.Concat(ids.Select(i => i.ToString(CultureInfo.InvariantCulture))));
+                Status(Tr.F("Wrote {0} ids to {1}.", ids.Count, Path.GetFileName(dlg.FileName)), Tone.Good);
             }
-
-            var show = _rules.Conditions.FirstOrDefault(c => !string.IsNullOrEmpty(c.Parameter))?.Parameter;
-            _valueColumn.Header = show ?? "Value";
-            var values = _model.Reader();
-            int total = 0, matched = 0;
-            var hits = new List<Hit>();
-            foreach (var c in cats)
-            {
-                foreach (var e in c.Elements)
-                {
-                    total++;
-                    var src = values.For(e);
-                    if (!_rules.Evaluate(src)) continue;
-                    matched++;
-                    string shown = "";
-                    if (show != null && src.TryGet(show, out var v)) shown = v ?? "";
-                    hits.Add(new Hit(e, c.Name, values.Family(e), values.Type(e), shown));
-                }
-            }
-            foreach (var h in hits) _hits.Add(h);
-            _hitCount.Text = Tr.F("{0} of {1}", matched.ToString("N0", CultureInfo.CurrentCulture), total.ToString("N0", CultureInfo.CurrentCulture));
-            Status(matched == 0 ? "No element matches." : Tr.F("{0} elements match.", matched.ToString("N0", CultureInfo.CurrentCulture)), matched == 0 ? Tone.Warn : Tone.Neutral);
+            catch (Exception ex) { Status(Tr.F("Could not write the file: {0}", ex.Message), Tone.Bad); }
         }
 
-        private List<long> HitIds() => _hits.Select(h => h.ElementId).ToList();
+        private void SaveSelection(int tab)
+        {
+            if (!NeedTicked(tab, out var ids)) return;
+            var name = Ask("Name of the saved selection", "Smart Filter " + DateTime.Now.ToString("yyyy-MM-dd HH.mm", CultureInfo.InvariantCulture));
+            if (string.IsNullOrWhiteSpace(name)) return;
+            var r = _model.SaveSelection(name!.Trim(), ids);
+            if (r.Failures.Count > 0) { Status(Tr.F("Could not save the selection: {0}", r.Failures[0]), Tone.Bad); return; }
+            Status(Tr.F("Saved {0} elements as {1}. Revit lists it under Manage > Selection > Load.", ids.Count, name.Trim()), Tone.Good);
+            if (_selectionsLoaded) LoadSelections();
+        }
+
+        private void IsolateTicked(int tab)
+        {
+            if (!NeedTicked(tab, out var ids)) return;
+            var view = _model.Isolate(ids);
+            Status(Tr.F("Isolated {0} elements in {1}. Reset temporary isolation in Revit to undo.", ids.Count, view), Tone.Good);
+        }
+
+        /// <summary>Box the ticked elements: pick the 3D view, an offset, and whether to copy and isolate.</summary>
+        private void SectionBoxFor(int tab)
+        {
+            if (!NeedTicked(tab, out var ids)) return;
+            var views = _model.ThreeDViews();
+            if (views.Count == 0) { Status("The project has no 3D view to box. Open the default 3D view once, then try again.", Tone.Warn); return; }
+            var w = SmallWindow(460);
+            var view = Ui.Combo(views.Select(v => v.Key).ToList(), views[0].Key, width: 260);
+            var offset = Ui.Field("300 " + _model.LengthUnit, width: 120);
+            var dupName = Ui.Field(views[0].Key + " " + Tr.T("Copy 01"), width: 260);
+            bool duplicate = true, isolate = false;
+            var dup = Ui.Check("Duplicate Selected View", duplicate, v => { duplicate = v; dupName.IsEnabled = v; });
+            var iso = Ui.Check("Isolate Selected Elements", isolate, v => isolate = v);
+            var ok = Ui.Button("Apply", () => w.DialogResult = true, Weight.Primary);
+            var form = Widgets.Stack(Ui.Labelled("3D view", view), Ui.Labelled("Offset", offset), dup, Ui.Labelled("Name", dupName), iso);
+            w.Content = SmallBody(w, Ui.Text(Tr.F("Section box around {0} elements", ids.Count), Ui.Body, "Text", FontWeights.SemiBold), form, ok);
+            if (w.ShowDialog() != true) return;
+            var mm = Core.Text.LengthText.ToMm(offset.Text, _model.LengthUnit) ?? 0;
+            var id = views.First(v => v.Key == (view.SelectedItem as string ?? views[0].Key)).Value;
+            _model.Select(ids);
+            var r = _model.SectionBox(id, mm, duplicate ? dupName.Text.Trim() : "", isolate);
+            if (r.Failures.Count > 0) { Status(r.Failures[0], Tone.Bad); return; }
+            Status(Tr.F("Boxed {0} elements. The view opens when this window closes.", ids.Count), Tone.Good);
+        }
+
+        // ── Footer actions ──
 
         private void SelectInRevit()
         {
-            if (_hits.Count == 0) { Status("Nothing to select.", Tone.Warn); return; }
-            _model.Select(HitIds());
+            if (!NeedTicked(_tab, out var ids)) return;
+            _model.Select(ids);
             Close();
         }
 
-        private void Isolate()
+        private void ResetTab()
         {
-            if (_hits.Count == 0) { Status("Nothing to isolate.", Tone.Warn); return; }
-            var view = _model.Isolate(HitIds());
-            Status(Tr.F("Isolated {0} elements in {1}. Reset temporary isolation in Revit to undo.", _hits.Count, view), Tone.Good);
-        }
-
-        private void ColourByValue()
-        {
-            var param = _colourBy?.SelectedItem as string;
-            if (string.IsNullOrWhiteSpace(param)) { Status("Choose a parameter to colour by.", Tone.Warn); return; }
-            if (_hits.Count == 0) { Status("Nothing to colour.", Tone.Warn); return; }
-
-            var values = _model.Reader();
-            var byValue = new Dictionary<string, List<long>>(StringComparer.Ordinal);
-            foreach (var h in _hits)
+            var p = P(_tab);
+            p.All.Clear();
+            p.Rows.Clear();
+            foreach (var c in p.Categories) c.On = false;
+            switch (_tab)
             {
-                values.For(h.ElementId).TryGet(param!, out var v);
-                var key = (v ?? string.Empty).Trim();
-                if (!byValue.TryGetValue(key, out var list)) byValue[key] = list = new List<long>();
-                list.Add(h.ElementId);
+                case TabFilter: ClearFilter(); break;
+                case TabRules: ClearRules(); break;
+                case TabContains: foreach (var c in _containers) c.On = false; break;
+                case TabVisualize: ResetVisualize(); break;
+                case TabSelections: foreach (var s in _selections) s.On = false; break;
+                case TabRuleFilters: foreach (var f in _ruleFilters) f.On = false; break;
+                case TabLevels: ClearLevels(); break;
             }
-
-            var colours = ValueColors.Assign(byValue.Keys);
-            _model.Colour(colours.Select(kv => new KeyValuePair<Rgb, List<long>>(kv.Value, byValue[kv.Key])).ToList());
-            Status(Tr.F("Coloured {0} elements by {1}: {2} values.", _hits.Count, param, colours.Count), Tone.Good);
+            Count(_tab);
         }
 
-        private void ResetColours()
+        /// <summary>Open another tab with this tab's ticked elements as its starting set.</summary>
+        private void CarryTo(int target)
         {
-            if (_hits.Count == 0) return;
-            _model.ResetColours(HitIds());
-            Status(Tr.F("Cleared overrides on {0} elements.", _hits.Count), Tone.Good);
-        }
-
-        private void SavePreset()
-        {
-            var dlg = new SaveFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder(), FileName = "Filter.json" };
-            if (dlg.ShowDialog(this) != true) return;
-            File.WriteAllText(dlg.FileName, _rules.ToJson());
-            Status(Tr.F("Saved {0}", Path.GetFileName(dlg.FileName)), Tone.Good);
-        }
-
-        private void LoadPreset()
-        {
-            var dlg = new OpenFileDialog { Filter = "CamelRoots filter (*.json)|*.json", InitialDirectory = RuleEditor.PresetFolder() };
-            if (dlg.ShowDialog(this) != true) return;
-            RuleGroup loaded;
-            try { loaded = RuleGroup.FromJson(File.ReadAllText(dlg.FileName)); }
-            catch (Exception ex) { Status(Tr.F("Could not read the filter: {0}", ex.Message), Tone.Bad); return; }
-
-            _editor.Load(loaded);
-            Find();
-            Status(Tr.F("Loaded {0}", Path.GetFileName(dlg.FileName)), Tone.Good);
+            if (!NeedTicked(_tab, out var ids)) return;
+            var from = new HashSet<long>(ids);
+            ShowTab(target);
+            var p = P(target);
+            // Tick only the categories the carried elements belong to.
+            foreach (var c in p.Categories) c.On = c.Item.Elements.Any(from.Contains);
+            if (target == TabVisualize) CarryIntoVisualize(ids);
+            else ShowResults(target, ids);
         }
     }
 }

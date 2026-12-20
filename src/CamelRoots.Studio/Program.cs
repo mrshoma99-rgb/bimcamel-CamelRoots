@@ -28,7 +28,13 @@ namespace CamelRoots.Studio
             ("data-link-annotation", "Data Link: annotation categories", DataLinkAnnotation),
             ("data-link-edit", "Data Link: edit in Revit", DataLinkEdit),
             ("data-link-review", "Data Link: review before writing", DataLinkReview),
-            ("smart-filter", "Smart Filter", SmartFilter),
+            ("smart-filter", "Smart Filter: filter", SmartFilter),
+            ("smart-filter-rules", "Smart Filter: rules and sets", SmartFilterRules),
+            ("smart-filter-contains", "Smart Filter: contains", SmartFilterContains),
+            ("smart-filter-visualize", "Smart Filter: visualize", SmartFilterVisualize),
+            ("smart-filter-selections", "Smart Filter: selections", SmartFilterSelections),
+            ("smart-filter-rule-filters", "Smart Filter: rule filters", SmartFilterRuleFilters),
+            ("smart-filter-levels", "Smart Filter: levels", SmartFilterLevels),
             ("renumber", "Renumber", Renumber),
             ("rename", "Rename", Rename),
             ("sheet-maker", "Sheet Maker: sheet list", () => SheetMakerAt(0)),
@@ -184,14 +190,19 @@ namespace CamelRoots.Studio
             return copy;
         }
 
-        private static Window SmartFilter()
+        private static SmartFilterWindow NewSmartFilter() => new SmartFilterWindow(NoSelection(), IntPtr.Zero);
+        private static Window SmartFilter() { var w = NewSmartFilter(); w.DemoFilter(); return w; }
+        private static Window SmartFilterRules()
         {
-            var w = new SmartFilterWindow(NoSelection(), IntPtr.Zero);
-            w.Demo(new[] { "Doors" },
-                   new[] { new Condition("Fire Rating", Op.BeginsWith, "FD"), new Condition("Frame Material", Op.Equals, "Timber") },
-                   matchAll: true, colourBy: "Fire Rating");
+            var w = NewSmartFilter();
+            w.DemoRules(new[] { new Condition("Fire Rating", Op.BeginsWith, "FD"), new Condition("Frame Material", Op.Equals, "Timber") });
             return w;
         }
+        private static Window SmartFilterContains() { var w = NewSmartFilter(); w.DemoContains(); return w; }
+        private static Window SmartFilterVisualize() { var w = NewSmartFilter(); w.DemoVisualize(); return w; }
+        private static Window SmartFilterSelections() { var w = NewSmartFilter(); w.DemoSelections(); return w; }
+        private static Window SmartFilterRuleFilters() { var w = NewSmartFilter(); w.DemoRuleFilters(); return w; }
+        private static Window SmartFilterLevels() { var w = NewSmartFilter(); w.DemoLevels(); return w; }
 
         private static Window Renumber()
         {

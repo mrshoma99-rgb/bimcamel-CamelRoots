@@ -27,6 +27,8 @@ namespace CamelRoots.Core.Filtering
         Matches = 12,
         /// <summary>The element does not carry the parameter at all.</summary>
         Missing = 13,
+        NotBeginsWith = 14,
+        NotEndsWith = 15,
     }
 
     /// <summary>Supplies an element's parameter values to the rule engine, as display text.</summary>
@@ -76,7 +78,7 @@ namespace CamelRoots.Core.Filtering
         {
             bool has = source.TryGet(Parameter, out var raw);
             if (Op == Op.Missing) return !has;
-            if (!has) return Op == Op.NotEquals || Op == Op.NotContains;
+            if (!has) return Op == Op.NotEquals || Op == Op.NotContains || Op == Op.NotBeginsWith || Op == Op.NotEndsWith;
 
             var text = raw ?? string.Empty;
             var cmp = CaseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
@@ -91,6 +93,8 @@ namespace CamelRoots.Core.Filtering
                 case Op.NotContains: return text.IndexOf(Value, cmp) < 0;
                 case Op.BeginsWith: return text.StartsWith(Value, cmp);
                 case Op.EndsWith: return text.EndsWith(Value, cmp);
+                case Op.NotBeginsWith: return !text.StartsWith(Value, cmp);
+                case Op.NotEndsWith: return !text.EndsWith(Value, cmp);
                 case Op.Matches: return RegexFor().IsMatch(text);
                 case Op.Greater:
                 case Op.GreaterOrEqual:
@@ -157,6 +161,8 @@ namespace CamelRoots.Core.Filtering
             Op.NotContains => "does not contain",
             Op.BeginsWith => "begins with",
             Op.EndsWith => "ends with",
+            Op.NotBeginsWith => "does not begin with",
+            Op.NotEndsWith => "does not end with",
             Op.Greater => "is greater than",
             Op.GreaterOrEqual => "is at least",
             Op.Less => "is less than",
