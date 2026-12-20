@@ -165,7 +165,7 @@ namespace CamelRoots.Tools
         private void AddOptional(DataGrid grid, string header, string binding, double star)
         {
             var c = Ui.Column(header, binding, star, star: true);
-            c.MinWidth = 110;
+            c.MinWidth = 120;
             if (c is DataGridTextColumn t)
             {
                 var style = new Style(typeof(TextBlock));
@@ -469,7 +469,7 @@ namespace CamelRoots.Tools
             RebuildValidation();
             int fail = _results.Count(r => r.State == IdsStatus.Fail), unmapped = _results.Sum(r => r.Requirements.Count(q => q.Status == IdsStatus.NotMapped));
             Status(fail == 0 && unmapped == 0 ? Tr.F("Every specification passes on {0} elements.", _elements)
-                : Tr.F("{0} of {1} specifications fail and {2} requirements need a mapping. Right-click a row to select or isolate its elements.", fail, _results.Count, unmapped),
+                : Tr.F("{0} of {1} specifications fail and {2} requirements need a mapping. Right-click a row for its elements.", fail, _results.Count, unmapped),
                 fail == 0 && unmapped == 0 ? Tone.Good : Tone.Warn);
         }
 

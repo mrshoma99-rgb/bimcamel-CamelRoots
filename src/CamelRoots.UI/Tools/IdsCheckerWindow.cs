@@ -69,7 +69,7 @@ namespace CamelRoots.Tools
 
             var file = Ui.Field(_path, "Select an IDS file (.ids)");
             file.IsReadOnly = true;
-            file.MinWidth = 220;
+            file.MinWidth = 100;
             file.ToolTip = Tr.T("The IDS file being checked");
             _fileBoxes.Add(file);
             var browse = Ui.Button("…", Open, tip: "Select an IDS file");
@@ -85,14 +85,14 @@ namespace CamelRoots.Tools
                 if (i < 0 || i == _setup) return;
                 _setup = i;
                 foreach (var c in _setupBoxes) if (!Equals(c.SelectedItem, v)) c.SelectedItem = v;
-            }, 200);
+            }, 170);
             setup.ToolTip = Tr.T("The IFC export setup used as the base of the export");
             _setupBoxes.Add(setup);
 
             var g = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 200 });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 120 });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var fileLabel = Ui.Label("IDS file");
@@ -104,7 +104,9 @@ namespace CamelRoots.Tools
                 g.Children.Add(el);
             }
             fileLabel.Margin = new Thickness(8, 0, 8, 0);
-            setupLabel.Margin = new Thickness(14, 0, 8, 0);
+            setupLabel.Margin = new Thickness(10, 0, 8, 0);
+            setupLabel.TextTrimming = TextTrimming.CharacterEllipsis;
+            setupLabel.MaxWidth = 170;
             return g;
         }
 
