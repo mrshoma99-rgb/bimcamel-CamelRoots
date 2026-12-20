@@ -714,26 +714,46 @@ namespace CamelRoots.Studio
             Directory.CreateDirectory(dir);
             var log = new List<string>();
             int failed = 0;
-            // Every screen twice: as it looks in light Revit and in dark Revit (dark-<id>.png).
+            var report = new List<string>();
+            int hits = 0;
+            // Every screen three ways: light, dark (dark-<id>) and Italian at the window's smallest
+            // size (itmin-<id>), the worst case for clipping. The layout check runs on light and itmin.
             foreach (var s in Screens)
-                foreach (var dark in new[] { false, true })
+                foreach (var variant in new[] { "", "dark-", "itmin-" })
                 {
                     if (only != null && !only.Contains(s.Id)) continue;
-                    var id = (dark ? "dark-" : "") + s.Id;
+                    if (variant == "itmin-" && s.Id.StartsWith("it-", StringComparison.Ordinal)) continue;
+                    var id = variant + s.Id;
                     var sw = Stopwatch.StartNew();
                     try
                     {
-                        var w = dark ? Dark(s.Open) : s.Open();
+                        var w = variant == "dark-" ? Dark(s.Open) : variant == "itmin-" ? Italian(s.Open) : s.Open();
                         w.WindowStartupLocation = WindowStartupLocation.Manual;
                         w.Left = 0;
                         w.Top = 0;
                         w.ShowActivated = false;
+                        if (variant == "itmin-")
+                        {
+                            w.SizeToContent = SizeToContent.Manual;
+                            if (w.MinWidth > 0) w.Width = w.MinWidth;
+                            if (w.MinHeight > 0) w.Height = w.MinHeight;
+                        }
                         w.Show();
                         for (int i = 0; i < 6; i++) ToolWindow.DoEvents();
                         w.UpdateLayout();
                         ToolWindow.DoEvents();
                         var root = (FrameworkElement)w.Content;
                         Save(root, Path.Combine(dir, id + ".png"));
+                        if (variant != "dark-")
+                        {
+                            var issues = LayoutCheck.Run(root);
+                            hits += issues.Count;
+                            report.Add("== " + id + "  " + issues.Count + " issues  " + (int)root.ActualWidth + "x" + (int)root.ActualHeight);
+                            foreach (var i in issues)
+                                report.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                                    "  {0,-16} {1,-12} \"{2}\"  {3}  at {4:0},{5:0} {6:0}x{7:0}",
+                                    i.Kind, i.Element, i.Text.Length > 60 ? i.Text.Substring(0, 60) + "…" : i.Text, i.Detail, i.X, i.Y, i.W, i.H));
+                        }
                         w.Close();
                         log.Add("ok    " + id + "  " + sw.ElapsedMilliseconds + " ms  " + (int)root.ActualWidth + "x" + (int)root.ActualHeight);
                     }
@@ -743,6 +763,8 @@ namespace CamelRoots.Studio
                         log.Add("FAIL  " + id + "  " + ex);
                     }
                 }
+            report.Insert(0, "Layout check: " + hits + " issues (text-clipped, cut-by-container, overlap)");
+            File.WriteAllLines(Path.Combine(dir, "_layout.txt"), report);
             if (only != null)
                 foreach (var id in only.Where(id => Screens.All(s => s.Id != id)))
                 {

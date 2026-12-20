@@ -93,6 +93,8 @@ namespace CamelRoots.Tools
         public BatchExportWindow(IModel model, IntPtr owner)
             : base("Batch Export", "Sheets and views to PDF, CAD, NWC, IFC and images", "Fam.Views", Glyphs.BatchExport, owner, 1180, 760)
         {
+            MinWidth = 980;
+            MinHeight = 640;
             _model = model;
             _folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CamelRoots Export");
             _plan.CombinedPdfName = model.Title;

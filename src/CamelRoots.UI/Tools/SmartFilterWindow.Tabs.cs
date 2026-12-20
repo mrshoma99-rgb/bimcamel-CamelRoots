@@ -185,7 +185,10 @@ namespace CamelRoots.Tools
 
         // ── Rules & Sets ──
 
-        private readonly RuleEditor _editor = new RuleEditor("Rule");
+        // Built on first use, after the base constructor has chosen the language. Compact, so a
+        // rule row fits the left panel.
+        private RuleEditor? _ruleEditor;
+        private RuleEditor _editor => _ruleEditor ??= new RuleEditor("Rule", compact: true);
         private bool _rulesApplied;
 
         private UIElement RulesTab()

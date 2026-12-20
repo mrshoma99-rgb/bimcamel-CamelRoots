@@ -43,6 +43,8 @@ namespace CamelRoots.Tools
         public FamilyEditorWindow(IModel model, IntPtr owner)
             : base("Family Editor", "Export, import, rename and check families", "Fam.Model", Glyphs.FamilyEditor, owner, 1180, 760)
         {
+            MinWidth = 960;
+            MinHeight = 620;
             _model = model;
             foreach (var f in model.Families().OrderBy(f => f.Category, StringComparer.CurrentCultureIgnoreCase).ThenBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase))
                 _families.Add(new PickRow<FamilyItem>(f, f.Name, f.Category, f.Types));

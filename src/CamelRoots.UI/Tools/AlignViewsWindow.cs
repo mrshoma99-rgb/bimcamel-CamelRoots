@@ -102,6 +102,8 @@ namespace CamelRoots.Tools
         public AlignViewsWindow(IModel model, IntPtr owner)
             : base("Align Views", "Line views up across sheets from a reference view", "Fam.Views", Glyphs.AlignViews, owner, 1120, 720)
         {
+            MinWidth = 960;
+            MinHeight = 620;
             _model = model;
             _sheets = model.Sheets().OrderBy(s => s.Number, NaturalComparer.Instance).ToList();
             _sets = model.PrintSets();

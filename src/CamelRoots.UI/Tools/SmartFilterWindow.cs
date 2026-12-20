@@ -66,6 +66,8 @@ namespace CamelRoots.Tools
         public SmartFilterWindow(IModel model, IntPtr owner)
             : base("Smart Filter", "Find elements by category, parameter, room or level", "Fam.Inspect", Glyphs.SmartFilter, owner, 1240, 780)
         {
+            MinWidth = 980;
+            MinHeight = 680;
             _model = model;
             var start = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
             foreach (var t in new[] { TabFilter, TabRules, TabContains, TabVisualize, TabSelections, TabRuleFilters, TabLevels })

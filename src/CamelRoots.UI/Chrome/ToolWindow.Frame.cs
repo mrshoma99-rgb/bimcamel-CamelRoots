@@ -296,9 +296,10 @@ namespace CamelRoots.UI
         private FrameworkElement ProgressBox()
         {
             _completedText.Text = Tr.F("Completed {0}%", 0);
+            _completedText.TextTrimming = TextTrimming.CharacterEllipsis;
             _completedBar.SetResourceReference(Control.ForegroundProperty, "Accent");
             _completedBar.SetResourceReference(Control.BackgroundProperty, "Bd");
-            var stack = new StackPanel { Width = 190, VerticalAlignment = VerticalAlignment.Center };
+            var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             stack.Children.Add(_completedText);
             _completedBar.Margin = new Thickness(0, 3, 0, 0);
             stack.Children.Add(_completedBar);

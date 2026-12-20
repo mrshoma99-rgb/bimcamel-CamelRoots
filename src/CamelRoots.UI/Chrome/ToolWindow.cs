@@ -21,7 +21,7 @@ namespace CamelRoots.UI
     /// </summary>
     internal partial class ToolWindow : Window
     {
-        private readonly StackPanel _tabs = new StackPanel { Orientation = Orientation.Horizontal };
+        private readonly WrapPanel _tabs = new WrapPanel { Orientation = Orientation.Horizontal };
         private readonly ContentControl _body = new ContentControl();
         private readonly DockPanel _footerRight = new DockPanel { LastChildFill = false };
         private readonly StackPanel _footerActions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -43,8 +43,8 @@ namespace CamelRoots.UI
             Title = title + " · CamelRoots";
             Width = width;
             Height = height;
-            MinWidth = 760;
-            MinHeight = 480;
+            MinWidth = 860;
+            MinHeight = 560;
             WindowStartupLocation = owner != IntPtr.Zero ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
             ShowInTaskbar = false;
             FontFamily = new FontFamily("Segoe UI");
@@ -104,6 +104,7 @@ namespace CamelRoots.UI
 
             // The tool name never shortens; the purpose trims, and in a narrow window the purpose
             // and then the version give way so the name always reads whole.
+            var progressBox = ProgressBox();
             var titles = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center };
             var name = Ui.Text(title, 16, "OnFam", FontWeights.SemiBold);
             DockPanel.SetDock(name, Dock.Left);
@@ -117,8 +118,9 @@ namespace CamelRoots.UI
             strip.Children.Add(titles);
             SizeChanged += (s, e) =>
             {
-                brand.Visibility = ActualWidth < 1000 ? Visibility.Collapsed : Visibility.Visible;
-                sub.Visibility = ActualWidth < 860 ? Visibility.Collapsed : Visibility.Visible;
+                brand.Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
+                sub.Visibility = ActualWidth < 980 ? Visibility.Collapsed : Visibility.Visible;
+                progressBox.Width = ActualWidth < 1000 ? 130 : 212;
             };
 
             var stripBg = new Border { Child = strip };
@@ -129,7 +131,6 @@ namespace CamelRoots.UI
 
             // The tab row also carries the progress box at its right, as in every tool of the suite.
             var tabBar = new DockPanel { LastChildFill = true };
-            var progressBox = ProgressBox();
             DockPanel.SetDock(progressBox, Dock.Right);
             tabBar.Children.Add(progressBox);
             tabBar.Children.Add(_tabs);
@@ -151,8 +152,14 @@ namespace CamelRoots.UI
             var footerGrid = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(_footerActions, Dock.Right);
             footerGrid.Children.Add(_footerActions);
-            var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _footerActions.Margin = new Thickness(12, 0, 0, 0);
+            var left = new Grid { VerticalAlignment = VerticalAlignment.Center };
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _status.TextTrimming = TextTrimming.CharacterEllipsis;
+            _status.VerticalAlignment = VerticalAlignment.Center;
             left.Children.Add(_status);
+            Grid.SetColumn(_progress, 1);
             left.Children.Add(_progress);
             footerGrid.Children.Add(left);
             footer.Child = footerGrid;
@@ -311,6 +318,7 @@ namespace CamelRoots.UI
         public void Status(string text, Tone tone = Tone.Neutral)
         {
             _status.Text = Tr.T(text);
+            _status.ToolTip = string.IsNullOrEmpty(_status.Text) ? null : _status.Text;
             _status.SetResourceReference(TextBlock.ForegroundProperty, tone switch { Tone.Good => "Ok", Tone.Warn => "AmberTx", Tone.Bad => "RedTx", _ => "Muted" });
         }
 
@@ -367,13 +375,15 @@ namespace CamelRoots.UI
         public static Grid DataWithOptions(UIElement data, UIElement options, double optionsWidth = OptionsWidth)
         {
             var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 240 });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 340 });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(optionsWidth), MinWidth = 200 });
             System.Windows.Controls.Grid.SetColumn(data, 0);
             var split = Widgets.Splitter();
             System.Windows.Controls.Grid.SetColumn(split, 1);
             if (options is Panel sections) Ui.SpaceSections(sections);
+            // A little air at the left, so the first letter of each label is never under the splitter.
+            if (options is FrameworkElement lead && lead.Margin.Left < 4) lead.Margin = new Thickness(4, lead.Margin.Top, lead.Margin.Right, lead.Margin.Bottom);
             var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options };
             // When the options overflow, the scrollbar takes its own lane instead of covering
             // the right edge of the fields.
@@ -405,13 +415,21 @@ namespace CamelRoots.UI
                 DockPanel.SetDock(verbs[i], Dock.Right);
                 dp.Children.Add(verbs[i]);
             }
-            var t = Ui.Text(title.ToUpperInvariant(), Ui.Caption, "Muted", FontWeights.SemiBold);
-            count.Margin = new Thickness(8, 0, 0, 0);
-            count.TextTrimming = TextTrimming.CharacterEllipsis;
-            var titles = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center, ClipToBounds = true };
-            DockPanel.SetDock(t, Dock.Left);
-            titles.Children.Add(t);
-            titles.Children.Add(count);
+            // Title and count in one line of text, so in a narrow list they trim together with an
+            // ellipsis (and a tooltip) instead of the title being cut to a few letters.
+            var t = Ui.Text("", Ui.Caption, "Muted");
+            t.TextTrimming = TextTrimming.CharacterEllipsis;
+            t.VerticalAlignment = VerticalAlignment.Center;
+            t.ToolTip = title;
+            t.Inlines.Add(new System.Windows.Documents.Run(title.ToUpperInvariant()) { FontWeight = FontWeights.SemiBold });
+            t.Inlines.Add(new System.Windows.Documents.Run("   "));
+            var countRun = new System.Windows.Documents.Run();
+            System.Windows.Data.BindingOperations.SetBinding(countRun, System.Windows.Documents.Run.TextProperty,
+                new System.Windows.Data.Binding(nameof(TextBlock.Text)) { Source = count, Mode = System.Windows.Data.BindingMode.OneWay });
+            System.Windows.Data.BindingOperations.SetBinding(countRun, System.Windows.Documents.Run.ForegroundProperty,
+                new System.Windows.Data.Binding(nameof(TextBlock.Foreground)) { Source = count, Mode = System.Windows.Data.BindingMode.OneWay });
+            t.Inlines.Add(countRun);
+            var titles = t;
             dp.Children.Add(titles);
             return dp;
         }

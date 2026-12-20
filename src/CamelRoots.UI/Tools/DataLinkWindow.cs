@@ -49,6 +49,8 @@ namespace CamelRoots.Tools
         public DataLinkWindow(IModel model, IntPtr owner)
             : base("Data Link", "Parameters to Excel and back", "Fam.Data", Glyphs.DataLink, owner)
         {
+            MinWidth = 940;
+            MinHeight = 620;
             _host = model;
             _model = model;
             _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;

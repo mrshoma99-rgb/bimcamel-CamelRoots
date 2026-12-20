@@ -28,13 +28,13 @@ namespace CamelRoots.UI
             g.Columns.Add(nameCol);
             if (showDetail)
             {
-                var d = Ui.Column(detailHeader, "Detail", 130);
+                var d = Ui.Column(detailHeader, "Detail", 96);
                 d.IsReadOnly = true;
                 g.Columns.Add(d);
             }
             if (countHeader.Length > 0)
             {
-                var c = Ui.Column(countHeader, "Count", 70);
+                var c = Ui.Column(countHeader, "Count", 58);
                 c.IsReadOnly = true;
                 g.Columns.Add(c);
             }
@@ -167,6 +167,9 @@ namespace CamelRoots.UI
         /// Panels side by side. Each gap between two panels is a drag handle, so the user can
         /// widen a list; a thin line shows under the pointer.
         /// </summary>
+        /// <summary>The smallest a star panel in <see cref="ColumnsSized"/> may get.</summary>
+        public static double StarMin = 120;
+
         public static Grid ColumnsSized(double gap, IReadOnlyList<GridLength> widths, params UIElement[] children)
         {
             var g = new Grid();
@@ -179,7 +182,10 @@ namespace CamelRoots.UI
                     Grid.SetColumn(split, i * 2 - 1);
                     g.Children.Add(split);
                 }
-                g.ColumnDefinitions.Add(new ColumnDefinition { Width = i < widths.Count ? widths[i] : new GridLength(1, GridUnitType.Star), MinWidth = 120 });
+                // Only panels that share the space (star) get a floor; Auto and fixed columns size
+                // themselves, so a row of buttons is never pushed wider than its panel.
+                var w = i < widths.Count ? widths[i] : new GridLength(1, GridUnitType.Star);
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = w, MinWidth = w.IsStar ? StarMin : 0 });
                 Grid.SetColumn(children[i], i * 2);
                 g.Children.Add(children[i]);
             }
@@ -229,9 +235,10 @@ namespace CamelRoots.UI
             return s;
         }
 
-        public static StackPanel Row(params UIElement[] children)
+        /// <summary>Controls in a line; in a narrow panel the line wraps instead of cutting the last ones off.</summary>
+        public static WrapPanel Row(params UIElement[] children)
         {
-            var s = new StackPanel { Orientation = Orientation.Horizontal };
+            var s = new WrapPanel { Orientation = Orientation.Horizontal };
             foreach (var c in children)
             {
                 if (c is FrameworkElement fe && fe.Margin == default) fe.Margin = new Thickness(0, 0, 8, 0);
@@ -373,22 +380,36 @@ namespace CamelRoots.UI
         }
 
         /// <summary>The row of buttons above a grid: tools on the left, the search at the right.</summary>
-        public static DockPanel Toolbar(FrameworkElement? search, params UIElement[] buttons)
+        public static Grid Toolbar(FrameworkElement? search, params UIElement[] buttons)
         {
-            var dp = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8) };
-            if (search != null)
-            {
-                if (double.IsNaN(search.Width)) search.Width = 240;
-                DockPanel.SetDock(search, Dock.Right);
-                dp.Children.Add(search);
-            }
+            // Buttons wrap onto a second line when they don't fit; the search gives up width first
+            // (down to 140 px) so it never slides over them.
+            var g = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var wrap = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             foreach (var b in buttons)
             {
-                if (b is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 6, 0);
-                DockPanel.SetDock(b, Dock.Left);
-                dp.Children.Add(b);
+                if (b is FrameworkElement fe) fe.Margin = new Thickness(0, 2, 6, 2);
+                wrap.Children.Add(b);
             }
-            return dp;
+            g.Children.Add(wrap);
+            if (search != null)
+            {
+                double full = double.IsNaN(search.Width) ? 240 : search.Width;
+                search.Width = double.NaN;
+                search.VerticalAlignment = VerticalAlignment.Top;
+                search.Margin = new Thickness(6, 2, 0, 2);
+                var col = new ColumnDefinition { Width = new GridLength(full) };
+                g.ColumnDefinitions.Add(col);
+                Grid.SetColumn(search, 1);
+                g.Children.Add(search);
+                g.SizeChanged += (s, e) =>
+                {
+                    double room = Math.Max(140, Math.Min(full, g.ActualWidth * 0.4));
+                    if (Math.Abs(col.Width.Value - room) > 0.5) col.Width = new GridLength(room);
+                };
+            }
+            return g;
         }
 
         /// <summary>A button with a menu under it, such as Batch Actions or Import/Export.</summary>

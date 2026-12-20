@@ -61,6 +61,8 @@ namespace CamelRoots.Tools
         public ViewManagerWindow(IModel model, IntPtr owner)
             : base("View Manager", "Views, templates and view ranges in bulk", "Fam.Views", Glyphs.ViewManager, owner, 1180, 720)
         {
+            MinWidth = 960;
+            MinHeight = 620;
             _model = model;
             _paramNames = model.ViewParameters();
             _columns.RemoveAll(c => !_paramNames.Contains(c));

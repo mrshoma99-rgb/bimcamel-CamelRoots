@@ -503,7 +503,8 @@ namespace CamelRoots.UI
 
         public static FrameworkElement Segments(IReadOnlyList<string> options, int selected, Action<int> changed, bool vertical = false)
         {
-            var row = new StackPanel { Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal };
+            // Horizontal choices wrap onto a second line in a narrow panel instead of being cut.
+            Panel row = vertical ? new StackPanel { Orientation = Orientation.Vertical } : (Panel)new WrapPanel { Orientation = Orientation.Horizontal };
             var group = "seg" + Guid.NewGuid().ToString("N");
             for (int i = 0; i < options.Count; i++)
             {
@@ -514,7 +515,7 @@ namespace CamelRoots.UI
                     GroupName = group,
                     IsChecked = i == selected,
                     FontSize = Small,
-                    Margin = vertical ? new Thickness(0, 2, 0, 4) : new Thickness(0, 0, 14, 0),
+                    Margin = vertical ? new Thickness(0, 2, 0, 4) : new Thickness(0, 1, 14, 1),
                     VerticalContentAlignment = VerticalAlignment.Center,
                 };
                 System.Windows.Automation.AutomationProperties.SetName(rb, options[i]);
@@ -650,6 +651,12 @@ namespace CamelRoots.UI
             header.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8, 5, 8, 5)));
             header.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("Bd")));
             header.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 1, 1)));
+            // Headers trim with an ellipsis in a narrow column and show the whole caption on hover.
+            var headerText = new FrameworkElementFactory(typeof(TextBlock));
+            headerText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding());
+            headerText.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            header.Setters.Add(new Setter(System.Windows.Controls.Primitives.DataGridColumnHeader.ContentTemplateProperty, new DataTemplate { VisualTree = headerText }));
+            header.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding("Content") { RelativeSource = System.Windows.Data.RelativeSource.Self }));
             g.ColumnHeaderStyle = header;
 
             var cell = new Style(typeof(DataGridCell));
@@ -677,6 +684,16 @@ namespace CamelRoots.UI
             tb.Setters.Add(new Setter(TextBlock.VerticalAlignmentProperty, VerticalAlignment.Center));
             tb.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
             tb.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(6, 0, 8, 0)));
+            if (star)
+            {
+                // A name column never collapses to a few pixels next to fixed columns, and a trimmed
+                // name shows whole on hover.
+                c.MinWidth = 100;
+                tb.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding("Text") { RelativeSource = System.Windows.Data.RelativeSource.Self }));
+                var empty = new Trigger { Property = TextBlock.TextProperty, Value = "" };
+                empty.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, null));
+                tb.Triggers.Add(empty);
+            }
             c.ElementStyle = tb;
             return c;
         }

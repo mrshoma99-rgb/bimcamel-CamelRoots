@@ -100,6 +100,8 @@ namespace CamelRoots.Tools
         public RenumberWindow(IModel model, IntPtr owner)
             : base("Renumber", "Number elements in the order you pick, draw or choose", "Fam.Data", Glyphs.Renumber, owner, 1240, 780)
         {
+            MinWidth = 980;
+            MinHeight = 680;
             _model = model;
             if (model.Selection.Count > 0 && _s.Picked == null) _s.Scope = Scope.Selection;
             SetBody(Build());

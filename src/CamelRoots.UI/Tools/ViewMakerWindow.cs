@@ -44,6 +44,8 @@ namespace CamelRoots.Tools
         public ViewMakerWindow(IModel model, IntPtr owner)
             : base("View Maker", "Room views, plans and dependents in bulk", "Fam.Views", Glyphs.ViewMaker, owner)
         {
+            MinWidth = 960;
+            MinHeight = 620;
             _model = model;
             _views = model.Views();
             _templates = model.Templates().OrderBy(t => t.Key, NaturalComparer.Instance).ToList();

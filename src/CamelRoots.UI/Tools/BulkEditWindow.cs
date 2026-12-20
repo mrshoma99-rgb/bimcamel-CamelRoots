@@ -39,12 +39,16 @@ namespace CamelRoots.Tools
         private ComboBox? _source;
         private bool _onlyEmpty;
         // "Only where": the same rule editor as Smart Filter, so rule sets load in either tool.
-        private readonly RuleEditor _where = new RuleEditor("Add condition", compact: true);
+        // Built on first use, after the base constructor has chosen the language.
+        private RuleEditor? _whereEditor;
+        private RuleEditor _where => _whereEditor ??= new RuleEditor("Add condition", compact: true);
         private readonly Dictionary<EditOp, FrameworkElement> _fields = new Dictionary<EditOp, FrameworkElement>();
 
         public BulkEditWindow(IModel model, IntPtr owner)
             : base("Bulk Edit", "One parameter, many elements", "Fam.Data", Glyphs.BulkEdit, owner, 1120, 700)
         {
+            MinWidth = 960;
+            MinHeight = 640;
             _model = model;
             _scope = model.Selection.Count > 0 ? Scope.Selection : Scope.WholeModel;
             SetBody(Build());
