@@ -92,8 +92,8 @@ namespace CamelRoots.UI
                 Cursor = Cursors.Hand,
                 FontSize = weight == Weight.Primary ? Body : Small,
                 FontWeight = weight == Weight.Primary || weight == Weight.Danger ? FontWeights.SemiBold : FontWeights.Normal,
-                Padding = weight == Weight.Primary ? new Thickness(16, 7, 16, 7) : weight == Weight.Quiet ? new Thickness(8, 5, 8, 5) : new Thickness(12, 6, 12, 6),
-                MinHeight = 32,
+                Padding = weight == Weight.Primary ? new Thickness(14, 4, 14, 4) : weight == Weight.Quiet ? new Thickness(6, 3, 6, 3) : new Thickness(10, 3, 10, 3),
+                MinHeight = 28,
                 Margin = new Thickness(0),
                 ToolTip = tip,
                 Template = ButtonTemplate(weight),
@@ -215,7 +215,7 @@ namespace CamelRoots.UI
             {
                 Text = text,
                 FontSize = Body,
-                Padding = new Thickness(6, 4, 6, 4),
+                Padding = new Thickness(6, 2, 6, 2),
                 MinHeight = ControlHeight,
                 BorderThickness = new Thickness(1),
                 Width = width,
@@ -279,7 +279,7 @@ namespace CamelRoots.UI
             placeholder = Tr.T(placeholder);
             var tb = Field(string.Empty, placeholder);
             tb.Tag = "search";
-            tb.Padding = new Thickness(28, 4, 6, 4);
+            tb.Padding = new Thickness(26, 2, 6, 2);
             tb.TextChanged += (s, e) => changed(tb.Text);
             var g = Glyph(Glyphs.Find, 13, "Faint");
             g.HorizontalAlignment = HorizontalAlignment.Left;
@@ -401,7 +401,7 @@ namespace CamelRoots.UI
         }
 
         /// <summary>Fields and combos share one height, so a row of them lines up.</summary>
-        public const double ControlHeight = 30;
+        public const double ControlHeight = 26;
 
         /// <summary>Give any combo box (including editable ones built by a tool) the field look.</summary>
         public static ComboBox Dress(ComboBox c)
@@ -632,7 +632,7 @@ namespace CamelRoots.UI
                 // No column is squeezed to a sliver; a grid that is too narrow scrolls sideways instead.
                 MinColumnWidth = 44,
                 BorderThickness = new Thickness(1),
-                RowHeight = 26,
+                RowHeight = 23,
                 FontSize = Small,
                 EnableRowVirtualization = true,
                 EnableColumnVirtualization = true,
@@ -650,7 +650,7 @@ namespace CamelRoots.UI
             header.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("Nav")));
             header.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("Muted")));
             header.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.SemiBold));
-            header.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8, 5, 8, 5)));
+            header.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(6, 3, 6, 3)));
             header.Setters.Add(new Setter(Control.BorderBrushProperty, new DynamicResourceExtension("Bd")));
             header.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 1, 1)));
             // Headers trim with an ellipsis in a narrow column and show the whole caption on hover.

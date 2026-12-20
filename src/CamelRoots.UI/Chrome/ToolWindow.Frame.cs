@@ -27,7 +27,6 @@ namespace CamelRoots.UI
         private Dictionary<string, string>? _pending;
         private readonly Dictionary<int, Dictionary<string, string>> _defaults = new Dictionary<int, Dictionary<string, string>>();
         private readonly TextBlock _completedText = Ui.Text("", Ui.Caption, "Muted");
-        private readonly ProgressBar _completedBar = new ProgressBar { Height = 4, Minimum = 0, Maximum = 100, BorderThickness = new Thickness(0) };
         private Button? _back, _next;
 
         /// <summary>The English tool name: the key for its profiles and its window place.</summary>
@@ -292,29 +291,22 @@ namespace CamelRoots.UI
 
         // ── Progress box ─────────────────────────────────────────────────────
 
-        /// <summary>"Completed 0%" at the right of the tab row, where every tool shows its progress.</summary>
-        private FrameworkElement ProgressBox()
+        /// <summary>"Completed n%" next to the footer bar; both show only while a job runs.</summary>
+        private void FooterProgress(Grid left)
         {
-            _completedText.Text = Tr.F("Completed {0}%", 0);
             _completedText.TextTrimming = TextTrimming.CharacterEllipsis;
-            _completedBar.SetResourceReference(Control.ForegroundProperty, "Accent");
-            _completedBar.SetResourceReference(Control.BackgroundProperty, "Bd");
-            var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            stack.Children.Add(_completedText);
-            _completedBar.Margin = new Thickness(0, 3, 0, 0);
-            stack.Children.Add(_completedBar);
-            var box = new Border { Padding = new Thickness(10, 5, 10, 6), Margin = new Thickness(8, 6, 0, 6), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Child = stack };
-            box.SetResourceReference(Border.BorderBrushProperty, "Bd");
-            box.SetResourceReference(Border.BackgroundProperty, "Bg");
-            AutomationProperties.SetName(box, "Progress");
-            return box;
+            _completedText.VerticalAlignment = VerticalAlignment.Center;
+            _completedText.Margin = new Thickness(10, 0, 0, 0);
+            _completedText.Visibility = Visibility.Collapsed;
+            AutomationProperties.SetName(_completedText, "Progress");
+            Grid.SetColumn(_completedText, 1);
+            left.Children.Add(_completedText);
         }
 
         private void ShowCompleted(double fraction)
         {
             int pct = (int)Math.Round(Math.Max(0, Math.Min(1, fraction)) * 100);
             _completedText.Text = Tr.F("Completed {0}%", pct);
-            _completedBar.Value = pct;
         }
 
         // ── Steps ────────────────────────────────────────────────────────────

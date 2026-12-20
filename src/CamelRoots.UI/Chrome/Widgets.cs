@@ -314,7 +314,7 @@ namespace CamelRoots.UI
         {
             var row = Ui.Segments(new[] { "Whole Model", "Active View", "Current Selection" }, (int)scope, i => changed((Model.Scope)i));
             System.Windows.Automation.AutomationProperties.SetName(row, "Scope");
-            if (row is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 0, 10);
+            if (row is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 0, 6);
             return row;
         }
 
@@ -397,14 +397,14 @@ namespace CamelRoots.UI
         {
             var stack = new StackPanel();
             var head = Ui.Text(Tr.T(title), Ui.Small, "Text", FontWeights.SemiBold);
-            head.Margin = new Thickness(0, 0, 0, 8);
+            head.Margin = new Thickness(0, 0, 0, 6);
             stack.Children.Add(head);
             foreach (var c in children)
             {
-                if (c is FrameworkElement fe && fe.Margin == default(Thickness)) fe.Margin = new Thickness(0, 0, 0, 6);
+                if (c is FrameworkElement fe && fe.Margin == default(Thickness)) fe.Margin = new Thickness(0, 0, 0, 4);
                 stack.Children.Add(c);
             }
-            var b = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 8), Margin = new Thickness(0, 0, 12, 12), Child = stack };
+            var b = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 8, 8), Child = stack };
             b.SetResourceReference(Border.BorderBrushProperty, "Bd");
             b.SetResourceReference(Border.BackgroundProperty, "Card");
             return b;

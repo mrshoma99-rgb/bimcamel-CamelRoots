@@ -65,9 +65,9 @@ namespace CamelRoots.UI
             root.SetResourceReference(Panel.BackgroundProperty, "Bg");
 
             // ── Title strip: filled with the tool's family colour, marks and text in white ──
-            var strip = new DockPanel { Margin = new Thickness(16, 11, 16, 11), LastChildFill = true };
+            var strip = new DockPanel { Margin = new Thickness(14, 6, 10, 6), LastChildFill = true };
             // The camel mark in white: a white-on-clear copy of the badge, made from its luminance.
-            var logo = new Image { Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            var logo = new Image { Width = 20, Height = 20, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
             try { logo.Source = new BitmapImage(new Uri(Brand.Resource("camel_white_32.png"))); }
             catch (Exception) { logo.Visibility = System.Windows.Visibility.Collapsed; }
             RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
@@ -104,9 +104,8 @@ namespace CamelRoots.UI
 
             // The tool name never shortens; the purpose trims, and in a narrow window the purpose
             // and then the version give way so the name always reads whole.
-            var progressBox = ProgressBox();
             var titles = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center };
-            var name = Ui.Text(title, 16, "OnFam", FontWeights.SemiBold);
+            var name = Ui.Text(title, 15, "OnFam", FontWeights.SemiBold);
             DockPanel.SetDock(name, Dock.Left);
             titles.Children.Add(name);
             var sub = Ui.Text(purpose, Ui.Small, "OnFamMuted");
@@ -120,7 +119,6 @@ namespace CamelRoots.UI
             {
                 brand.Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
                 sub.Visibility = ActualWidth < 980 ? Visibility.Collapsed : Visibility.Visible;
-                progressBox.Width = ActualWidth < 1000 ? 130 : 212;
                 // In a small tool window the profiles give way, so the tool name always reads whole.
                 profiles.Visibility = ActualWidth < 720 ? Visibility.Collapsed : Visibility.Visible;
             };
@@ -131,13 +129,11 @@ namespace CamelRoots.UI
             var head = new StackPanel();
             head.Children.Add(stripBg);
 
-            // The tab row also carries the progress box at its right, as in every tool of the suite.
+            // The tab row is only as tall as the tabs: progress shows in the footer, and only while a job runs.
             var tabBar = new DockPanel { LastChildFill = true };
-            DockPanel.SetDock(progressBox, Dock.Right);
-            tabBar.Children.Add(progressBox);
             tabBar.Children.Add(_tabs);
             _tabs.VerticalAlignment = VerticalAlignment.Bottom;
-            var tabRow = new Border { Padding = new Thickness(12, 0, 12, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = tabBar };
+            var tabRow = new Border { Padding = new Thickness(8, 0, 8, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = tabBar };
             tabRow.SetResourceReference(Border.BackgroundProperty, "Pane");
             tabRow.SetResourceReference(Border.BorderBrushProperty, "Bd");
             head.Children.Add(tabRow);
@@ -148,7 +144,7 @@ namespace CamelRoots.UI
             root.Children.Add(headBorder);
 
             // ── Footer ──
-            var footer = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(16, 10, 16, 10) };
+            var footer = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(12, 6, 12, 6) };
             footer.SetResourceReference(Border.BackgroundProperty, "Pane");
             footer.SetResourceReference(Border.BorderBrushProperty, "Bd");
             var footerGrid = new DockPanel { LastChildFill = true };
@@ -158,17 +154,19 @@ namespace CamelRoots.UI
             var left = new Grid { VerticalAlignment = VerticalAlignment.Center };
             left.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             left.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            left.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             _status.TextTrimming = TextTrimming.CharacterEllipsis;
             _status.VerticalAlignment = VerticalAlignment.Center;
             left.Children.Add(_status);
-            Grid.SetColumn(_progress, 1);
+            FooterProgress(left);
+            Grid.SetColumn(_progress, 2);
             left.Children.Add(_progress);
             footerGrid.Children.Add(left);
             footer.Child = footerGrid;
             DockPanel.SetDock(footer, Dock.Bottom);
             root.Children.Add(footer);
 
-            _body.Margin = new Thickness(16, 12, 16, 12);
+            _body.Margin = new Thickness(12, 8, 12, 8);
             root.Children.Add(_body);
             Content = root;
 
@@ -241,7 +239,7 @@ namespace CamelRoots.UI
         {
             caption = Tr.T(caption);
             int index = _tabList.Count;
-            var markBar = new Border { Height = 2, Margin = new Thickness(0, 6, 0, 0), Background = Brushes.Transparent };
+            var markBar = new Border { Height = 2, Margin = new Thickness(0, 5, 0, 0), Background = Brushes.Transparent };
             var label = new StackPanel();
             var text = Ui.Text(caption, Ui.Body, "Muted", FontWeights.SemiBold);
             label.Children.Add(text);
@@ -249,8 +247,8 @@ namespace CamelRoots.UI
             var tab = new Button
             {
                 Content = label,
-                Padding = new Thickness(10, 8, 10, 0),
-                Margin = new Thickness(0, 0, 4, 0),
+                Padding = new Thickness(8, 6, 8, 0),
+                Margin = new Thickness(0, 0, 2, 0),
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
                 Cursor = System.Windows.Input.Cursors.Hand,
@@ -338,10 +336,11 @@ namespace CamelRoots.UI
             if (fraction < 0)
             {
                 _progress.Visibility = System.Windows.Visibility.Collapsed;
-                if (_completedBar.Value > 0) ShowCompleted(1);
+                _completedText.Visibility = System.Windows.Visibility.Collapsed;
                 return;
             }
             ShowCompleted(fraction);
+            _completedText.Visibility = System.Windows.Visibility.Visible;
             _progress.Visibility = System.Windows.Visibility.Visible;
             _progress.Value = Math.Max(0, Math.Min(1, fraction)) * 100;
             DoEvents();
@@ -419,7 +418,7 @@ namespace CamelRoots.UI
             title = Tr.T(title);
             // Verbs first and docked right, so in a narrow list they keep their room and the
             // title and count give way (trimmed) instead of the verbs being clipped.
-            var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 6), LastChildFill = true };
+            var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 4), LastChildFill = true };
             for (int i = verbs.Length - 1; i >= 0; i--)
             {
                 DockPanel.SetDock(verbs[i], Dock.Right);
