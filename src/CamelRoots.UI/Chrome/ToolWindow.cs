@@ -22,6 +22,8 @@ namespace CamelRoots.UI
     internal partial class ToolWindow : Window
     {
         private readonly WrapPanel _tabs = new WrapPanel { Orientation = Orientation.Horizontal };
+        // A tool with one view or none has no tab row at all; it appears with the second tab.
+        private Border? _tabRow;
         private readonly ContentControl _body = new ContentControl();
         private readonly DockPanel _footerRight = new DockPanel { LastChildFill = false };
         private readonly StackPanel _footerActions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -135,6 +137,8 @@ namespace CamelRoots.UI
             _tabs.VerticalAlignment = VerticalAlignment.Bottom;
             var tabRow = new Border { Padding = new Thickness(8, 0, 8, 0), BorderThickness = new Thickness(0, 0, 0, 1), Child = tabBar };
             tabRow.SetResourceReference(Border.BackgroundProperty, "Pane");
+            tabRow.Visibility = Visibility.Collapsed;
+            _tabRow = tabRow;
             tabRow.SetResourceReference(Border.BorderBrushProperty, "Bd");
             head.Children.Add(tabRow);
 
@@ -257,6 +261,7 @@ namespace CamelRoots.UI
             tab.Click += (s, e) => ShowTab(index);
             _tabs.Children.Add(tab);
             _tabList.Add((tab, markBar, build));
+            if (_tabRow != null && _tabList.Count > 1) _tabRow.Visibility = Visibility.Visible;
             if (index == 0) ShowTab(0);
         }
 

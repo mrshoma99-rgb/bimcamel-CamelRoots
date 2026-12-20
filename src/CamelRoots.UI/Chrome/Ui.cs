@@ -657,8 +657,12 @@ namespace CamelRoots.UI
             var headerText = new FrameworkElementFactory(typeof(TextBlock));
             headerText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding());
             headerText.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
-            header.Setters.Add(new Setter(System.Windows.Controls.Primitives.DataGridColumnHeader.ContentTemplateProperty, new DataTemplate { VisualTree = headerText }));
-            header.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding("Content") { RelativeSource = System.Windows.Data.RelativeSource.Self }));
+            // Only text headers get the trimming template; a header that is a control (a button
+            // that opens a token builder, say) is shown as itself, not as its type name.
+            header.Setters.Add(new Setter(System.Windows.Controls.Primitives.DataGridColumnHeader.ContentTemplateSelectorProperty, new TextHeaderSelector(new DataTemplate { VisualTree = headerText })));
+            var tipTrigger = new DataTrigger { Binding = new System.Windows.Data.Binding("Content") { RelativeSource = System.Windows.Data.RelativeSource.Self, Converter = new IsTextConverter() }, Value = true };
+            tipTrigger.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding("Content") { RelativeSource = System.Windows.Data.RelativeSource.Self }));
+            header.Triggers.Add(tipTrigger);
             g.ColumnHeaderStyle = header;
 
             var cell = new Style(typeof(DataGridCell));
@@ -729,5 +733,19 @@ namespace CamelRoots.UI
                 EditingElementStyle = centred,
             };
         }
+    }
+
+    /// <summary>Picks the trimming text template for string headers only.</summary>
+    internal sealed class TextHeaderSelector : DataTemplateSelector
+    {
+        private readonly DataTemplate _text;
+        public TextHeaderSelector(DataTemplate text) { _text = text; }
+        public override DataTemplate? SelectTemplate(object item, DependencyObject container) => item is string ? _text : null;
+    }
+
+    internal sealed class IsTextConverter : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, System.Type t, object p, System.Globalization.CultureInfo c) => value is string;
+        public object ConvertBack(object value, System.Type t, object p, System.Globalization.CultureInfo c) => System.Windows.Data.Binding.DoNothing;
     }
 }
