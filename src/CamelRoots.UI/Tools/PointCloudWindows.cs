@@ -116,6 +116,7 @@ namespace CamelRoots.Tools
                     Ui.Muted("Low keeps about 200 000 points, Medium a million, High five million.")),
                 Widgets.Group("Family", _family, _templates));
             _mesh.Margin = new Thickness(24, 0, 0, 0);
+            _points.VerticalAlignment = _mesh.VerticalAlignment = VerticalAlignment.Center;
             SetBody(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = body });
             AddAction(Ui.Button("Export", Export, Weight.Primary, Glyphs.Save, "Choose where to save the file"));
             Check();

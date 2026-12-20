@@ -61,6 +61,9 @@ namespace CamelRoots.Tools
         /// <summary>Read the model again: on opening, on switching views or documents. Call it where the model may be read.</summary>
         public void Reload()
         {
+            // The pane lives as long as Revit, so it follows a theme switch each time it reloads.
+            Skin.UseDark(Core.Text.UserSettings.IsDark(UserSettings.Load().Theme, ToolWindow.HostIsDark?.Invoke()));
+            Skin.Apply(this);
             _model = _modelOf();
             if (_model != null)
             {
@@ -141,7 +144,9 @@ namespace CamelRoots.Tools
         private static Button Tool(string caption, string glyph, Action run, string tip, bool enabled = true)
         {
             var b = Ui.Button(caption, run, glyph: glyph, tip: tip);
-            b.Margin = new Thickness(0, 0, 4, 0);
+            // A dock pane is narrow: compact buttons keep the toolbar on one line.
+            b.Padding = caption.Length == 0 ? new Thickness(7, 4, 7, 4) : new Thickness(9, 4, 10, 4);
+            b.Margin = new Thickness(0, 0, 3, 0);
             b.IsEnabled = enabled;
             return b;
         }
@@ -258,8 +263,10 @@ namespace CamelRoots.Tools
             });
             if (d.Locked.Length > 0) { color.IsEnabled = false; color.ToolTip = Tr.T(d.Locked); }
             var halftone = Ui.Check("", d.Halftone, v => { d.Halftone = v; ApplyDisplay(d); });
-            var size = new Slider { Minimum = 0, Maximum = 10, Value = 0, IsEnabled = false, VerticalAlignment = VerticalAlignment.Center };
-            var sizeHost = new Border { Child = size, Background = Brushes.Transparent, ToolTip = Tr.T("Revit does not let add-ins change the point size. Set it in the view's Visibility/Graphics.") };
+            // Revit has no API for the point size, so the pane says where to set it instead of showing a dead slider.
+            var sizeHost = Ui.Muted("Set in Visibility/Graphics");
+            sizeHost.VerticalAlignment = VerticalAlignment.Center;
+            sizeHost.ToolTip = Tr.T("Revit does not let add-ins change the point size. Set it in the view's Visibility/Graphics.");
             return Widgets.Stack(Ui.Labelled("Color", color, 84), Ui.Labelled("Halftone", halftone, 84), Ui.Labelled("Point size", sizeHost, 84));
         }
 
