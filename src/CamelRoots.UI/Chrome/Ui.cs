@@ -629,6 +629,8 @@ namespace CamelRoots.UI
                 GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
                 SelectionMode = DataGridSelectionMode.Extended,
                 SelectionUnit = DataGridSelectionUnit.FullRow,
+                // No column is squeezed to a sliver; a grid that is too narrow scrolls sideways instead.
+                MinColumnWidth = 44,
                 BorderThickness = new Thickness(1),
                 RowHeight = 26,
                 FontSize = Small,
