@@ -82,7 +82,7 @@ namespace CamelRoots.UI
         public const string Hide = "M2,12 C6,5 18,5 22,12 C18,19 6,19 2,12 Z M12,9.5 A2.5,2.5 0 1 0 12.01,9.5 M4,20 L20,4";
         /// <summary>Family Editor: a family shape with a pencil.</summary>
         public const string ModelAudit = "M4,3 L16,3 L20,7 L20,13 M4,3 L4,21 L12,21 M8,8 L14,8 M8,12 L12,12 M17,15 A3,3 0 1 0 17.01,15 M19.2,19.2 L22,22";
-        public const string FamilyEditor = "M3,20 L3,9 L9,4 L15,9 L15,20 Z M7,20 L7,14 L11,14 L11,20 M14,21 L15,17 L20,12 L22,14 L17,19 Z";
+        public const string FamilyEditor = "M7,3 L11,5 L11,9.5 L7,11.5 L3,9.5 L3,5 Z M3,5 L7,7 L11,5 M7,7 L7,11.5 M17,3 L21,5 L21,9.5 L17,11.5 L13,9.5 L13,5 Z M13,5 L17,7 L21,5 M17,7 L17,11.5 M12,12.5 L16,14.5 L16,19 L12,21 L8,19 L8,14.5 Z M8,14.5 L12,16.5 L16,14.5 M12,16.5 L12,21";
         /// <summary>A shield with a tick: checked against a standard.</summary>
         public const string IdsChecker = "M12,3 L20,6 L20,12 C20,16.5 16.5,19.8 12,21 C7.5,19.8 4,16.5 4,12 L4,6 Z M8.5,12 L11,14.5 L15.5,9.5";
         /// <summary>Open: a box with an arrow out of the corner.</summary>
