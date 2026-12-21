@@ -111,7 +111,7 @@ namespace CamelRoots.Tools
             o.Children.Add(Ui.Eyebrow("View template"));
             o.Children.Add(Ui.Combo(TemplateNames(true), "None", v => _planTemplate = TemplateId(v)));
 
-            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(0.8, GridUnitType.Star), new GridLength(1.1, GridUnitType.Star), new GridLength(2.2, GridUnitType.Star) }, levels, types, preview);
+            var lists = Widgets.ColumnsSized(14, new[] { new GridLength(1, GridUnitType.Star), new GridLength(1.15, GridUnitType.Star), new GridLength(1.9, GridUnitType.Star) }, levels, types, preview);
             return ToolWindow.DataWithOptions(lists, o);
         }
 

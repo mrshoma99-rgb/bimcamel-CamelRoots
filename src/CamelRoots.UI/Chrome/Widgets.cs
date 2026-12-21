@@ -22,7 +22,18 @@ namespace CamelRoots.UI
             var g = Ui.Grid(readOnly: false);
             g.ItemsSource = rows;
             g.Columns.Add(Ui.CheckColumn("On"));
-            g.Columns.Add(DotColumn());
+            // The kind dot (instance / type / read-only) only where some row has one; elsewhere
+            // its column would be dead space taken from the names.
+            var dot = DotColumn();
+            g.Columns.Add(dot);
+            void DotShown()
+            {
+                bool any = false;
+                foreach (var r in rows) if (!(r.Dot is SolidColorBrush b && b.Color.A == 0)) { any = true; break; }
+                dot.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            }
+            DotShown();
+            rows.CollectionChanged += (s, e) => DotShown();
             var nameCol = Ui.Column("Name", "Name", star: true);
             nameCol.IsReadOnly = true;
             g.Columns.Add(nameCol);
