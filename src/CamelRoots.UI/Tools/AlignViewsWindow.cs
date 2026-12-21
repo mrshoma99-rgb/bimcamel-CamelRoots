@@ -157,6 +157,7 @@ namespace CamelRoots.Tools
             _titleCheck = Ui.Check("Align view titles", false, on => _titles = on, "The same viewport type, title position and line length as the reference");
             if (!_model.CanAlignTitles) { _titleCheck.IsEnabled = false; _titleCheck.ToolTip = Tr.T("View titles can be aligned from Revit 2022."); }
 
+            _preview.SizeChanged += (_, __) => Draw(_drawn);
             var frame = new Border { Height = 170, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Child = _preview, Margin = new Thickness(0, 4, 0, 0) };
             frame.SetResourceReference(Border.BorderBrushProperty, "Bd");
             frame.SetResourceReference(Border.BackgroundProperty, "Card");
@@ -360,16 +361,21 @@ namespace CamelRoots.Tools
             Draw(moves);
         }
 
+        private List<(TreeRow Row, double DX, double DY, bool Fallback)> _drawn = new List<(TreeRow Row, double DX, double DY, bool Fallback)>();
+
         private void Draw(List<(TreeRow Row, double DX, double DY, bool Fallback)> moves)
         {
+            _drawn = moves;
             _preview.Children.Clear();
             if (_ref == null) return;
             var boxes = new List<Box2> { _ref.Box };
             foreach (var m in moves) { var b = m.Row.Vp!.Box; boxes.Add(b); boxes.Add(new Box2(b.MinX + m.DX, b.MinY + m.DY, b.MaxX + m.DX, b.MaxY + m.DY)); }
             double minX = boxes.Min(b => b.MinX), minY = boxes.Min(b => b.MinY), maxX = boxes.Max(b => b.MaxX), maxY = boxes.Max(b => b.MaxY);
-            double w = 290, h = 196, pad = 12;
-            double s = Math.Min((w - 2 * pad) / Math.Max(1, maxX - minX), (h - 2 * pad) / Math.Max(1, maxY - minY));
-            Rect R(Box2 b) => new Rect(pad + (b.MinX - minX) * s, pad + (maxY - b.MaxY) * s, (b.MaxX - b.MinX) * s, (b.MaxY - b.MinY) * s);
+            // Fit the drawing to the frame's real size and centre it, so nothing is cut at the edges.
+            double w = _preview.ActualWidth > 20 ? _preview.ActualWidth : 290, h = _preview.ActualHeight > 20 ? _preview.ActualHeight : 166, pad = 8;
+            double s = Math.Min((w - 2 * pad) / Math.Max(1e-9, maxX - minX), (h - 2 * pad) / Math.Max(1e-9, maxY - minY));
+            double ox = (w - (maxX - minX) * s) / 2, oy = (h - (maxY - minY) * s) / 2;
+            Rect R(Box2 b) => new Rect(ox + (b.MinX - minX) * s, oy + (maxY - b.MaxY) * s, (b.MaxX - b.MinX) * s, (b.MaxY - b.MinY) * s);
             foreach (var m in moves.Take(30))
             {
                 var b = m.Row.Vp!.Box;

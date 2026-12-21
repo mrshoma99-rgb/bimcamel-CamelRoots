@@ -43,6 +43,7 @@ namespace CamelRoots.Tools
         public QueueRow(QueueItem item) { Item = item; }
         public QueueItem Item { get; }
         public string Glyph => Item.Source.Kind == SourceKind.Sheet ? Glyphs.SheetMaker : Glyphs.ViewMaker;
+        public string KindName => Tr.T(Item.Source.Kind == SourceKind.Sheet ? "Sheet" : "View");
         public string Number => Item.Source.Number;
         public string Name => Item.Source.Name;
         public string Format => ExportPlan.Label(Item.Format);
@@ -389,19 +390,19 @@ namespace CamelRoots.Tools
 
         private static DataGridTemplateColumn GlyphColumn()
         {
-            var path = new FrameworkElementFactory(typeof(System.Windows.Shapes.Path));
-            path.SetBinding(System.Windows.Shapes.Path.DataProperty, new Binding(nameof(QueueRow.Glyph)) { Converter = new GeometryText() });
-            path.SetResourceReference(System.Windows.Shapes.Path.FillProperty, "Muted");
-            path.SetValue(FrameworkElement.WidthProperty, 14.0);
-            path.SetValue(FrameworkElement.HeightProperty, 14.0);
-            path.SetValue(System.Windows.Shapes.Path.StretchProperty, System.Windows.Media.Stretch.Uniform);
-            path.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-            return new DataGridTemplateColumn { Header = "V/S", Width = 44, CellTemplate = new DataTemplate { VisualTree = path } };
+            // Drawn as the suite's stroked glyph (like the ribbon icons), not as a filled shape.
+            var host = new FrameworkElementFactory(typeof(ContentControl));
+            host.SetBinding(ContentControl.ContentProperty, new Binding(nameof(QueueRow.Glyph)) { Converter = new GlyphView() });
+            host.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(QueueRow.KindName)));
+            host.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            host.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            host.SetValue(UIElement.FocusableProperty, false);
+            return new DataGridTemplateColumn { Header = "V/S", Width = 40, CellTemplate = new DataTemplate { VisualTree = host } };
         }
 
-        private sealed class GeometryText : IValueConverter
+        private sealed class GlyphView : IValueConverter
         {
-            public object? Convert(object value, Type t, object p, CultureInfo c) => value is string s ? System.Windows.Media.Geometry.Parse(s) : null;
+            public object? Convert(object value, Type t, object p, CultureInfo c) => value is string s ? Ui.Glyph(s, 14, "Muted") : null;
             public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
         }
 
