@@ -90,6 +90,27 @@ public class RuleTests
     }
 
     [Fact]
+    public void MatchingKeepsOnlyPassingIdsInOrder()
+    {
+        var values = new Dictionary<long, Dictionary<string, string?>>
+        {
+            [3] = new() { ["Level"] = "Level 1" },
+            [1] = new() { ["Level"] = "Level 2" },
+            [2] = new() { ["Level"] = "Level 1" },
+        };
+        var g = new RuleGroup { Conditions = { new Condition("Level", Op.Equals, "Level 1") } };
+        Assert.Equal(new long[] { 3, 2 }, g.Matching(new long[] { 3, 1, 2 }, id => new DictionarySource(values[id])));
+    }
+
+    [Fact]
+    public void BlankConditionsPassEverything()
+    {
+        var g = new RuleGroup { MatchAll = false, Conditions = { new Condition("", Op.Equals, "x") } };
+        Assert.False(g.HasRules);
+        Assert.Equal(new long[] { 1, 2 }, g.Matching(new long[] { 1, 2 }, id => new DictionarySource(new Dictionary<string, string?>())));
+    }
+
+    [Fact]
     public void PresetsRoundTripAsJson()
     {
         var g = new RuleGroup { MatchAll = false, Conditions = { new Condition("Mark", Op.Contains, "W") { CaseSensitive = true } } };

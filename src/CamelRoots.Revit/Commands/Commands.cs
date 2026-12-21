@@ -7,6 +7,7 @@ using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
 using CamelRoots.Core.Numbering;
 using CamelRoots.Host;
+using CamelRoots.Model;
 using CamelRoots.Tools;
 
 namespace CamelRoots.Commands
@@ -39,6 +40,145 @@ namespace CamelRoots.Commands
         }
 
         protected abstract Result Run(UIDocument uidoc, IntPtr owner);
+
+        /// <summary>Show a tool window over the document, then open any view it asked for.</summary>
+        private protected static Result Show(UIDocument uidoc, Func<RevitModel, System.Windows.Window> make)
+        {
+            var model = new RevitModel(uidoc);
+            try { make(model).ShowDialog(); }
+            finally { model.Release(); }
+            if (model.PendingOpen >= 0 && uidoc.Document.GetElement(Compat.Id(model.PendingOpen)) is View v && !v.IsTemplate)
+            {
+                try { uidoc.ActiveView = v; } catch (Autodesk.Revit.Exceptions.ArgumentException) { }
+            }
+            return Result.Succeeded;
+        }
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ParameterManagerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ParameterManagerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class BulkEditCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new BulkEditWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ViewMakerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ViewMakerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ViewManagerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ViewManagerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class HideAcrossViewsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new HideAcrossViewsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class AlignViewsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new AlignViewsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class BatchExportCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new BatchExportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class TableImportCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new TableImportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ProjectStandardsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ProjectStandardsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class FamilyEditorCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new FamilyEditorWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ModelAuditCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ModelAuditWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ModelPurgeCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ModelPurgeWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class StyleMergeCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new StyleMergeWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ParameterJoinCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ParameterJoinWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class ParameterFillCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new ParameterFillWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class GltfExportCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new GltfExportWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class FamilyPreviewsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new FamilyPreviewsWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class CadLayersCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new CadLayersWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class RevisionCleanupCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new RevisionCleanupWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class IdsCheckerCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new IdsCheckerWindow(m, owner));
+    }
+
+    [Transaction(TransactionMode.Manual)]
+    public sealed class PointsCommand : ToolCommand
+    {
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new PointsWindow(m, owner));
     }
 
     [Transaction(TransactionMode.Manual)]
@@ -46,7 +186,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            new DataLinkWindow(uidoc, owner).ShowDialog();
+            new DataLinkWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
@@ -56,9 +196,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            var w = new SmartFilterWindow(uidoc, owner);
-            w.ShowDialog();
-            if (w.SelectOnClose != null) uidoc.Selection.SetElementIds(w.SelectOnClose);
+            new SmartFilterWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
@@ -68,27 +206,50 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            // The window closes to let the user pick a line, then opens again with the path.
+            // The window closes to let the user pick elements or a line, then opens again.
             var selection = uidoc.Selection.GetElementIds();
+            var state = RenumberState.Current;
             while (true)
             {
-                var w = new RenumberWindow(uidoc, owner);
+                var w = new RenumberWindow(new RevitModel(uidoc), owner);
                 w.ShowDialog();
-                if (!w.WantsPath) return Result.Succeeded;
+                if (w.Wants == RenumberPick.None) return Result.Succeeded;
 
                 try
                 {
-                    var picked = uidoc.Selection.PickObject(ObjectType.Element, new CurveFilter(), "Pick a model or detail line to number along");
-                    var curve = (uidoc.Document.GetElement(picked) as CurveElement)?.GeometryCurve;
-                    if (curve != null)
+                    if (w.Wants == RenumberPick.Line)
                     {
-                        RenumberState.Current.Path = curve.Tessellate().Select(p => new Point2(p.X, p.Y)).ToList();
-                        RenumberState.Current.Order = 3;
+                        var picked = uidoc.Selection.PickObject(ObjectType.Element, new CurveFilter(), "Pick a model or detail line, drawn in the numbering direction");
+                        var curve = (uidoc.Document.GetElement(picked) as CurveElement)?.GeometryCurve;
+                        if (curve != null) state.Path = curve.Tessellate().Select(p => new Point2(p.X, p.Y)).ToList();
+                    }
+                    else
+                    {
+                        // Pick one element at a time, in order, until Esc.
+                        var order = new List<long>();
+                        var filter = new IdFilter(state.Pickable);
+                        while (true)
+                        {
+                            Reference r;
+                            try { r = uidoc.Selection.PickObject(ObjectType.Element, filter, "Pick the elements in numbering order. Press Esc when done (" + order.Count + " picked)"); }
+                            catch (Autodesk.Revit.Exceptions.OperationCanceledException) { break; }
+                            var id = r.ElementId.Value();
+                            if (!order.Contains(id)) order.Add(id);
+                        }
+                        if (order.Count > 0) state.Picked = order;
                     }
                 }
                 catch (Autodesk.Revit.Exceptions.OperationCanceledException) { }
                 uidoc.Selection.SetElementIds(selection);
             }
+        }
+
+        private sealed class IdFilter : ISelectionFilter
+        {
+            private readonly HashSet<long> _ids;
+            public IdFilter(HashSet<long> ids) { _ids = ids; }
+            public bool AllowElement(Element elem) => _ids.Contains(elem.Id.Value());
+            public bool AllowReference(Reference reference, XYZ position) => true;
         }
 
         private sealed class CurveFilter : ISelectionFilter
@@ -103,7 +264,7 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            new RenameWindow(uidoc, owner).ShowDialog();
+            new RenameWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
@@ -113,77 +274,26 @@ namespace CamelRoots.Commands
     {
         protected override Result Run(UIDocument uidoc, IntPtr owner)
         {
-            new SheetMakerWindow(uidoc, owner).ShowDialog();
+            new SheetMakerWindow(new RevitModel(uidoc), owner).ShowDialog();
             return Result.Succeeded;
         }
     }
 
-    /// <summary>
-    /// Section Box: a 3D view boxed around the selection, with a margin. Uses the active 3D view,
-    /// or a "CamelRoots Section Box" view created once per project.
-    /// </summary>
     [Transaction(TransactionMode.Manual)]
     public sealed class SectionBoxCommand : ToolCommand
     {
-        private const string ViewName = "CamelRoots Section Box";
-        private const double Margin = 1.0; // feet, about 300 mm
+        protected override Result Run(UIDocument uidoc, IntPtr owner) => Show(uidoc, m => new SectionBoxWindow(m, owner));
+    }
 
-        protected override Result Run(UIDocument uidoc, IntPtr owner)
+    [Transaction(TransactionMode.ReadOnly)]
+    public sealed class SettingsCommand : IExternalCommand
+    {
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            var doc = uidoc.Document;
-            var ids = uidoc.Selection.GetElementIds();
-            if (ids.Count == 0)
-            {
-                TaskDialog.Show("CamelRoots Section Box", "Select the elements to box first.");
-                return Result.Cancelled;
-            }
-
-            XYZ? min = null, max = null;
-            foreach (var id in ids)
-            {
-                var bb = doc.GetElement(id)?.get_BoundingBox(null);
-                if (bb == null) continue;
-                var lo = bb.Transform.OfPoint(bb.Min);
-                var hi = bb.Transform.OfPoint(bb.Max);
-                min = min == null ? Lo(lo, hi) : Lo(min, Lo(lo, hi));
-                max = max == null ? Hi(lo, hi) : Hi(max, Hi(lo, hi));
-            }
-            if (min == null || max == null)
-            {
-                TaskDialog.Show("CamelRoots Section Box", "The selection has no 3D extent.");
-                return Result.Cancelled;
-            }
-
-            var box = new BoundingBoxXYZ
-            {
-                Min = new XYZ(min.X - Margin, min.Y - Margin, min.Z - Margin),
-                Max = new XYZ(max.X + Margin, max.Y + Margin, max.Z + Margin),
-            };
-
-            View3D? view = doc.ActiveView as View3D;
-            if (view == null || view.IsTemplate || view.IsPerspective)
-                view = new FilteredElementCollector(doc).OfClass(typeof(View3D)).Cast<View3D>().FirstOrDefault(v => !v.IsTemplate && v.Name == ViewName);
-
-            using (var t = new Transaction(doc, "CamelRoots section box"))
-            {
-                t.Start();
-                if (view == null)
-                {
-                    var type = new FilteredElementCollector(doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().First(v => v.ViewFamily == ViewFamily.ThreeDimensional);
-                    view = View3D.CreateIsometric(doc, type.Id);
-                    try { view.Name = ViewName; } catch (Autodesk.Revit.Exceptions.ArgumentException) { }
-                }
-                view.IsSectionBoxActive = true;
-                view.SetSectionBox(box);
-                t.Commit();
-            }
-            if (uidoc.ActiveView.Id != view.Id) uidoc.ActiveView = view;
-            uidoc.ShowElements(ids);
+            var w = new CamelRoots.Tools.SettingsWindow(Compat.BuiltFor, commandData.Application.MainWindowHandle);
+            w.ShowDialog();
             return Result.Succeeded;
         }
-
-        private static XYZ Lo(XYZ a, XYZ b) => new XYZ(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Min(a.Z, b.Z));
-        private static XYZ Hi(XYZ a, XYZ b) => new XYZ(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), Math.Max(a.Z, b.Z));
     }
 
     [Transaction(TransactionMode.ReadOnly)]
@@ -191,19 +301,7 @@ namespace CamelRoots.Commands
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
-            var d = new TaskDialog("CamelRoots")
-            {
-                MainInstruction = "CamelRoots " + App.ShortVersion,
-                MainContent = "Free, open-source productivity tools for Revit, from BIMCamel.\n\n" +
-                              "Built for Revit " + Compat.BuiltFor + ". MIT licence.",
-                FooterText = "<a href=\"https://bimcamel.com\">bimcamel.com</a>",
-            };
-            d.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, "Source code, issues and releases", "github.com/mrshoma99-rgb/bimcamel-CamelRoots");
-            if (d.Show() == TaskDialogResult.CommandLink1)
-            {
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/mrshoma99-rgb/bimcamel-CamelRoots") { UseShellExecute = true }); }
-                catch (Exception) { }
-            }
+            CamelRoots.Tools.AboutDialog.Show(commandData.Application.MainWindowHandle);
             return Result.Succeeded;
         }
     }

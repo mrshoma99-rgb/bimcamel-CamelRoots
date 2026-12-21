@@ -14,7 +14,8 @@
     build per year.
 
     Everything that can be written without the Revit API lives in CamelRoots.Core and is unit
-    tested on Linux. This project holds the Revit adapters and the WPF windows.
+    tested on Linux. The WPF windows live in CamelRoots.UI behind the IModel interface; this project
+    holds the Revit side (Host/), the commands and the ribbon.
   -->
 
   <PropertyGroup>
@@ -76,9 +77,17 @@
     <Compile Include="..\CamelRoots.Core\**\*.cs" Exclude="..\CamelRoots.Core\obj\**;..\CamelRoots.Core\bin\**" LinkBase="Core" />
   </ItemGroup>
 
+  <!-- The windows are Revit-free too (they talk to IModel), shared with the Studio app that
+       renders them for review without Revit. Host/RevitModel is the Revit side. -->
+  <ItemGroup>
+    <Compile Include="..\CamelRoots.UI\**\*.cs" Exclude="..\CamelRoots.UI\obj\**;..\CamelRoots.UI\bin\**" LinkBase="UI" />
+    <Resource Include="..\CamelRoots.UI\Resources\camel_32.png" Link="Resources\camel_32.png" />
+    <Resource Include="..\CamelRoots.UI\Resources\camel_white_32.png" Link="Resources\camel_white_32.png" />
+    <Resource Include="..\CamelRoots.UI\Resources\lang\*.txt" Exclude="..\CamelRoots.UI\Resources\lang\template.txt" Link="Resources\lang\%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Remove="CamelRoots.addin.template" />
-    <Resource Include="Resources\camel_32.png" />
   </ItemGroup>
 
   <!-- The .addin manifest, generated beside the DLL. AddInId must never change. -->

@@ -48,9 +48,16 @@ public static class InstallerEngine
         File.Exists(Path.Combine(BundleDir, "PackageContents.xml"));
 
     /// <summary>The installed bundle version ("1.2.3.0"), or null.</summary>
-    public static string? InstalledVersion()
+    public static string? InstalledVersion() => BundleVersionIn(BundleDir);
+
+    /// <summary>
+    /// The version declared by the PackageContents.xml of the bundle folder at
+    /// <paramref name="bundleDir"/>, or null when it is absent or unreadable.
+    /// </summary>
+    /// <param name="bundleDir">A *.bundle folder, installed or staged.</param>
+    public static string? BundleVersionIn(string bundleDir)
     {
-        var manifest = Path.Combine(BundleDir, "PackageContents.xml");
+        var manifest = Path.Combine(bundleDir, "PackageContents.xml");
         if (!File.Exists(manifest))
         {
             return null;
@@ -60,13 +67,23 @@ public static class InstallerEngine
         {
             var doc = new XmlDocument();
             doc.Load(manifest);
-            return doc.DocumentElement?.GetAttribute("Version");
+            var version = doc.DocumentElement?.GetAttribute("Version");
+            return string.IsNullOrWhiteSpace(version) ? null : version;
         }
         catch (Exception ex) when (ex is XmlException || ex is IOException)
         {
             return null;
         }
     }
+
+    /// <summary>
+    /// Whether the installed bundle is strictly newer than the one in the
+    /// payload — see <see cref="BundleVersion.IsNewer"/> for the exact rule.
+    /// </summary>
+    /// <param name="installed">Version string found in ApplicationPlugins.</param>
+    /// <param name="staged">Version string of the bundle in the payload.</param>
+    public static bool IsNewer(string? installed, string? staged) =>
+        BundleVersion.IsNewer(installed, staged);
 
     /// <summary>This installer's own version, e.g. "0.6.0".</summary>
     public static string SetupVersion()
@@ -163,6 +180,12 @@ public static class InstallerEngine
                     "Please re-download CamelRootsSetup.exe from bimcamel.com.");
             }
 
+            // Installing an older release over a newer one is allowed (it is how somebody rolls
+            // back a bad release) but never silent: the final status line says what happened.
+            var installedVersion = InstalledVersion();
+            var stagedVersion = BundleVersionIn(Path.Combine(temp, BundleFolderName));
+            var downgrade = IsNewer(installedVersion, stagedVersion);
+
             progress(85, "Removing previous version…");
             EvacuateSelfFromBundle();
             DeleteBundleDir();
@@ -172,7 +195,9 @@ public static class InstallerEngine
             progress(95, "Registering uninstaller…");
             CopySelfIntoBundle();
             RegisterUninstall();
-            progress(100, "Done.");
+            progress(100, downgrade
+                ? "Done — replaced version " + installedVersion + " with the older " + stagedVersion + "."
+                : "Done.");
         }
         finally
         {

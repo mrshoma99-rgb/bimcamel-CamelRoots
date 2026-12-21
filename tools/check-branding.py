@@ -27,6 +27,7 @@ FORBIDDEN = {
     "66a5462dbf0ceaf1", "9ffe6b1186adf860", "920135d82e467f7f",
     "a8172a65da940fb3", "dfa4bdd6d4b4df66", "5eaf44bf817a1ee0",
     "7448baea6a497225", "9015788fe9ec2bd4", "54b78f4138118ce1",
+    "aa279b4ab5ad9f08", "dce47cb30e26d7f3", "7ec8c11470365dc4", "2f490aa9157f0d76", "bdb09dd5a59f7849", "40346c316e424d42",
 }
 BRAND = {"b230a8bd177d7894"}
 

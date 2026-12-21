@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <info>
+    <title>Riverside handover</title>
+    <version>1.2</version>
+  </info>
+  <specifications>
+    <specification name="Doors have a fire rating" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCDOOR</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <property dataType="IFCLABEL">
+          <propertySet><simpleValue>Pset_DoorCommon</simpleValue></propertySet>
+          <baseName><simpleValue>FireRating</simpleValue></baseName>
+          <value><xs:restriction base="xs:string"><xs:enumeration value="EI30"/><xs:enumeration value="EI60"/></xs:restriction></value>
+        </property>
+      </requirements>
+    </specification>
+    <specification name="External walls are thick enough" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCWALL</simpleValue></name></entity>
+        <property><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>IsExternal</simpleValue></baseName><value><simpleValue>TRUE</simpleValue></value></property>
+      </applicability>
+      <requirements>
+        <property cardinality="required">
+          <propertySet><simpleValue>Dimensions</simpleValue></propertySet>
+          <baseName><simpleValue>Width</simpleValue></baseName>
+          <value><xs:restriction base="xs:double"><xs:minInclusive value="250"/></xs:restriction></value>
+        </property>
+        <classification cardinality="optional">
+          <system><simpleValue>Uniclass</simpleValue></system>
+          <value><xs:restriction base="xs:string"><xs:pattern value="EF_25_\d{2}"/></xs:restriction></value>
+        </classification>
+      </requirements>
+    </specification>
+    <specification name="No proxies" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="0">
+        <entity><name><simpleValue>IFCBUILDINGELEMENTPROXY</simpleValue></name></entity>
+      </applicability>
+      <requirements/>
+    </specification>
+    <specification name="Every space is named" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCSPACE</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <attribute><name><simpleValue>Name</simpleValue></name></attribute>
+        <material cardinality="prohibited"/>
+      </requirements>
+    </specification>
+  </specifications>
+</ids>

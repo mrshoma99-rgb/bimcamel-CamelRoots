@@ -83,13 +83,13 @@ namespace CamelRoots.Core.Xlsx
             return ReadAll(fs);
         }
 
-        private struct SheetRef
+        internal struct SheetRef
         {
             public string Name;
             public string Path;
         }
 
-        private static List<SheetRef> Sheets(ZipArchive zip)
+        internal static List<SheetRef> Sheets(ZipArchive zip)
         {
             var rels = new Dictionary<string, string>(StringComparer.Ordinal);
             var relsEntry = zip.GetEntry("xl/_rels/workbook.xml.rels");
@@ -138,7 +138,7 @@ namespace CamelRoots.Core.Xlsx
             return result;
         }
 
-        private static string Normalise(string path)
+        internal static string Normalise(string path)
         {
             var parts = new List<string>();
             foreach (var p in path.Split('/'))
@@ -149,7 +149,7 @@ namespace CamelRoots.Core.Xlsx
             return string.Join("/", parts);
         }
 
-        private static List<string> SharedStrings(ZipArchive zip)
+        internal static List<string> SharedStrings(ZipArchive zip)
         {
             var list = new List<string>();
             var entry = zip.GetEntry("xl/sharedStrings.xml");
@@ -250,7 +250,7 @@ namespace CamelRoots.Core.Xlsx
             return rows;
         }
 
-        private static string? Interpret(string? type, string? raw, string? inline, List<string> strings)
+        internal static string? Interpret(string? type, string? raw, string? inline, List<string> strings)
         {
             switch (type)
             {
@@ -297,7 +297,7 @@ namespace CamelRoots.Core.Xlsx
             return i == 0 ? -1 : col - 1;
         }
 
-        private static XmlReaderSettings Settings() => new XmlReaderSettings
+        internal static XmlReaderSettings Settings() => new XmlReaderSettings
         {
             IgnoreComments = true,
             IgnoreProcessingInstructions = true,

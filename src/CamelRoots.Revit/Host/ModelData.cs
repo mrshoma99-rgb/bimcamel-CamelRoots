@@ -6,64 +6,10 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using CamelRoots.Core.Data;
 using CamelRoots.Core.Filtering;
+using CamelRoots.Model;
 
 namespace CamelRoots.Host
 {
-    /// <summary>Which elements a tool works on.</summary>
-    internal enum Scope
-    {
-        WholeModel = 0,
-        ActiveView = 1,
-        Selection = 2,
-    }
-
-    internal sealed class CategoryInfo
-    {
-        public CategoryInfo(long id, string name, bool isAnnotation)
-        {
-            Id = id;
-            Name = name;
-            IsAnnotation = isAnnotation;
-        }
-
-        public long Id { get; }
-        public string Name { get; }
-        public bool IsAnnotation { get; }
-        public List<Element> Elements { get; } = new List<Element>();
-        public int Count => Elements.Count;
-    }
-
-    /// <summary>A parameter a category's elements carry, as a column candidate.</summary>
-    internal sealed class ParamInfo
-    {
-        public ParamInfo(string key, string name, ColumnKind kind, ValueKind valueKind, string group, bool onType)
-        {
-            Key = key;
-            Name = name;
-            Kind = kind;
-            ValueKind = valueKind;
-            Group = group;
-            OnType = onType;
-        }
-
-        public string Key { get; }
-        public string Name { get; }
-        public ColumnKind Kind { get; set; }
-        public ValueKind ValueKind { get; set; }
-        public string Group { get; }
-        public bool OnType { get; }
-
-        public string KindLabel => Kind switch
-        {
-            ColumnKind.Instance => "Instance",
-            ColumnKind.Type => "Type",
-            ColumnKind.ReadOnly => OnType ? "Type, read-only" : "Read-only",
-            _ => "Identity",
-        };
-
-        public ParamColumn ToColumn() => new ParamColumn(Key, Name, Kind, ValueKind);
-    }
-
     /// <summary>
     /// Reads parameter tables out of a document and writes change sets back.
     ///
@@ -77,14 +23,18 @@ namespace CamelRoots.Host
         public const string FamilyKey = "@family";
         public const string TypeKey = "@type";
 
-        public static ICollection<Element> Elements(UIDocument uidoc, Scope scope, bool includeAnnotation = false)
+        public static ICollection<Element> Elements(UIDocument uidoc, Scope scope, bool includeAnnotation = false) =>
+            Elements(uidoc.Document, uidoc, scope, includeAnnotation);
+
+        /// <summary>With no UIDocument (a linked model) the scope is always the whole model.</summary>
+        public static ICollection<Element> Elements(Document doc, UIDocument? uidoc, Scope scope, bool includeAnnotation = false)
         {
-            var doc = uidoc.Document;
+            if (uidoc == null) scope = Scope.WholeModel;
             IEnumerable<Element> source;
             switch (scope)
             {
                 case Scope.Selection:
-                    source = uidoc.Selection.GetElementIds().Select(id => doc.GetElement(id)).Where(e => e != null && !(e is ElementType));
+                    source = uidoc!.Selection.GetElementIds().Select(id => doc.GetElement(id)).Where(e => e != null && !(e is ElementType));
                     break;
                 case Scope.ActiveView:
                     source = new FilteredElementCollector(doc, doc.ActiveView.Id).WhereElementIsNotElementType();
@@ -113,6 +63,7 @@ namespace CamelRoots.Host
         public static List<CategoryInfo> Categories(IEnumerable<Element> elements)
         {
             var map = new Dictionary<long, CategoryInfo>();
+            // Elements of a category, by id, kept for the reads that follow in the same window.
             foreach (var e in elements)
             {
                 var c = e.Category;
@@ -120,10 +71,16 @@ namespace CamelRoots.Host
                 long id = c.Id.Value();
                 if (!map.TryGetValue(id, out var info))
                 {
-                    info = new CategoryInfo(id, c.Name, c.CategoryType == CategoryType.Annotation);
+                    info = new CategoryInfo(id, c.Name, c.CategoryType == CategoryType.Annotation)
+                    {
+                        // Built-in names (OST_Walls) are the same in every language; user categories have none.
+                        Discipline = id < 0 && Enum.IsDefined(typeof(BuiltInCategory), (int)id)
+                            ? Core.Frame.Disciplines.Of(((BuiltInCategory)(int)id).ToString())
+                            : Core.Frame.Disciplines.General,
+                    };
                     map[id] = info;
                 }
-                info.Elements.Add(e);
+                info.Elements.Add(e.Id.Value());
             }
             var list = map.Values.ToList();
             list.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
@@ -336,13 +293,6 @@ namespace CamelRoots.Host
             return table;
         }
 
-        /// <summary>The outcome of writing a change set.</summary>
-        internal sealed class WriteResult
-        {
-            public int Written;
-            public List<string> Failures { get; } = new List<string>();
-        }
-
         /// <summary>Write every change in one transaction, so the whole import is one undo step.</summary>
         public static WriteResult Apply(Document doc, IReadOnlyList<CellChange> changes, string transactionName, Action<double>? progress = null)
         {
@@ -443,16 +393,14 @@ namespace CamelRoots.Host
     }
 
     /// <summary>An element's values by parameter name, for the rule engine. Type values are cached per type.</summary>
-    internal sealed class ElementValues : IValueSource
+    internal sealed class ElementValues : IElementReader
     {
-        public const string CategoryName = "Category";
-        public const string FamilyName = "Family";
-        public const string TypeName = "Type";
-        public const string FamilyAndType = "Family and Type";
-        public const string LevelName = "Level";
-        public const string IdName = "Element Id";
-
-        public static readonly string[] Pseudo = { CategoryName, FamilyName, TypeName, FamilyAndType, LevelName, IdName };
+        private const string CategoryName = Pseudo.Category;
+        private const string FamilyName = Pseudo.Family;
+        private const string TypeName = Pseudo.Type;
+        private const string FamilyAndType = Pseudo.FamilyAndType;
+        private const string LevelName = Pseudo.Level;
+        private const string IdName = Pseudo.Id;
 
         private readonly Document _doc;
         private readonly Dictionary<(long, string), string?> _typeCache = new Dictionary<(long, string), string?>();
@@ -465,6 +413,24 @@ namespace CamelRoots.Host
         {
             _e = e;
             return this;
+        }
+
+        public IElementReader For(long id)
+        {
+            _e = _doc.GetElement(Compat.Id(id));
+            return this;
+        }
+
+        public string Family(long id)
+        {
+            var e = _doc.GetElement(Compat.Id(id));
+            return e == null ? string.Empty : ModelData.FamilyName(_doc, e);
+        }
+
+        public string Type(long id)
+        {
+            var e = _doc.GetElement(Compat.Id(id));
+            return e == null ? string.Empty : ModelData.TypeName(_doc, e);
         }
 
         public bool TryGet(string parameter, out string? value)

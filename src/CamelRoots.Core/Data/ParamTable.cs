@@ -93,6 +93,12 @@ namespace CamelRoots.Core.Data
         public List<ParamColumn> Columns { get; } = new List<ParamColumn>();
         public List<ParamRow> Rows { get; } = new List<ParamRow>();
 
+        /// <summary>
+        /// The linked model the rows were read from, or null for the open model. Element ids only
+        /// mean something in the model they came from, so a table from a link is never written back.
+        /// </summary>
+        public string? Source { get; set; }
+
         public int IndexOfKey(string key)
         {
             for (int i = 0; i < Columns.Count; i++)
