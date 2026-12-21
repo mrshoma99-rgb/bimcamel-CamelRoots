@@ -84,6 +84,35 @@ jobs:
             Write-Host "::endgroup::"
           }
 
-      # Payload-less compile check; the release workflow embeds the real bundle.
-      - name: Build installer
-        run: dotnet build src/CamelRoots.Installer/CamelRoots.Installer.csproj -c Release --nologo -v q
+      # A test installer from this build, with the bundle embedded, kept as a
+      # workflow artifact (Actions > this run > Artifacts) so it can be tried
+      # in Revit without publishing a release. Unsigned. Releases still come
+      # only from the release workflow.
+      - name: Build test installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = 'staging/CamelRoots.bundle'
+          New-Item -ItemType Directory -Force -Path $bundle | Out-Null
+          Copy-Item 'dist/CamelRoots.bundle/PackageContents.xml' $bundle
+          foreach ($year in 2020..2027) {
+            $src = "src/CamelRoots.Revit/bin/$year/Release"
+            $dst = "$bundle/Contents/$year"
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            foreach ($file in 'CamelRoots.dll', 'CamelRoots.pdb', 'CamelRoots.addin', 'CamelRoots.deps.json') {
+              if (Test-Path "$src/$file") { Copy-Item "$src/$file" $dst }
+            }
+          }
+          Compress-Archive -Path $bundle -DestinationPath 'staging/payload.zip' -Force
+          $payload = (Resolve-Path 'staging/payload.zip').Path
+          dotnet build src/CamelRoots.Installer/CamelRoots.Installer.csproj -c Release -p:BundlePayload="$payload" --no-incremental --nologo -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = 'src/CamelRoots.Installer/bin/Release/net48/CamelRootsSetup.exe'
+          if ((Get-Item $exe).Length -le (Get-Item 'staging/payload.zip').Length) { Write-Host "::error::Installer carries no bundle"; exit 1 }
+
+      - name: Keep the test installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: CamelRootsSetup-${{ github.event.pull_request.head.sha || github.sha }}
+          path: src/CamelRoots.Installer/bin/Release/net48/CamelRootsSetup.exe
+          retention-days: 14
