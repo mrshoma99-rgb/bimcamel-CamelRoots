@@ -36,7 +36,7 @@ namespace CamelRoots
                 try { application.CreateRibbonTab(TabName); }
                 catch (Autodesk.Revit.Exceptions.ArgumentException) { /* another BIMCamel add-in made it */ }
 
-                var data = application.CreateRibbonPanel(TabName, "CamelRoots · Data");
+                var data = Panel(application, "Data");
                 Add(data, "DataLink", "Data\nLink", typeof(Commands.DataLinkCommand), Glyphs.DataLink, "Fam.Data",
                     "Export parameters to Excel, edit them, and import them back.",
                     "Pick categories and parameters, then export one sheet per category. Instance, type and read-only " +
@@ -64,7 +64,9 @@ namespace CamelRoots
                     "Write element properties, such as coordinates, ids and orientation, into parameters.",
                     "Coordinates can be read from the internal origin, the project base point or the survey point.");
 
-                var model = application.CreateRibbonPanel(TabName, "CamelRoots · Model");
+                Flush(data, 3);
+
+                var model = Panel(application, "Model");
                 Add(model, "SmartFilter", "Smart\nFilter", typeof(Commands.SmartFilterCommand), Glyphs.SmartFilter, "Fam.Model",
                     "Find elements by category and parameter rules, then select, isolate or colour them by value.",
                     "Rules combine with all or any, compare numbers with units, and can be saved as presets.");
@@ -83,12 +85,12 @@ namespace CamelRoots
                     "Copy families, templates, sheets and styles from one open project into others.",
                     "Pick a source project, tick what to copy and the target projects, rename on the way if needed, " +
                     "and choose per item whether to overwrite or skip what the target already has.");
-                Add(model, "ModelPurge", "Model\nPurge", typeof(Commands.ModelPurgeCommand), Glyphs.Bin, "Fam.Model",
-                    "Delete unused views, sheets, templates, filters, links, imports, images, families and styles in one go.",
-                    "Tick the kinds on the left, review the elements on the right, type DELETE to clean. One undo step.");
                 Add(model, "StyleMerge", "Style\nMerge", typeof(Commands.StyleMergeCommand), Glyphs.Sync, "Fam.Model",
                     "Move everything from one line style, pattern, filled region, text or dimension style, material or family to another.",
                     "Look-alike styles are marked with the same colour. Sync moves the users; Delete then clears the styles nothing uses.");
+                Add(model, "ModelPurge", "Model\nPurge", typeof(Commands.ModelPurgeCommand), Glyphs.Bin, "Fam.Model",
+                    "Delete unused views, sheets, templates, filters, links, imports, images, families and styles in one go.",
+                    "Tick the kinds on the left, review the elements on the right, type DELETE to clean. One undo step.");
                 Add(model, "ModelAudit", "Model\nAudit", typeof(Commands.ModelAuditCommand), Glyphs.ModelAudit, "Fam.Model",
                     "Unused families, views on no sheet and warnings, in one report.",
                     "Purge unused families and types, delete loose views, select the elements behind each kind of warning, " +
@@ -104,7 +106,9 @@ namespace CamelRoots
                     "Distances between two points, one point's coordinates or an edge's length, in 2D and 3D views.",
                     "From the internal origin, the project base point or the survey point. Copy the result, or export every measurement to Excel.");
 
-                var views = application.CreateRibbonPanel(TabName, "CamelRoots · Views and Sheets");
+                Flush(model, 3, 2, 2);
+
+                var views = Panel(application, "Views and Sheets");
                 Add(views, "SheetMaker", "Sheet\nMaker", typeof(Commands.SheetMakerCommand), Glyphs.SheetMaker, "Fam.Views",
                     "Sheets, placeholders, views on sheets and revisions on staging grids, applied at once.",
                     "Make sheets from a template sheet or from placeholders, rename and number them by rule, place views, " +
@@ -137,11 +141,12 @@ namespace CamelRoots
                     "Turn an Excel sheet into a drafting view, ready to place on a sheet.",
                     "Drawn as Revit text and lines, sized to the content, so it prints sharp and needs no link.");
 
-                var site = application.CreateRibbonPanel(TabName, "CamelRoots · Site");
-                Add(site, "Points", "Points", typeof(Commands.PointsCommand), Glyphs.Points, "Fam.Inspect",
+                Flush(views, 3, 3);
+
+                var clouds = Panel(application, "Site and Point Clouds");
+                Add(clouds, "Points", "Points", typeof(Commands.PointsCommand), Glyphs.Points, "Fam.Inspect",
                     "Export element coordinates, place setting-out points from a CSV, and show or hide point clouds.",
                     "Coordinates are shared (survey) coordinates, in millimetres, metres or feet.");
-                var clouds = application.CreateRibbonPanel(TabName, "CamelRoots · Point Clouds");
                 Add(clouds, "CloudManager", "Cloud\nManager", typeof(Commands.CloudManagerCommand), Glyphs.PointClouds, "Fam.Inspect",
                     "Show or hide the Cloud Manager pane: clouds in the view, display, levels, boundaries and presets.",
                     "Filters work on every point cloud in the model. Boundaries and presets are saved in the project.");
@@ -150,9 +155,9 @@ namespace CamelRoots
                     "Works in plans, sections, elevations and orthographic 3D views. Undo and Reset step back.");
                 Add(clouds, "CloudLevels", "Between\nLevels", typeof(Commands.CloudLevelsCommand), Glyphs.Levels, "Fam.Inspect",
                     "Keep only the points between two levels, each moved by an offset.", "");
+                Add(clouds, "CloudReset", "Reset", typeof(Commands.CloudResetCommand), Glyphs.Sync, "Fam.Inspect", "Show every point again.", "");
                 Add(clouds, "CloudUndo", "Undo", typeof(Commands.CloudUndoCommand), Glyphs.Undo, "Fam.Inspect", "Undo the last point filter.", "");
                 Add(clouds, "CloudRedo", "Redo", typeof(Commands.CloudRedoCommand), Glyphs.Redo, "Fam.Inspect", "Redo the point filter.", "");
-                Add(clouds, "CloudReset", "Reset", typeof(Commands.CloudResetCommand), Glyphs.Sync, "Fam.Inspect", "Show every point again.", "");
                 Add(clouds, "CloudExport", "Export\nPoints", typeof(Commands.CloudExportCommand), Glyphs.ExportPoints, "Fam.Inspect",
                     "Save the visible points, or a mesh made from them, as PTS, XYZ or DXF.",
                     "A DXF can be opened straight away in a new family made from your template.");
@@ -161,11 +166,15 @@ namespace CamelRoots
                 Add(clouds, "DxfFamily", "DXF to\nFamily", typeof(Commands.DxfFamilyCommand), Glyphs.Folder, "Fam.Inspect",
                     "Import a DXF into a new family made from your template.", "");
 
-                var help = application.CreateRibbonPanel(TabName, "CamelRoots");
+                Flush(clouds, 3, 2, 3);
+
+                var help = Panel(application, "CamelRoots");
                 Add(help, "Settings", "Settings", typeof(Commands.SettingsCommand), Glyphs.Sliders, "Fam.Home",
                     "Theme and language for every CamelRoots window.", "Light, dark or match Revit; English or Italian.");
                 Add(help, "About", "About", typeof(Commands.AboutCommand), Glyphs.About, "Fam.Home",
                     "Version, links and licence.", "CamelRoots is free and open source (MIT), part of the BIMCamel toolset.");
+
+                Flush(help, 2);
 
                 return Result.Succeeded;
             }
@@ -195,17 +204,63 @@ namespace CamelRoots
             catch (Exception) { /* a sync problem never blocks opening the project */ }
         }
 
+        // ── Ribbon layout ────────────────────────────────────────────────────
+        // The BIMCamel tab is shared with the other BIMCamel add-ins, so width is scarce. The main
+        // tool of each group is a large button; the rest are stacked three (or two) high with a
+        // one-line caption. Panel names are short, so a panel that Revit has to collapse on a
+        // narrow screen still says what it holds.
+
+        /// <summary>Tools shown as large buttons; every other tool goes into a stack.</summary>
+        private static readonly System.Collections.Generic.HashSet<string> LargeTools = new System.Collections.Generic.HashSet<string>
+        {
+            "DataLink", "BulkEdit", "ParameterManager",
+            "SmartFilter", "FamilyEditor", "ProjectStandards", "IdsChecker",
+            "SheetMaker", "ViewMaker", "ViewManager", "BatchExport",
+            "Points", "CloudManager",
+        };
+
+        private static readonly System.Collections.Generic.Dictionary<RibbonPanel, System.Collections.Generic.List<(string Id, PushButtonData Data)>> Pending
+            = new System.Collections.Generic.Dictionary<RibbonPanel, System.Collections.Generic.List<(string Id, PushButtonData Data)>>();
+
+        /// <summary>A panel on the BIMCamel tab. Falls back to a prefixed name if another add-in already uses the short one.</summary>
+        private static RibbonPanel Panel(UIControlledApplication application, string name)
+        {
+            try { return application.CreateRibbonPanel(TabName, name); }
+            catch (Autodesk.Revit.Exceptions.ArgumentException) { return application.CreateRibbonPanel(TabName, "CamelRoots " + name); }
+        }
+
         private static void Add(RibbonPanel panel, string id, string text, Type command, string glyph, string family, string tip, string longTip)
         {
             var colour = ((SolidColorBrush)Skin.Of(family)).Color;
-            var data = new PushButtonData("CamelRoots." + id, text, AssemblyPath, command.FullName)
+            bool large = LargeTools.Contains(id);
+            var data = new PushButtonData("CamelRoots." + id, large ? text : text.Replace("\n", " "), AssemblyPath, command.FullName)
             {
                 ToolTip = tip,
                 LongDescription = longTip,
                 LargeImage = Glyphs.Bitmap(glyph, 32, colour),
                 Image = Glyphs.Bitmap(glyph, 16, colour),
             };
-            panel.AddItem(data);
+            if (!Pending.TryGetValue(panel, out var list)) Pending[panel] = list = new System.Collections.Generic.List<(string Id, PushButtonData Data)>();
+            list.Add((id, data));
+        }
+
+        /// <summary>Places a panel's buttons: large ones first, then the rest in stacks of the given sizes (2 or 3).</summary>
+        private static void Flush(RibbonPanel panel, params int[] stacks)
+        {
+            if (!Pending.TryGetValue(panel, out var list)) return;
+            Pending.Remove(panel);
+            foreach (var item in list) if (LargeTools.Contains(item.Id)) panel.AddItem(item.Data);
+            var small = list.FindAll(item => !LargeTools.Contains(item.Id));
+            int at = 0;
+            foreach (int size in stacks)
+            {
+                int n = Math.Min(size, small.Count - at);
+                if (n >= 3) panel.AddStackedItems(small[at].Data, small[at + 1].Data, small[at + 2].Data);
+                else if (n == 2) panel.AddStackedItems(small[at].Data, small[at + 1].Data);
+                else if (n == 1) panel.AddItem(small[at].Data);
+                at += Math.Max(0, n);
+            }
+            for (; at < small.Count; at++) panel.AddItem(small[at].Data);
         }
     }
 }

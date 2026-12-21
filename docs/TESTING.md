@@ -44,7 +44,7 @@ Install from the release (or build Debug, which deploys to
 real project.
 
 **Load**
-- [ ] The BIMCamel tab shows the four CamelRoots panels (Data, Model, Views and Sheets, Site) with coloured icons, sharp on a high-DPI screen.
+- [ ] The BIMCamel tab shows the CamelRoots panels (Data, Model, Views and Sheets, Site and Point Clouds, CamelRoots) with coloured icons, sharp on a high-DPI screen. Each panel has its main tools as large buttons and the rest stacked three high, and on a 1920 px screen nothing collapses into a drop-down unless other add-ins fill the tab.
 - [ ] With another BIMCamel plug-in installed, both share the one BIMCamel tab.
 - [ ] About opens and shows the version.
 
