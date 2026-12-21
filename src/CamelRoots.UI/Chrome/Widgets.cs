@@ -290,6 +290,9 @@ namespace CamelRoots.UI
                 if (c is FrameworkElement fe)
                 {
                     if (fe.Margin == default) fe.Margin = new Thickness(0, 0, 8, 0);
+                    // Inside a line, a control's own space below it (a scope row, a section
+                    // spacing) would lift it off the shared centre line, so it is dropped here.
+                    else if (fe.Margin.Bottom != fe.Margin.Top) fe.Margin = new Thickness(fe.Margin.Left, 0, fe.Margin.Right > 0 ? fe.Margin.Right : 8, 0);
                     // Labels, choices and fields of different heights share one centre line.
                     if (fe.ReadLocalValue(FrameworkElement.VerticalAlignmentProperty) == DependencyProperty.UnsetValue) fe.VerticalAlignment = VerticalAlignment.Center;
                 }

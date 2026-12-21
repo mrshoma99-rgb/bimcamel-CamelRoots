@@ -94,6 +94,11 @@ namespace CamelRoots.UI
         public const string Moon = "M20,14.5 A8,8 0 1 1 9.5,4 A6.5,6.5 0 0 0 20,14.5 Z";
         public const string Sun = "M12,8 A4,4 0 1 0 12.01,8 Z M12,2 L12,4 M12,20 L12,22 M2,12 L4,12 M20,12 L22,12 M4.9,4.9 L6.3,6.3 M17.7,17.7 L19.1,19.1 M4.9,19.1 L6.3,17.7 M17.7,6.3 L19.1,4.9";
 
+        /// <summary>Point cloud ribbon marks: a selection frame round points, points sent out, a point file.</summary>
+        public const string SelectPoints = "M3,8 L3,3 L8,3 M16,3 L21,3 L21,8 M21,16 L21,21 L16,21 M8,21 L3,21 L3,16 M9,9.5 L9,9.9 M14.5,8.5 L14.5,8.9 M11.5,13.5 L11.5,13.9 M15.5,15 L15.5,15.4 M8.5,16 L8.5,16.4";
+        public const string ExportPoints = "M3.5,7 L3.5,7.4 M7.5,4.5 L7.5,4.9 M5.5,11.8 L5.5,12.2 M8.5,15.5 L8.5,15.9 M4,18.5 L4,18.9 M12,12 L21,12 M17,8 L21,12 L17,16";
+        public const string PointFile = "M5,3 L14,3 L19,8 L19,21 L5,21 Z M14,3 L14,8 L19,8 M8.5,12 L8.5,12.4 M12,12 L15.5,12 M8.5,16 L8.5,16.4 M12,16 L15.5,16";
+
         public static BitmapSource Bitmap(string geometry, int size, Color color)
         {
             var stroke = new SolidColorBrush(color);

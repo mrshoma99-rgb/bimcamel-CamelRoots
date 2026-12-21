@@ -145,7 +145,7 @@ namespace CamelRoots
                 Add(clouds, "CloudManager", "Cloud\nManager", typeof(Commands.CloudManagerCommand), Glyphs.PointClouds, "Fam.Inspect",
                     "Show or hide the Cloud Manager pane: clouds in the view, display, levels, boundaries and presets.",
                     "Filters work on every point cloud in the model. Boundaries and presets are saved in the project.");
-                Add(clouds, "CloudBox", "Select\nPoints", typeof(Commands.CloudBoxCommand), Glyphs.Boundary, "Fam.Inspect",
+                Add(clouds, "CloudBox", "Select\nPoints", typeof(Commands.CloudBoxCommand), Glyphs.SelectPoints, "Fam.Inspect",
                     "Drag a rectangle; only the points inside it stay visible.",
                     "Works in plans, sections, elevations and orthographic 3D views. Undo and Reset step back.");
                 Add(clouds, "CloudLevels", "Between\nLevels", typeof(Commands.CloudLevelsCommand), Glyphs.Levels, "Fam.Inspect",
@@ -153,10 +153,10 @@ namespace CamelRoots
                 Add(clouds, "CloudUndo", "Undo", typeof(Commands.CloudUndoCommand), Glyphs.Undo, "Fam.Inspect", "Undo the last point filter.", "");
                 Add(clouds, "CloudRedo", "Redo", typeof(Commands.CloudRedoCommand), Glyphs.Redo, "Fam.Inspect", "Redo the point filter.", "");
                 Add(clouds, "CloudReset", "Reset", typeof(Commands.CloudResetCommand), Glyphs.Sync, "Fam.Inspect", "Show every point again.", "");
-                Add(clouds, "CloudExport", "Export\nPoints", typeof(Commands.CloudExportCommand), Glyphs.BatchExport, "Fam.Inspect",
+                Add(clouds, "CloudExport", "Export\nPoints", typeof(Commands.CloudExportCommand), Glyphs.ExportPoints, "Fam.Inspect",
                     "Save the visible points, or a mesh made from them, as PTS, XYZ or DXF.",
                     "A DXF can be opened straight away in a new family made from your template.");
-                Add(clouds, "AsciiCloud", "Link\nASCII", typeof(Commands.AsciiCloudCommand), Glyphs.Open, "Fam.Inspect",
+                Add(clouds, "AsciiCloud", "Link\nASCII", typeof(Commands.AsciiCloudCommand), Glyphs.PointFile, "Fam.Inspect",
                     "Link a .pts, .xyz, .txt or .csv point file as a point cloud.", "Read in place: nothing is converted or copied.");
                 Add(clouds, "DxfFamily", "DXF to\nFamily", typeof(Commands.DxfFamilyCommand), Glyphs.Folder, "Fam.Inspect",
                     "Import a DXF into a new family made from your template.", "");
