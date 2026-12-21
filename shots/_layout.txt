@@ -1,0 +1,1123 @@
+Layout check: 925 issues (text-clipped, cut-by-container, overlap)
+== data-link  0 issues  1028x681
+== itmin-data-link  1 issues  924x581
+  cut-by-container CheckBox in DataGridCell ""  shown 16x1 of 16x16  at 27,508 16x16
+== data-link-annotation  0 issues  1028x681
+== itmin-data-link-annotation  0 issues  924x581
+== data-link-edit  37 issues  1028x681
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 992x22 of 1032x22  at 13,79 1032x22
+  cut-by-container DataGridColumnHeader "Workset"  shown 71x22 of 111x22  at 934,79 111x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,101 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,124 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,147 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,170 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,193 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,216 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,239 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,262 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,285 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,308 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,331 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,354 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,377 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,400 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,423 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,446 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,469 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,492 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,515 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,538 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,561 107x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x22 of 107x22  at 936,584 107x22
+  cut-by-container TextBlock in DataGridCell "310244"  shown 66x14 of 66x22  at 15,607 66x22
+  cut-by-container TextBlock in DataGridCell "Doors"  shown 56x14 of 56x22  at 85,607 56x22
+  cut-by-container TextBlock in DataGridCell "Double-Glass"  shown 100x14 of 100x22  at 145,607 100x22
+  cut-by-container TextBlock in DataGridCell "1830 x 2134mm"  shown 81x14 of 81x22  at 249,607 81x22
+  cut-by-container TextBlock in DataGridCell "Client change 04"  shown 109x14 of 109x22  at 334,607 109x22
+  cut-by-container TextBlock in DataGridCell ""  shown 65x14 of 65x22  at 447,607 65x22
+  cut-by-container TextBlock in DataGridCell "Timber"  shown 88x14 of 88x22  at 516,607 88x22
+  cut-by-container TextBlock in DataGridCell "2134"  shown 76x14 of 76x22  at 608,607 76x22
+  cut-by-container TextBlock in DataGridCell "2134"  shown 56x14 of 56x22  at 688,607 56x22
+  cut-by-container TextBlock in DataGridCell ""  shown 56x14 of 56x22  at 748,607 56x22
+  cut-by-container TextBlock in DataGridCell "10"  shown 64x14 of 64x22  at 808,607 64x22
+  cut-by-container TextBlock in DataGridCell "1830"  shown 56x14 of 56x22  at 876,607 56x22
+  cut-by-container TextBlock in DataGridCell "Architecture - Doors"  shown 69x14 of 107x22  at 936,607 107x22
+== itmin-data-link-edit  30 issues  844x521
+  text-truncated   TextBlock    "Le intestazioni verdi sono parametri di istanza, quelle ambr…"  needs 582 px wide, has 566  at 12,493 566x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 808x22 of 1032x22  at 13,79 1032x22
+  cut-by-container DataGridColumnHeader "Type Mark"  shown 15x22 of 68x22  at 806,79 68x22
+  cut-by-container TextBlock in DataGridColumnHeader "Type Mark"  shown 9x15 of 55x15  at 812,82 55x15
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x22 of 64x22  at 808,101 64x22
+  cut-by-container TextBlock in DataGridCell "01"  shown 13x22 of 64x22  at 808,124 64x22
+  cut-by-container TextBlock in DataGridCell "10"  shown 13x22 of 64x22  at 808,147 64x22
+  cut-by-container TextBlock in DataGridCell "09"  shown 13x22 of 64x22  at 808,170 64x22
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x22 of 64x22  at 808,193 64x22
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x22 of 64x22  at 808,216 64x22
+  cut-by-container TextBlock in DataGridCell "01"  shown 13x22 of 64x22  at 808,239 64x22
+  cut-by-container TextBlock in DataGridCell "10"  shown 13x22 of 64x22  at 808,262 64x22
+  cut-by-container TextBlock in DataGridCell "09"  shown 13x22 of 64x22  at 808,285 64x22
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x22 of 64x22  at 808,308 64x22
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x22 of 64x22  at 808,331 64x22
+  cut-by-container TextBlock in DataGridCell "01"  shown 13x22 of 64x22  at 808,354 64x22
+  cut-by-container TextBlock in DataGridCell "10"  shown 13x22 of 64x22  at 808,377 64x22
+  cut-by-container TextBlock in DataGridCell "09"  shown 13x22 of 64x22  at 808,400 64x22
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x22 of 64x22  at 808,423 64x22
+  cut-by-container TextBlock in DataGridCell "310237"  shown 66x15 of 66x22  at 15,446 66x22
+  cut-by-container TextBlock in DataGridCell "Doors"  shown 56x15 of 56x22  at 85,446 56x22
+  cut-by-container TextBlock in DataGridCell "Single-Flush"  shown 100x15 of 100x22  at 145,446 100x22
+  cut-by-container TextBlock in DataGridCell "0915 x 2134mm"  shown 81x15 of 81x22  at 249,446 81x22
+  cut-by-container TextBlock in DataGridCell ""  shown 109x15 of 109x22  at 334,446 109x22
+  cut-by-container TextBlock in DataGridCell "FD60"  shown 65x15 of 65x22  at 447,446 65x22
+  cut-by-container TextBlock in DataGridCell "Steel"  shown 88x15 of 88x22  at 516,446 88x22
+  cut-by-container TextBlock in DataGridCell "2134"  shown 76x15 of 76x22  at 608,446 76x22
+  cut-by-container TextBlock in DataGridCell "2134"  shown 56x15 of 56x22  at 688,446 56x22
+  cut-by-container TextBlock in DataGridCell "16"  shown 56x15 of 56x22  at 748,446 56x22
+  cut-by-container TextBlock in DataGridCell "08"  shown 13x15 of 64x22  at 808,446 64x22
+== data-link-review  6 issues  984x601
+  cut-by-container TextBlock in DataGridCell "Doors"  shown 106x2 of 106x15  at 19,410 106x15
+  cut-by-container TextBlock in DataGridCell "5"  shown 36x2 of 36x15  at 139,410 36x15
+  cut-by-container TextBlock in DataGridCell "310225"  shown 146x2 of 146x15  at 189,410 146x15
+  cut-by-container TextBlock in DataGridCell "Mark"  shown 156x2 of 156x15  at 349,410 156x15
+  cut-by-container TextBlock in DataGridCell "4"  shown 210x2 of 210x15  at 519,410 210x15
+  cut-by-container TextBlock in DataGridCell "D-104"  shown 210x2 of 210x15  at 743,410 210x15
+== itmin-data-link-review  0 issues  844x521
+== smart-filter  0 issues  1028x741
+== itmin-smart-filter  3 issues  964x641
+  cut-by-container CheckBox in DataGridCell ""  shown 16x7 of 16x16  at 27,344 16x16
+  cut-by-container TextBlock in DataGridCell "Lighting Fixtures"  shown 182x6 of 182x15  at 63,345 182x15
+  cut-by-container TextBlock in DataGridCell "156"  shown 58x6 of 58x15  at 259,345 58x15
+== smart-filter-rules  3 issues  1028x741
+  cut-by-container CheckBox in DataGridCell ""  shown 16x11 of 16x16  at 27,367 16x16
+  cut-by-container TextBlock in DataGridCell "Pipes"  shown 182x10 of 182x15  at 63,368 182x15
+  cut-by-container TextBlock in DataGridCell "380"  shown 58x10 of 58x15  at 259,368 58x15
+== itmin-smart-filter-rules  2 issues  964x641
+  cut-by-container Button       "Pulisci"  shown 143x25 of 143x28  at 23,567 143x28
+  cut-by-container Button       "Filtro"  shown 143x25 of 143x28  at 172,567 143x28
+== smart-filter-contains  12 issues  1028x741
+  cut-by-container CheckBox in DataGridCell ""  shown 16x2 of 16x16  at 27,329 16x16
+  cut-by-container TextBlock in DataGridCell "Generic Models"  shown 188x1 of 188x15  at 63,330 188x15
+  cut-by-container TextBlock in DataGridCell "18"  shown 58x1 of 58x15  at 265,330 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x7 of 16x16  at 27,662 16x16
+  cut-by-container TextBlock in DataGridCell "10 Office"  shown 188x6 of 188x15  at 63,663 188x15
+  cut-by-container TextBlock in DataGridCell "0"  shown 58x6 of 58x15  at 265,663 58x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 650x22 of 660x22  at 355,187 660x22
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 86  at 641,282 86x15
+  text-truncated   TextBlock in DataGridCell "1200mm Diameter"  needs 97 px wide, has 86  at 741,374 86x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 86  at 641,466 86x15
+  text-truncated   TextBlock in DataGridCell "1200mm Diameter"  needs 97 px wide, has 86  at 741,558 86x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 86  at 641,650 86x15
+== itmin-smart-filter-contains  16 issues  964x641
+  text-truncated   TextBlock    "39 elementi sono in più di un contenitore; la griglia mostra…"  needs 435 px wide, has 398  at 12,613 398x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x2 of 16x16  at 27,329 16x16
+  cut-by-container TextBlock in DataGridCell "Generic Models"  shown 188x1 of 188x15  at 63,330 188x15
+  cut-by-container TextBlock in DataGridCell "18"  shown 58x1 of 58x15  at 265,330 58x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 586x22 of 666x22  at 355,187 666x22
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 86  at 598,282 86x15
+  text-truncated   TextBlock in DataGridCell "1200mm Diameter"  needs 97 px wide, has 86  at 698,374 86x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 86  at 598,466 86x15
+  text-truncated   TextBlock in DataGridCell "1200mm Diameter"  needs 97 px wide, has 86  at 698,558 86x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x11 of 16x16  at 377,580 16x16
+  cut-by-container TextBlock in DataGridCell "3 Meeting"  shown 85x10 of 85x15  at 421,581 85x15
+  cut-by-container TextBlock in DataGridCell "Doors"  shown 65x10 of 65x15  at 520,581 65x15
+  cut-by-container TextBlock in DataGridCell "Double-Glass"  shown 86x10 of 86x15  at 598,581 86x15
+  cut-by-container TextBlock in DataGridCell "1830 x 2134mm"  shown 86x10 of 86x15  at 698,581 86x15
+  cut-by-container TextBlock in DataGridCell "3 Meeting"  shown 75x10 of 75x15  at 798,581 75x15
+  cut-by-container TextBlock in DataGridCell "4"  shown 46x10 of 46x15  at 887,581 46x15
+== smart-filter-visualize  5 issues  1028x741
+  cut-by-container CheckBox in DataGridCell ""  shown 16x2 of 16x16  at 27,321 16x16
+  cut-by-container TextBlock in DataGridCell "Generic Models"  shown 188x1 of 188x15  at 63,322 188x15
+  cut-by-container TextBlock in DataGridCell "18"  shown 58x1 of 58x15  at 265,322 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x14 of 16x16  at 27,677 16x16
+  cut-by-container TextBlock in DataGridCell "Fire Rating"  shown 260x13 of 260x15  at 63,678 260x15
+== itmin-smart-filter-visualize  5 issues  964x641
+  cut-by-container CheckBox in DataGridCell ""  shown 16x2 of 16x16  at 27,321 16x16
+  cut-by-container TextBlock in DataGridCell "Generic Models"  shown 188x1 of 188x15  at 63,322 188x15
+  cut-by-container TextBlock in DataGridCell "18"  shown 58x1 of 58x15  at 265,322 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x6 of 16x16  at 27,585 16x16
+  cut-by-container TextBlock in DataGridCell "Comments"  shown 260x5 of 260x15  at 63,586 260x15
+== smart-filter-selections  0 issues  1028x741
+== itmin-smart-filter-selections  0 issues  964x641
+== smart-filter-rule-filters  0 issues  1028x741
+== itmin-smart-filter-rule-filters  0 issues  964x641
+== smart-filter-levels  3 issues  1028x741
+  cut-by-container CheckBox in DataGridCell ""  shown 16x3 of 16x16  at 27,413 16x16
+  cut-by-container TextBlock in DataGridCell "Rooms"  shown 182x2 of 182x15  at 63,414 182x15
+  cut-by-container TextBlock in DataGridCell "48"  shown 58x2 of 58x15  at 259,414 58x15
+== itmin-smart-filter-levels  1 issues  964x641
+  text-truncated   TextBlock in DataGridCell "600 x 600mm - 4 Lamp"  needs 119 px wide, has 117  at 672,297 117x15
+== renumber  24 issues  1028x741
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,410 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush Vision"  shown 202x11 of 202x15  at 63,411 202x15
+  cut-by-container TextBlock in DataGridCell "3"  shown 58x11 of 58x15  at 279,411 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,568 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush: 0915 x 2134mm"  shown 202x11 of 202x15  at 63,569 202x15
+  cut-by-container TextBlock in DataGridCell "6"  shown 58x11 of 58x15  at 279,569 58x15
+  cut-by-container TextBox      "1"  shown 120x4 of 120x27  at 109,688 120x27
+  cut-by-container TextBox      "1"  shown 110x4 of 120x27  at 235,688 120x27
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 630x22 of 710x22  at 385,154 710x22
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 698,180 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,203 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,226 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,249 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,272 76x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 608,295 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,295 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,318 76x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 608,341 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,341 76x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 608,364 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,364 76x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 698,387 76x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 698,410 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,433 76x15
+== itmin-renumber  37 issues  964x641
+  text-truncated   TextBlock    "Numero totale di elementi trovati 12 · Selezionati 12 · Nume…"  needs 345 px wide, has 231  at 12,613 231x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,410 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush Vision"  shown 202x11 of 202x15  at 63,411 202x15
+  cut-by-container TextBlock in DataGridCell "3"  shown 58x11 of 58x15  at 279,411 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,568 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush: 0915 x 2134mm"  shown 202x11 of 202x15  at 63,569 202x15
+  cut-by-container TextBlock in DataGridCell "6"  shown 58x11 of 58x15  at 279,569 58x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 566x22 of 714x22  at 385,186 714x22
+  text-truncated   TextBlock in DataGridColumnHeader "Nome famiglia"  needs 79 px wide, has 77  at 592,189 77x15
+  text-truncated   TextBlock in DataGridColumnHeader "Livello"  needs 34 px wide, has 31  at 772,189 31x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 682,212 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,212 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,235 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,235 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,258 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,258 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,281 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,281 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,304 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,304 30x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 592,327 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,327 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,327 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,350 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,350 30x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 592,373 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,373 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,373 30x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 592,396 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,396 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,396 30x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 682,419 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,419 30x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 682,442 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,442 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,465 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,465 30x15
+== renumber-rule  24 issues  1028x741
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,410 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush Vision"  shown 202x11 of 202x15  at 63,411 202x15
+  cut-by-container TextBlock in DataGridCell "3"  shown 58x11 of 58x15  at 279,411 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,568 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush: 0915 x 2134mm"  shown 202x11 of 202x15  at 63,569 202x15
+  cut-by-container TextBlock in DataGridCell "6"  shown 58x11 of 58x15  at 279,569 58x15
+  cut-by-container TextBox      "1"  shown 120x4 of 120x27  at 109,688 120x27
+  cut-by-container TextBox      "1"  shown 110x4 of 120x27  at 235,688 120x27
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 630x22 of 710x22  at 385,154 710x22
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 698,180 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,203 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,226 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,249 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,272 76x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 608,295 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,295 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,318 76x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 608,341 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,341 76x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 608,364 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,364 76x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 698,387 76x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 698,410 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 698,433 76x15
+== itmin-renumber-rule  37 issues  964x641
+  text-truncated   TextBlock    "Numero totale di elementi trovati 12 · Selezionati 12 · Nume…"  needs 345 px wide, has 231  at 12,613 231x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,410 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush Vision"  shown 202x11 of 202x15  at 63,411 202x15
+  cut-by-container TextBlock in DataGridCell "3"  shown 58x11 of 58x15  at 279,411 58x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x12 of 16x16  at 27,568 16x16
+  cut-by-container TextBlock in DataGridCell "Single-Flush: 0915 x 2134mm"  shown 202x11 of 202x15  at 63,569 202x15
+  cut-by-container TextBlock in DataGridCell "6"  shown 58x11 of 58x15  at 279,569 58x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 566x22 of 714x22  at 385,186 714x22
+  text-truncated   TextBlock in DataGridColumnHeader "Nome famiglia"  needs 79 px wide, has 77  at 592,189 77x15
+  text-truncated   TextBlock in DataGridColumnHeader "Livello"  needs 34 px wide, has 31  at 772,189 31x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 682,212 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,212 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,235 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,235 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,258 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,258 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,281 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,281 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,304 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,304 30x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 592,327 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,327 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,327 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,350 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,350 30x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 592,373 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,373 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,373 30x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 76  at 592,396 76x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,396 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,396 30x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 682,419 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,419 30x15
+  text-truncated   TextBlock in DataGridCell "0864 x 2032mm"  needs 81 px wide, has 76  at 682,442 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,442 30x15
+  text-truncated   TextBlock in DataGridCell "0915 x 2134mm"  needs 81 px wide, has 76  at 682,465 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1"  needs 36 px wide, has 30  at 772,465 30x15
+== rename  1 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "BC_M_Concrete Rectangular Column"  needs 196 px wide, has 184  at 261,281 184x15
+== itmin-rename  5 issues  844x581
+  text-truncated   TextBlock in DataGridCell "M_Concrete-Rectangular-Column"  needs 180 px wide, has 92  at 63,307 92x15
+  text-truncated   TextBlock in DataGridCell "M_Concrete-Rectangular-Column"  needs 180 px wide, has 92  at 169,307 92x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 92  at 63,376 92x15
+  text-truncated   TextBlock in DataGridCell "Single-Flush Vision"  needs 100 px wide, has 92  at 169,376 92x15
+  text-truncated   TextBlock    "Rimuovi gli ultimi"  needs 94 px wide, has 90  at 516,453 90x15
+== sheet-maker  0 issues  1028x681
+== itmin-sheet-maker  4 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 818x26 of 956x26  at 13,159 956x26
+  text-truncated   TextBlock in DataGridColumnHeader "Numero tavola"  needs 79 px wide, has 67  at 107,164 67x15
+  text-truncated   TextBlock in DataGridCell "Elevations & Sections"  needs 113 px wide, has 96  at 727,304 96x15
+  text-truncated   TextBlock in DataGridCell "Elevations & Sections"  needs 113 px wide, has 96  at 727,327 96x15
+== sheet-maker-views  0 issues  1028x681
+== itmin-sheet-maker-views  0 issues  844x521
+== sheet-maker-revisions  0 issues  1028x681
+== itmin-sheet-maker-revisions  1 issues  844x521
+  text-truncated   TextBlock in DataGridCell "First Floor Plan - General Arrangement"  needs 202 px wide, has 146  at 221,246 146x15
+== sheet-maker-placeholders  0 issues  1028x681
+== itmin-sheet-maker-placeholders  0 issues  844x521
+== data-link-schedules  0 issues  1028x681
+== itmin-data-link-schedules  0 issues  924x581
+== data-link-elements  4 issues  1028x681
+  cut-by-container CheckBox in DataGridCell ""  shown 16x2 of 16x16  at 27,344 16x16
+  cut-by-container TextBlock in DataGridCell "Lighting Fixtures"  shown 198x1 of 198x15  at 63,345 198x15
+  cut-by-container TextBlock in DataGridCell "156"  shown 58x1 of 58x15  at 275,345 58x15
+  text-truncated   TextBlock in DataGridCell "Doors | Single-Flush Vision: 0915 x 2134mm"  needs 227 px wide, has 208  at 63,494 208x15
+== itmin-data-link-elements  9 issues  924x581
+  text-truncated   TextBlock in DataGridCell "Doors | Single-Flush Vision: 0915 x 2134mm"  needs 227 px wide, has 208  at 63,444 208x15
+  text-truncated   TextBlock in DataGridCell "Istanza"  needs 36 px wide, has 33  at 561,221 33x15
+  text-truncated   TextBlock in DataGridCell "Istanza"  needs 36 px wide, has 33  at 561,290 33x15
+  text-truncated   TextBlock in DataGridCell "Istanza"  needs 36 px wide, has 33  at 561,313 33x15
+  text-truncated   TextBlock in DataGridCell "Istanza"  needs 36 px wide, has 33  at 561,336 33x15
+  text-truncated   TextBlock in DataGridCell "Istanza"  needs 36 px wide, has 33  at 561,405 33x15
+  text-truncated   TextBlock in DataGridCell "To Room: Number"  needs 98 px wide, has 86  at 461,428 86x15
+  text-truncated   TextBlock in DataGridCell "Sola lettura"  needs 59 px wide, has 33  at 561,428 33x15
+  text-truncated   TextBlock in DataGridCell "Sola lettura"  needs 59 px wide, has 33  at 561,497 33x15
+== data-link-spatial  0 issues  1028x681
+== itmin-data-link-spatial  0 issues  924x581
+== bulk-edit  3 issues  1028x661
+  cut-by-container CheckBox in DataGridCell ""  shown 16x8 of 16x16  at 27,359 16x16
+  cut-by-container TextBlock in DataGridCell "Grids"  shown 138x7 of 138x15  at 63,360 138x15
+  cut-by-container TextBlock in DataGridCell "14"  shown 58x7 of 58x15  at 215,360 58x15
+== itmin-bulk-edit  1 issues  944x601
+  text-truncated   TextBlock in DataGridColumnHeader "Current Value"  needs 71 px wide, has 68  at 440,111 68x15
+== bulk-edit-where  3 issues  1028x661
+  cut-by-container CheckBox in DataGridCell ""  shown 16x8 of 16x16  at 27,359 16x16
+  cut-by-container TextBlock in DataGridCell "Grids"  shown 138x7 of 138x15  at 63,360 138x15
+  cut-by-container TextBlock in DataGridCell "14"  shown 58x7 of 58x15  at 215,360 58x15
+== itmin-bulk-edit-where  3 issues  944x601
+  text-truncated   TextBlock in DataGridColumnHeader "Current Value"  needs 71 px wide, has 68  at 440,111 68x15
+  text-truncated   TextBlock in DataGridCell "Doors  310244"  needs 73 px wide, has 69  at 357,134 69x15
+  text-truncated   TextBlock in DataGridCell "Client change 04"  needs 88 px wide, has 69  at 440,134 69x15
+== data-link-linked  0 issues  1028x681
+== itmin-data-link-linked  1 issues  924x581
+  text-truncated   TextBlock    "Riverside Office - Structure è un collegamento: si legge l'i…"  needs 624 px wide, has 417  at 12,553 417x15
+== parameter-manager  1 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "Furniture, Lighting Fixtures, Plumbing Fixtures"  needs 242 px wide, has 193  at 814,390 193x15
+== itmin-parameter-manager  4 issues  844x521
+  text-truncated   TextBlock in DataGridColumnHeader "Condiviso/Progetto"  needs 103 px wide, has 98  at 575,180 98x15
+  text-truncated   TextBlock in DataGridCell "Ducts, Lighting Fixtures, Pipes"  needs 157 px wide, has 126  at 687,364 126x15
+  text-truncated   TextBlock in DataGridCell "Structural Columns, Walls"  needs 136 px wide, has 126  at 687,387 126x15
+  text-truncated   TextBlock in DataGridCell "Furniture, Lighting Fixtures, Plumbing Fixtures"  needs 242 px wide, has 126  at 687,410 126x15
+== parameter-manager-add  0 issues  1028x681
+== itmin-parameter-manager-add  0 issues  844x521
+== parameter-manager-create  2 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "b7a6f6de-d55d-412d-9637-542ca4283645"  needs 215 px wide, has 213  at 794,183 213x15
+  text-truncated   TextBlock in DataGridCell "e4d2fd22-4d0f-4174-aaca-6bcba28d7eb6"  needs 215 px wide, has 213  at 794,229 213x15
+== itmin-parameter-manager-create  7 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 554x22 of 729x22  at 277,157 729x22
+  text-truncated   TextBlock in DataGridColumnHeader "Tipo di dati"  needs 60 px wide, has 27  at 443,160 27x15
+  text-truncated   TextBlock in DataGridColumnHeader "Visibile"  needs 38 px wide, has 29  at 607,160 29x15
+  text-truncated   TextBlock in DataGridColumnHeader "Modificabile"  needs 66 px wide, has 28  at 651,160 28x15
+  text-truncated   TextBlock in DataGridCell "870f0913-5147-4860-989f-b47c2fb640ed"  needs 209 px wide, has 128  at 695,183 128x15
+  text-truncated   TextBlock in DataGridCell "7ff8a9e8-5ec9-4936-accb-8ef6325f7670"  needs 205 px wide, has 128  at 695,206 128x15
+  text-truncated   TextBlock in DataGridCell "995a5b7b-4bf7-4e1c-bad0-40237459963e"  needs 215 px wide, has 128  at 695,229 128x15
+== view-maker  1 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "Area Plan (Gross Building)"  needs 137 px wide, has 123  at 236,239 123x15
+== itmin-view-maker  21 issues  944x581
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 136x22 of 144x22  at 13,144 144x22
+  cut-by-container DataGridColumnHeader "Nome"  shown 92x22 of 100x22  at 57,144 100x22
+  text-truncated   TextBlock in DataGridCell "Area Plan (Gross Building)"  needs 137 px wide, has 99  at 215,239 99x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 261x22 of 280x22  at 338,96 280x22
+  cut-by-container DataGridColumnHeader "Problema"  shown 71x22 of 90x22  at 528,96 90x22
+  text-truncated   TextBlock in DataGridCell "Level 0 - Floor Plan - Coordination"  needs 181 px wide, has 176  at 344,122 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,122 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1 - Floor Plan - Coordination"  needs 181 px wide, has 176  at 344,145 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,145 76x15
+  text-truncated   TextBlock in DataGridCell "Level 2 - Floor Plan - Coordination"  needs 181 px wide, has 176  at 344,168 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,168 76x15
+  text-truncated   TextBlock in DataGridCell "Level 3 - Floor Plan - Coordination"  needs 181 px wide, has 176  at 344,191 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,191 76x15
+  text-truncated   TextBlock in DataGridCell "Level 0 - Ceiling Plan - Coordination"  needs 191 px wide, has 176  at 344,214 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,214 76x15
+  text-truncated   TextBlock in DataGridCell "Level 1 - Ceiling Plan - Coordination"  needs 191 px wide, has 176  at 344,237 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,237 76x15
+  text-truncated   TextBlock in DataGridCell "Level 2 - Ceiling Plan - Coordination"  needs 191 px wide, has 176  at 344,260 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,260 76x15
+  text-truncated   TextBlock in DataGridCell "Level 3 - Ceiling Plan - Coordination"  needs 191 px wide, has 176  at 344,283 176x15
+  cut-by-container TextBlock in DataGridCell ""  shown 65x15 of 76x15  at 534,283 76x15
+== view-manager  7 issues  1028x681
+  cut-by-container CheckBox in DataGridCell ""  shown 16x14 of 16x16  at 27,598 16x16
+  cut-by-container TextBlock in DataGridCell "Elevation"  shown 113x13 of 113x15  at 107,599 113x15
+  cut-by-container TextBlock in DataGridCell "South Elevation"  shown 206x13 of 206x15  at 234,599 206x15
+  cut-by-container TextBlock in DataGridCell ""  shown 143x13 of 143x15  at 454,599 143x15
+  cut-by-container TextBlock in DataGridCell ""  shown 93x13 of 93x15  at 611,599 93x15
+  cut-by-container TextBlock in DataGridCell "SOUTH ELEVATION"  shown 133x13 of 133x15  at 717,599 133x15
+  cut-by-container TextBlock in DataGridCell "A-201"  shown 133x13 of 133x15  at 864,599 133x15
+== itmin-view-manager  7 issues  944x581
+  cut-by-container CheckBox in DataGridCell ""  shown 16x6 of 16x16  at 27,506 16x16
+  cut-by-container TextBlock in DataGridCell "Elevation"  shown 96x5 of 96x15  at 107,507 96x15
+  cut-by-container TextBlock in DataGridCell "2 Office - Elevation A"  shown 206x5 of 206x15  at 217,507 206x15
+  cut-by-container TextBlock in DataGridCell ""  shown 126x5 of 126x15  at 437,507 126x15
+  cut-by-container TextBlock in DataGridCell ""  shown 76x5 of 76x15  at 577,507 76x15
+  cut-by-container TextBlock in DataGridCell ""  shown 116x5 of 116x15  at 667,507 116x15
+  cut-by-container TextBlock in DataGridCell ""  shown 116x5 of 116x15  at 797,507 116x15
+== view-manager-templates  0 issues  1028x681
+== itmin-view-manager-templates  0 issues  944x581
+== view-manager-transfer  5 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "Color Scheme Location"  needs 123 px wide, has 100  at 417,354 100x15
+  text-truncated   TextBlock in DataGridCell "Underlay Orientation"  needs 110 px wide, has 100  at 417,446 100x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x9 of 16x16  at 337,560 16x16
+  cut-by-container TextBlock in DataGridCell "Visual Style"  shown 100x8 of 100x15  at 417,561 100x15
+  cut-by-container TextBlock in DataGridCell "Hidden Line  ·  not included"  shown 156x8 of 156x15  at 531,561 156x15
+== itmin-view-manager-transfer  5 issues  944x581
+  text-truncated   TextBlock in DataGridCell "Show Hidden Lines"  needs 101 px wide, has 86  at 391,331 86x15
+  text-truncated   TextBlock in DataGridCell "Color Scheme Location"  needs 123 px wide, has 86  at 391,354 86x15
+  text-truncated   TextBlock in DataGridCell "Underlay Orientation"  needs 110 px wide, has 86  at 391,446 86x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x1 of 16x16  at 311,468 16x16
+  text-truncated   TextBlock in DataGridCell "Arch Furniture 1:50"  needs 100 px wide, has 90  at 713,251 90x15
+== view-manager-range  2 issues  1028x681
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 1002x22 of 1079x22  at 13,157 1079x22
+  text-truncated   TextBlock in DataGridColumnHeader "View Depth"  needs 62 px wide, has 54  at 693,160 54x15
+== itmin-view-manager-range  23 issues  944x581
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 908x22 of 1078x22  at 13,189 1078x22
+  text-truncated   TextBlock in DataGridColumnHeader "Tipo di vista"  needs 64 px wide, has 47  at 257,192 47x15
+  text-truncated   TextBlock in DataGridColumnHeader "Superiore"  needs 51 px wide, has 41  at 320,192 41x15
+  text-truncated   TextBlock in DataGridColumnHeader "Offset"  needs 32 px wide, has 27  at 375,192 27x15
+  text-truncated   TextBlock in DataGridColumnHeader "Cut Plane"  needs 50 px wide, has 41  at 419,192 41x15
+  text-truncated   TextBlock in DataGridColumnHeader "Offset"  needs 32 px wide, has 27  at 475,192 27x15
+  text-truncated   TextBlock in DataGridColumnHeader "Inferiore"  needs 45 px wide, has 38  at 519,192 38x15
+  text-truncated   TextBlock in DataGridColumnHeader "Offset"  needs 32 px wide, has 27  at 574,192 27x15
+  text-truncated   TextBlock in DataGridColumnHeader "View Depth"  needs 62 px wide, has 36  at 618,192 36x15
+  text-truncated   TextBlock in DataGridColumnHeader "Offset"  needs 32 px wide, has 27  at 673,192 27x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,215 49x15
+  text-truncated   TextBlock in DataGridCell "Ceiling Plan"  needs 63 px wide, has 49  at 257,238 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,261 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,284 49x15
+  text-truncated   TextBlock in DataGridCell "Ceiling Plan"  needs 63 px wide, has 49  at 257,307 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,330 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,353 49x15
+  text-truncated   TextBlock in DataGridCell "Ceiling Plan"  needs 63 px wide, has 49  at 257,376 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,399 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,422 49x15
+  text-truncated   TextBlock in DataGridCell "Ceiling Plan"  needs 63 px wide, has 49  at 257,445 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,468 49x15
+  text-truncated   TextBlock in DataGridCell "Floor Plan"  needs 53 px wide, has 49  at 257,491 49x15
+== hide-across-views  0 issues  1028x641
+== itmin-hide-across-views  5 issues  844x521
+  cut-by-container CheckBox in DataGridCell ""  shown 16x10 of 16x16  at 27,461 16x16
+  cut-by-container TextBlock in DataGridCell "2 Office - Elevation A"  shown 208x9 of 208x15  at 63,462 208x15
+  cut-by-container TextBlock in DataGridCell "Elevation"  shown 126x9 of 126x15  at 285,462 126x15
+  cut-by-container TextBlock in DataGridCell ""  shown 166x9 of 166x15  at 425,462 166x15
+  cut-by-container TextBlock in DataGridCell ""  shown 208x9 of 208x15  at 605,462 208x15
+== hide-across-views-category  0 issues  1028x641
+== itmin-hide-across-views-category  0 issues  844x521
+== align-views  0 issues  1028x681
+== itmin-align-views  0 issues  944x581
+== batch-export  0 issues  1028x721
+== itmin-batch-export  0 issues  964x601
+== batch-export-print-set  0 issues  1028x721
+== itmin-batch-export-print-set  0 issues  964x601
+== batch-export-format  0 issues  1028x721
+== itmin-batch-export-format  2 issues  964x601
+  cut-by-container TextBlock    "Visualizza collegamenti in blu (solo stampe a colori)"  shown 245x15 of 272x15  at 670,158 272x15
+  cut-by-container TextBlock    "I bordi delle regioni mascherano le linee coincidenti"  shown 245x15 of 272x15  at 670,290 272x15
+== batch-export-dwg  0 issues  1028x721
+== itmin-batch-export-dwg  0 issues  964x601
+== batch-export-ifc  0 issues  1028x721
+== itmin-batch-export-ifc  2 issues  964x601
+  cut-by-container TextBlock    "Includi la quota IfcSite nel posizionamento del sito"  shown 245x15 of 265x15  at 670,224 265x15
+  cut-by-container TextBlock    "Salva il GUID IFC in un parametro dopo l'esportazione"  shown 245x15 of 281x15  at 670,246 281x15
+== batch-export-nwc  0 issues  1028x721
+== itmin-batch-export-nwc  0 issues  964x601
+== batch-export-img  0 issues  1028x721
+== itmin-batch-export-img  0 issues  964x601
+== batch-export-create  0 issues  1028x721
+== itmin-batch-export-create  13 issues  964x601
+  text-truncated   TextBlock in DataGridCell "A-101 - Ground Floor Plan.pdf"  needs 159 px wide, has 143  at 660,295 143x15
+  text-truncated   TextBlock in DataGridCell "A-103 - Second Floor Plan.pdf"  needs 158 px wide, has 143  at 660,341 143x15
+  text-truncated   TextBlock in DataGridCell "3D View - 3 Meeting - 3D.pdf"  needs 152 px wide, has 143  at 660,410 143x15
+  text-truncated   TextBlock in DataGridCell "A-101 - Ground Floor Plan.dwg"  needs 164 px wide, has 143  at 660,456 143x15
+  text-truncated   TextBlock in DataGridCell "A-102 - First Floor Plan.dwg"  needs 146 px wide, has 143  at 660,479 143x15
+  text-truncated   TextBlock in DataGridCell "A-103 - Second Floor Plan.dwg"  needs 163 px wide, has 143  at 660,502 143x15
+  cut-by-container TextBlock in DataGridCell "A-301"  shown 131x3 of 131x15  at 63,548 131x15
+  cut-by-container TextBlock in DataGridCell "Sections"  shown 143x3 of 143x15  at 208,548 143x15
+  cut-by-container TextBlock in DataGridCell "DWG"  shown 66x3 of 66x15  at 365,548 66x15
+  cut-by-container TextBlock in DataGridCell "DWG"  shown 86x3 of 86x15  at 445,548 86x15
+  cut-by-container TextBlock in DataGridCell "-"  shown 101x3 of 101x15  at 545,548 101x15
+  cut-by-container TextBlock in DataGridCell "A-301 - Sections.dwg"  shown 143x3 of 143x15  at 660,548 143x15
+  cut-by-container TextBlock in DataGridCell ""  shown 116x3 of 116x15  at 817,548 116x15
+== table-import  15 issues  1028x661
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 1002x22 of 1630x22  at 13,88 1630x22
+  cut-by-container DataGridColumnHeader "Region / Page Selection"  shown 118x22 of 230x22  at 897,88 230x22
+  cut-by-container TextBlock in DataGridColumnHeader "Region / Page Selection"  shown 112x15 of 126x15  at 903,91 126x15
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,111 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,111 111x20
+  cut-by-container ComboBox in DataGridCell "FinishTable"  shown 1x20 of 111x20  at 1014,134 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,134 111x20
+  cut-by-container TextBox in DataGridCell "1-2"  shown 1x24 of 111x24  at 1014,157 111x24
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,203 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,203 111x20
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,226 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,226 111x20
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,249 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,249 111x20
+  cut-by-container TextBox in DataGridCell ""  shown 1x24 of 111x24  at 1014,272 111x24
+== itmin-table-import  10 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 818x22 of 1630x22  at 13,88 1630x22
+  cut-by-container DataGridColumnHeader "Last Modified"  shown 84x22 of 150x22  at 747,88 150x22
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,114 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,137 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,160 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,183 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 10:41"  shown 78x15 of 136x15  at 753,206 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 10:41"  shown 78x15 of 136x15  at 753,229 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,252 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,275 136x15
+== points  51 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "161665.920"  needs 57 px wide, has 49  at 473,122 49x15
+  text-truncated   TextBlock in DataGridCell "55229.760"  needs 51 px wide, has 49  at 536,122 49x15
+  text-truncated   TextBlock in DataGridCell "161732.519"  needs 57 px wide, has 49  at 473,145 49x15
+  text-truncated   TextBlock in DataGridCell "55287.359"  needs 51 px wide, has 49  at 536,145 49x15
+  text-truncated   TextBlock in DataGridCell "161689.320"  needs 57 px wide, has 49  at 473,168 49x15
+  text-truncated   TextBlock in DataGridCell "55275.359"  needs 51 px wide, has 49  at 536,168 49x15
+  text-truncated   TextBlock in DataGridCell "161755.919"  needs 57 px wide, has 49  at 473,191 49x15
+  text-truncated   TextBlock in DataGridCell "55263.360"  needs 51 px wide, has 49  at 536,191 49x15
+  text-truncated   TextBlock in DataGridCell "161712.719"  needs 57 px wide, has 49  at 473,214 49x15
+  text-truncated   TextBlock in DataGridCell "55251.360"  needs 51 px wide, has 49  at 536,214 49x15
+  text-truncated   TextBlock in DataGridCell "161669.520"  needs 57 px wide, has 49  at 473,237 49x15
+  text-truncated   TextBlock in DataGridCell "55239.360"  needs 51 px wide, has 49  at 536,237 49x15
+  text-truncated   TextBlock in DataGridCell "161736.119"  needs 57 px wide, has 49  at 473,260 49x15
+  text-truncated   TextBlock in DataGridCell "55296.959"  needs 51 px wide, has 49  at 536,260 49x15
+  text-truncated   TextBlock in DataGridCell "161692.920"  needs 57 px wide, has 49  at 473,283 49x15
+  text-truncated   TextBlock in DataGridCell "55284.959"  needs 51 px wide, has 49  at 536,283 49x15
+  text-truncated   TextBlock in DataGridCell "161759.519"  needs 57 px wide, has 49  at 473,306 49x15
+  text-truncated   TextBlock in DataGridCell "55272.959"  needs 51 px wide, has 49  at 536,306 49x15
+  text-truncated   TextBlock in DataGridCell "161716.319"  needs 57 px wide, has 49  at 473,329 49x15
+  text-truncated   TextBlock in DataGridCell "55260.960"  needs 51 px wide, has 49  at 536,329 49x15
+  text-truncated   TextBlock in DataGridCell "161673.120"  needs 57 px wide, has 49  at 473,352 49x15
+  text-truncated   TextBlock in DataGridCell "55248.960"  needs 51 px wide, has 49  at 536,352 49x15
+  text-truncated   TextBlock in DataGridCell "161739.719"  needs 57 px wide, has 49  at 473,375 49x15
+  text-truncated   TextBlock in DataGridCell "55236.960"  needs 51 px wide, has 49  at 536,375 49x15
+  text-truncated   TextBlock in DataGridCell "161696.520"  needs 57 px wide, has 49  at 473,398 49x15
+  text-truncated   TextBlock in DataGridCell "55294.559"  needs 51 px wide, has 49  at 536,398 49x15
+  text-truncated   TextBlock in DataGridCell "161763.119"  needs 57 px wide, has 49  at 473,421 49x15
+  text-truncated   TextBlock in DataGridCell "55282.559"  needs 51 px wide, has 49  at 536,421 49x15
+  text-truncated   TextBlock in DataGridCell "161719.919"  needs 57 px wide, has 49  at 473,444 49x15
+  text-truncated   TextBlock in DataGridCell "55270.560"  needs 51 px wide, has 49  at 536,444 49x15
+  text-truncated   TextBlock in DataGridCell "161676.720"  needs 57 px wide, has 49  at 473,467 49x15
+  text-truncated   TextBlock in DataGridCell "55258.560"  needs 51 px wide, has 49  at 536,467 49x15
+  text-truncated   TextBlock in DataGridCell "161743.319"  needs 57 px wide, has 49  at 473,490 49x15
+  text-truncated   TextBlock in DataGridCell "55246.560"  needs 51 px wide, has 49  at 536,490 49x15
+  text-truncated   TextBlock in DataGridCell "161700.120"  needs 57 px wide, has 49  at 473,513 49x15
+  text-truncated   TextBlock in DataGridCell "55234.560"  needs 51 px wide, has 49  at 536,513 49x15
+  text-truncated   TextBlock in DataGridCell "161766.719"  needs 57 px wide, has 49  at 473,536 49x15
+  text-truncated   TextBlock in DataGridCell "55292.159"  needs 51 px wide, has 49  at 536,536 49x15
+  text-truncated   TextBlock in DataGridCell "161723.519"  needs 57 px wide, has 49  at 473,559 49x15
+  text-truncated   TextBlock in DataGridCell "55280.159"  needs 51 px wide, has 49  at 536,559 49x15
+  text-truncated   TextBlock in DataGridCell "161680.320"  needs 57 px wide, has 49  at 473,582 49x15
+  text-truncated   TextBlock in DataGridCell "55268.160"  needs 51 px wide, has 49  at 536,582 49x15
+  text-truncated   TextBlock in DataGridCell "161746.919"  needs 57 px wide, has 49  at 473,605 49x15
+  text-truncated   TextBlock in DataGridCell "55256.160"  needs 51 px wide, has 49  at 536,605 49x15
+  cut-by-container TextBlock in DataGridCell "310843"  shown 46x3 of 46x15  at 293,628 46x15
+  cut-by-container TextBlock in DataGridCell "Structural Columns"  shown 106x3 of 106x15  at 353,628 106x15
+  cut-by-container TextBlock in DataGridCell "161703.720"  shown 49x3 of 49x15  at 473,628 49x15
+  text-truncated   TextBlock in DataGridCell "161703.720"  needs 57 px wide, has 49  at 473,628 49x15
+  cut-by-container TextBlock in DataGridCell "55244.160"  shown 49x3 of 49x15  at 536,628 49x15
+  text-truncated   TextBlock in DataGridCell "55244.160"  needs 51 px wide, has 49  at 536,628 49x15
+  cut-by-container TextBlock in DataGridCell "15.999"  shown 65x3 of 65x15  at 600,628 65x15
+== itmin-points  34 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 202x22 of 365x22  at 287,96 365x22
+  cut-by-container DataGridColumnHeader "Est (X)"  shown 22x22 of 44x22  at 467,96 44x22
+  cut-by-container TextBlock in DataGridColumnHeader "Est (X)"  shown 16x15 of 25x15  at 473,99 25x15
+  text-truncated   TextBlock in DataGridColumnHeader "Est (X)"  needs 33 px wide, has 25  at 473,99 25x15
+  cut-by-container TextBlock in DataGridCell "161665.920"  shown 16x15 of 30x15  at 473,122 30x15
+  text-truncated   TextBlock in DataGridCell "161665.920"  needs 57 px wide, has 30  at 473,122 30x15
+  cut-by-container TextBlock in DataGridCell "161732.519"  shown 16x15 of 30x15  at 473,145 30x15
+  text-truncated   TextBlock in DataGridCell "161732.519"  needs 57 px wide, has 30  at 473,145 30x15
+  cut-by-container TextBlock in DataGridCell "161689.320"  shown 16x15 of 30x15  at 473,168 30x15
+  text-truncated   TextBlock in DataGridCell "161689.320"  needs 57 px wide, has 30  at 473,168 30x15
+  cut-by-container TextBlock in DataGridCell "161755.919"  shown 16x15 of 30x15  at 473,191 30x15
+  text-truncated   TextBlock in DataGridCell "161755.919"  needs 57 px wide, has 30  at 473,191 30x15
+  cut-by-container TextBlock in DataGridCell "161712.719"  shown 16x15 of 30x15  at 473,214 30x15
+  text-truncated   TextBlock in DataGridCell "161712.719"  needs 57 px wide, has 30  at 473,214 30x15
+  cut-by-container TextBlock in DataGridCell "161669.520"  shown 16x15 of 30x15  at 473,237 30x15
+  text-truncated   TextBlock in DataGridCell "161669.520"  needs 57 px wide, has 30  at 473,237 30x15
+  cut-by-container TextBlock in DataGridCell "161736.119"  shown 16x15 of 30x15  at 473,260 30x15
+  text-truncated   TextBlock in DataGridCell "161736.119"  needs 57 px wide, has 30  at 473,260 30x15
+  cut-by-container TextBlock in DataGridCell "161692.920"  shown 16x15 of 30x15  at 473,283 30x15
+  text-truncated   TextBlock in DataGridCell "161692.920"  needs 57 px wide, has 30  at 473,283 30x15
+  cut-by-container TextBlock in DataGridCell "161759.519"  shown 16x15 of 30x15  at 473,306 30x15
+  text-truncated   TextBlock in DataGridCell "161759.519"  needs 57 px wide, has 30  at 473,306 30x15
+  cut-by-container TextBlock in DataGridCell "161716.319"  shown 16x15 of 30x15  at 473,329 30x15
+  text-truncated   TextBlock in DataGridCell "161716.319"  needs 57 px wide, has 30  at 473,329 30x15
+  cut-by-container TextBlock in DataGridCell "161673.120"  shown 16x15 of 30x15  at 473,352 30x15
+  text-truncated   TextBlock in DataGridCell "161673.120"  needs 57 px wide, has 30  at 473,352 30x15
+  cut-by-container TextBlock in DataGridCell "161739.719"  shown 16x15 of 30x15  at 473,375 30x15
+  text-truncated   TextBlock in DataGridCell "161739.719"  needs 57 px wide, has 30  at 473,375 30x15
+  cut-by-container TextBlock in DataGridCell "161696.520"  shown 16x15 of 30x15  at 473,398 30x15
+  text-truncated   TextBlock in DataGridCell "161696.520"  needs 57 px wide, has 30  at 473,398 30x15
+  cut-by-container TextBlock in DataGridCell "161763.119"  shown 16x15 of 30x15  at 473,421 30x15
+  text-truncated   TextBlock in DataGridCell "161763.119"  needs 57 px wide, has 30  at 473,421 30x15
+  cut-by-container TextBlock in DataGridCell "161719.919"  shown 16x15 of 30x15  at 473,444 30x15
+  text-truncated   TextBlock in DataGridCell "161719.919"  needs 57 px wide, has 30  at 473,444 30x15
+== point-cloud-manager  0 issues  364x749
+== itmin-point-cloud-manager  0 issues  364x749
+== point-cloud-manager-filtered  0 issues  364x749
+== itmin-point-cloud-manager-filtered  0 issues  364x749
+== cloud-levels  0 issues  844x521
+== itmin-cloud-levels  0 issues  844x521
+== cloud-export  0 issues  844x581
+== itmin-cloud-export  0 issues  844x521
+== dxf-family  0 issues  844x521
+== itmin-dxf-family  0 issues  844x521
+== points-place  0 issues  1028x681
+== itmin-points-place  2 issues  844x521
+  text-truncated   TextBlock in DataGridCell "X, Y and Z must be numbers."  needs 152 px wide, has 106  at 385,214 106x15
+  cut-by-container TextBlock    "Qualsiasi famiglia basata su punto può segnare un punto. ..."  shown 294x19 of 294x45  at 516,453 294x45
+== point-clouds  5 issues  1028x681
+  text-truncated   TextBlock in DataGridCell "S:\Survey\2026-03\Survey_2026-03_Exterior.rcp"  needs 245 px wide, has 209  at 466,122 209x15
+  text-truncated   TextBlock in DataGridCell "C:\Users\Public\Scans\Scan_Plantroom.rcs"  needs 226 px wide, has 209  at 466,191 209x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 282x22 of 294x22  at 701,445 294x22
+  cut-by-container CheckBox in DataGridCell ""  shown 16x1 of 16x16  at 715,631 16x16
+  cut-by-container RepeatButton ""  shown 10x129 of 10x135  at 983,503 10x135
+== itmin-point-clouds  10 issues  844x521
+  text-truncated   TextBlock in DataGridCell "Survey_2026-03_Exterior.rcp"  needs 145 px wide, has 126  at 63,122 126x15
+  text-truncated   TextBlock in DataGridCell "S:\Survey\2026-03\Survey_2026-03_Exterior.rcp"  needs 245 px wide, has 126  at 365,122 126x15
+  text-truncated   TextBlock in DataGridCell "Survey_2026-03_Level1.rcp"  needs 139 px wide, has 126  at 63,145 126x15
+  text-truncated   TextBlock in DataGridCell "Survey_2026-03_Roof.rcp"  needs 131 px wide, has 126  at 63,168 126x15
+  text-truncated   TextBlock in DataGridCell "C:\Users\Public\Scans\Scan_Plantroom.rcs"  needs 226 px wide, has 126  at 365,191 126x15
+  text-truncated   TextBlock in DataGridCell "S:\Survey\2026-12\Basement.rcp"  needs 172 px wide, has 126  at 365,214 126x15
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 282x22 of 294x22  at 517,445 294x22
+  cut-by-container CheckBox in DataGridCell ""  shown 16x2 of 16x16  at 531,470 16x16
+  cut-by-container TextBlock in DataGridCell "3 Meeting - 3D"  shown 104x1 of 104x15  at 567,471 104x15
+  cut-by-container TextBlock in DataGridCell "3D View"  shown 106x1 of 106x15  at 685,471 106x15
+== family-editor  10 issues  1028x721
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Door Tags"  needs 208 px wide, has 174  at 833,162 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 174  at 833,185 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 174  at 833,208 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 174  at 833,231 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 174  at 833,254 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Lighting Fixtures"  needs 242 px wide, has 174  at 833,277 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Room Tags"  needs 214 px wide, has 174  at 833,300 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Section Marks"  needs 229 px wide, has 174  at 833,323 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 174  at 833,346 174x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 174  at 833,369 174x15
+== itmin-family-editor  10 issues  944x581
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Door Tags"  needs 208 px wide, has 166  at 757,162 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,185 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,208 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,231 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 166  at 757,254 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Lighting Fixtures"  needs 242 px wide, has 166  at 757,277 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Room Tags"  needs 214 px wide, has 166  at 757,300 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Section Marks"  needs 229 px wide, has 166  at 757,323 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 166  at 757,346 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 166  at 757,369 166x15
+== family-editor-import  12 issues  1028x721
+  text-truncated   TextBlock in DataGridCell "Family Library / Lighting Fixtures"  needs 172 px wide, has 148  at 63,256 148x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 181  at 826,162 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 181  at 826,185 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 181  at 826,208 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 181  at 826,231 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 181  at 826,254 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 181  at 826,277 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 181  at 826,300 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Lighting Fixtures"  needs 242 px wide, has 181  at 826,323 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Lighting Fixtures"  needs 242 px wide, has 181  at 826,346 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 181  at 826,369 181x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 181  at 826,392 181x15
+== itmin-family-editor-import  12 issues  944x581
+  text-truncated   TextBlock in DataGridCell "Family Library / Lighting Fixtures"  needs 172 px wide, has 148  at 63,256 148x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,162 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,185 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,208 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Doors"  needs 186 px wide, has 166  at 757,231 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 166  at 757,254 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 166  at 757,277 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Furniture"  needs 203 px wide, has 166  at 757,300 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Lighting Fixtures"  needs 242 px wide, has 166  at 757,323 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Lighting Fixtures"  needs 242 px wide, has 166  at 757,346 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 166  at 757,369 166x15
+  text-truncated   TextBlock in DataGridCell "C:\BIMCamel\Family Library\Windows"  needs 204 px wide, has 166  at 757,392 166x15
+== family-editor-edit  0 issues  1028x721
+== itmin-family-editor-edit  1 issues  944x581
+  cut-by-container TextBox      ""  shown 210x24 of 210x27  at 23,508 210x27
+== family-editor-worksets  3 issues  1028x721
+  cut-by-container CheckBox in DataGridCell ""  shown 16x1 of 16x16  at 319,559 16x16
+  cut-by-container TextBlockComboBox in DataGridCell "Workset1"  shown 157x2 of 157x17  at 848,558 157x17
+  cut-by-container TextBlock in DataGridCell "Workset1"  shown 49x1 of 49x15  at 849,559 49x15
+== itmin-family-editor-worksets  0 issues  944x581
+== family-editor-health  5 issues  1028x721
+  text-truncated   TextBlock in DataGridCell "Line in Elevation view is slightly off axis and may cause in…"  needs 358 px wide, has 217  at 790,191 217x15
+  text-truncated   TextBlock in DataGridCell "File not found: C:\Library\Old\Double-Glass.rfa"  needs 248 px wide, has 217  at 790,237 217x15
+  text-truncated   TextBlock in DataGridCell "Line in Elevation view is slightly off axis and may cause in…"  needs 358 px wide, has 217  at 790,306 217x15
+  text-truncated   TextBlock in DataGridCell "File not found: C:\Library\Old\Single-Flush.rfa"  needs 243 px wide, has 217  at 790,398 217x15
+  text-truncated   TextBlock in DataGridCell "Line in Elevation view is slightly off axis and may cause in…"  needs 358 px wide, has 217  at 790,421 217x15
+== itmin-family-editor-health  5 issues  944x581
+  text-truncated   TextBlock in DataGridCell "Line in Elevation view is slightly off axis and may cause in…"  needs 358 px wide, has 189  at 734,206 189x15
+  text-truncated   TextBlock in DataGridCell "File not found: C:\Library\Old\Double-Glass.rfa"  needs 248 px wide, has 189  at 734,252 189x15
+  text-truncated   TextBlock in DataGridCell "Line in Elevation view is slightly off axis and may cause in…"  needs 358 px wide, has 189  at 734,321 189x15
+  text-truncated   TextBlock in DataGridCell "File not found: C:\Library\Old\Single-Flush.rfa"  needs 243 px wide, has 189  at 734,413 189x15
+  text-truncated   TextBlock in DataGridCell "Line in Elevation view is slightly off axis and may cause in…"  needs 358 px wide, has 189  at 734,436 189x15
+== family-editor-values  0 issues  1028x721
+== itmin-family-editor-values  0 issues  944x581
+== family-editor-rename  0 issues  1028x721
+== itmin-family-editor-rename  0 issues  944x581
+== project-standards  4 issues  1028x721
+  cut-by-container TextBlock in DataGridCell "▸"  shown 16x9 of 16x15  at 15,458 16x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x9 of 16x16  at 31,458 16x16
+  cut-by-container TextBlock in DataGridCell "Drafting Views"  shown 870x9 of 870x15  at 55,458 870x15
+  cut-by-container TextBlock in DataGridCell "2"  shown 66x8 of 66x15  at 931,459 66x15
+== itmin-project-standards  4 issues  844x561
+  cut-by-container TextBlock in DataGridCell ""  shown 16x10 of 16x15  at 39,297 16x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x10 of 16x16  at 55,297 16x16
+  cut-by-container TextBlock in DataGridCell "Desk"  shown 662x10 of 662x15  at 79,297 662x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x9 of 66x15  at 747,298 66x15
+== project-standards-modify  4 issues  1028x721
+  cut-by-container TextBlock in DataGridCell "▸"  shown 16x9 of 16x15  at 15,458 16x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x9 of 16x16  at 31,458 16x16
+  cut-by-container TextBlock in DataGridCell "Drafting Views"  shown 578x9 of 578x15  at 55,458 578x15
+  cut-by-container TextBlock in DataGridCell "2"  shown 66x8 of 66x15  at 639,459 66x15
+== itmin-project-standards-modify  10 issues  844x561
+  cut-by-container Button       "MAIUSCOLO"  shown 77x18 of 77x28  at 563,494 77x28
+  cut-by-container TextBlock    "MAIUSCOLO"  shown 68x12 of 68x15  at 574,500 68x15
+  cut-by-container Button       "minuscolo"  shown 74x18 of 74x28  at 646,494 74x28
+  cut-by-container TextBlock    "minuscolo"  shown 56x12 of 56x15  at 657,500 56x15
+  cut-by-container Button       "Iniziali maiuscole"  shown 77x18 of 77x28  at 726,494 77x28
+  cut-by-container TextBlock    "Iniziali maiuscole"  shown 85x12 of 90x15  at 737,500 90x15
+  cut-by-container TextBlock in DataGridCell ""  shown 16x10 of 16x15  at 39,297 16x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x10 of 16x16  at 55,297 16x16
+  cut-by-container TextBlock in DataGridCell "Desk"  shown 370x10 of 370x15  at 79,297 370x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x9 of 66x15  at 455,298 66x15
+== table-import-sync  15 issues  1028x661
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 1002x22 of 1630x22  at 13,88 1630x22
+  cut-by-container DataGridColumnHeader "Region / Page Selection"  shown 118x22 of 230x22  at 897,88 230x22
+  cut-by-container TextBlock in DataGridColumnHeader "Region / Page Selection"  shown 112x15 of 126x15  at 903,91 126x15
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,111 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,111 111x20
+  cut-by-container ComboBox in DataGridCell "FinishTable"  shown 1x20 of 111x20  at 1014,134 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,134 111x20
+  cut-by-container TextBox in DataGridCell "1-2"  shown 1x24 of 111x24  at 1014,157 111x24
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,203 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,203 111x20
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,226 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,226 111x20
+  cut-by-container ComboBox in DataGridCell "<Used Range>"  shown 1x20 of 111x20  at 1014,249 111x20
+  cut-by-container ToggleButton in DataGridCell ""  shown 1x20 of 111x20  at 1014,249 111x20
+  cut-by-container TextBox in DataGridCell ""  shown 1x24 of 111x24  at 1014,272 111x24
+== itmin-table-import-sync  10 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 818x22 of 1630x22  at 13,88 1630x22
+  cut-by-container DataGridColumnHeader "Last Modified"  shown 84x22 of 150x22  at 747,88 150x22
+  cut-by-container TextBlock in DataGridCell "23/11/2026 08:41"  shown 78x15 of 136x15  at 753,114 136x15
+  cut-by-container TextBlock in DataGridCell "23/11/2026 08:41"  shown 78x15 of 136x15  at 753,137 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,160 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,183 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 10:41"  shown 78x15 of 136x15  at 753,206 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 10:41"  shown 78x15 of 136x15  at 753,229 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,252 136x15
+  cut-by-container TextBlock in DataGridCell "20/11/2026 08:41"  shown 78x15 of 136x15  at 753,275 136x15
+== table-import-settings  0 issues  624x698
+== itmin-table-import-settings  0 issues  624x480
+== table-import-lines  0 issues  624x698
+== itmin-table-import-lines  0 issues  624x480
+== table-import-texts  0 issues  624x698
+== itmin-table-import-texts  0 issues  624x480
+== model-audit  0 issues  1028x641
+== itmin-model-audit  3 issues  844x521
+  cut-by-container CheckBox in DataGridCell ""  shown 16x3 of 16x16  at 27,468 16x16
+  cut-by-container TextBlock in DataGridCell "Curtain Wall : Spare 2"  shown 298x2 of 298x15  at 63,469 298x15
+  cut-by-container TextBlock in DataGridCell "Walls"  shown 106x2 of 106x15  at 375,469 106x15
+== model-audit-warnings  1 issues  1028x641
+  text-truncated   TextBlock in DataGridCell "Highlighted walls overlap. One of them may be ignored when R…"  needs 770 px wide, has 540  at 63,170 540x15
+== itmin-model-audit-warnings  2 issues  844x521
+  text-truncated   TextBlock in DataGridCell "Highlighted walls overlap. One of them may be ignored when R…"  needs 770 px wide, has 356  at 63,170 356x15
+  text-truncated   TextBlock in DataGridCell "There are identical instances in the same place. This will r…"  needs 500 px wide, has 356  at 63,193 356x15
+== ids-checker  28 issues  1028x661
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 191  at 254,173 191x15
+  text-truncated   TextBlock in DataGridCell "The "FireRating" property must be one of "EI30" or "EI60"."  needs 302 px wide, has 191  at 444,197 191x15
+  text-truncated   TextBlock in DataGridCell "External walls are at least 250 mm thick"  needs 204 px wide, has 177  at 69,221 177x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 191  at 254,221 191x15
+  text-truncated   TextBlock in DataGridCell "The "Width" property must be at least 0.25."  needs 226 px wide, has 191  at 444,245 191x15
+  text-truncated   TextBlock in DataGridCell "External walls carry a Uniclass code"  needs 183 px wide, has 177  at 69,269 177x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 191  at 254,269 191x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass" with a code tha…"  needs 444 px wide, has 191  at 444,293 191x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 191  at 254,317 191x15
+  text-truncated   TextBlock in DataGridCell "The "Internal Face Color" property must match the pattern "R…"  needs 374 px wide, has 191  at 444,341 191x15
+  text-truncated   TextBlock in DataGridCell "The "Exterior Face Color" property must contain a value."  needs 295 px wide, has 191  at 444,365 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,365 111x15
+  text-truncated   TextBlock in DataGridCell "The "SelfClosing" property must be set to True or False."  needs 290 px wide, has 191  at 444,389 191x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcWindow"  needs 289 px wide, has 191  at 254,413 191x15
+  text-truncated   TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "Meta…"  needs 423 px wide, has 191  at 444,437 191x15
+  text-truncated   TextBlock in DataGridCell "The "Window Brand" property must contain a value."  needs 275 px wide, has 191  at 444,461 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,461 111x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass"."  needs 235 px wide, has 191  at 444,485 191x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcSpace"  needs 276 px wide, has 191  at 254,509 191x15
+  text-truncated   TextBlock in DataGridCell "The Name attribute must contain a value."  needs 219 px wide, has 191  at 444,533 191x15
+  text-truncated   TextBlock in DataGridCell "The LongName attribute must contain a value."  needs 246 px wide, has 191  at 444,557 191x15
+  cut-by-container TextBlock in DataGridCell "⌄  7"  shown 36x7 of 36x15  at 19,581 36x15
+  cut-by-container TextBlock in DataGridCell "Furniture is on a storey"  shown 177x7 of 177x15  at 69,581 177x15
+  cut-by-container TextBlock in DataGridCell "Elements where Entity is IfcFurniture"  shown 191x7 of 191x15  at 254,581 191x15
+  cut-by-container TextBlock in DataGridCell ""  shown 191x7 of 191x15  at 444,581 191x15
+  cut-by-container TextBlock in DataGridCell "Furniture"  shown 111x7 of 111x15  at 641,581 111x15
+  cut-by-container TextBlock in DataGridCell "310 passed · 0 failed"  shown 111x7 of 111x15  at 766,581 111x15
+  cut-by-container TextBlock in DataGridCell "✓  Passed"  shown 108x7 of 108x15  at 891,581 108x15
+== itmin-ids-checker  36 issues  844x521
+  text-truncated   TextBlock in DataGridCell "Doors have a fire rating"  needs 122 px wide, has 115  at 69,173 115x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 129  at 192,173 129x15
+  text-truncated   TextBlock in DataGridCell "72 superati · 14 non superati"  needs 147 px wide, has 111  at 582,173 111x15
+  text-truncated   TextBlock in DataGridCell "The "FireRating" property must be one of "EI30" or "EI60"."  needs 302 px wide, has 129  at 322,197 129x15
+  text-truncated   TextBlock in DataGridCell "72 superati · 14 non superati"  needs 147 px wide, has 111  at 582,197 111x15
+  text-truncated   TextBlock in DataGridCell "External walls are at least 250 mm thick"  needs 204 px wide, has 115  at 69,221 115x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 129  at 192,221 129x15
+  text-truncated   TextBlock in DataGridCell "77 superati · 8 non superati"  needs 141 px wide, has 111  at 582,221 111x15
+  text-truncated   TextBlock in DataGridCell "The "Width" property must be at least 0.25."  needs 226 px wide, has 129  at 322,245 129x15
+  text-truncated   TextBlock in DataGridCell "77 superati · 8 non superati"  needs 141 px wide, has 111  at 582,245 111x15
+  text-truncated   TextBlock in DataGridCell "External walls carry a Uniclass code"  needs 183 px wide, has 115  at 69,269 115x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 129  at 192,269 129x15
+  text-truncated   TextBlock in DataGridCell "63 superati · 22 non superati"  needs 147 px wide, has 111  at 582,269 111x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass" with a code tha…"  needs 444 px wide, has 129  at 322,293 129x15
+  text-truncated   TextBlock in DataGridCell "63 superati · 22 non superati"  needs 147 px wide, has 111  at 582,293 111x15
+  text-truncated   TextBlock in DataGridCell "Door finishes for the handover"  needs 160 px wide, has 115  at 69,317 115x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 129  at 192,317 129x15
+  text-truncated   TextBlock in DataGridCell "0 superati · 86 non superati"  needs 141 px wide, has 111  at 582,317 111x15
+  text-truncated   TextBlock in DataGridCell "The "Internal Face Color" property must match the pattern "R…"  needs 374 px wide, has 129  at 322,341 129x15
+  text-truncated   TextBlock in DataGridCell "69 superati · 17 non superati"  needs 147 px wide, has 111  at 582,341 111x15
+  text-truncated   TextBlock in DataGridCell "The "Exterior Face Color" property must contain a value."  needs 295 px wide, has 129  at 322,365 129x15
+  text-truncated   TextBlock in DataGridCell "Parametro non mappato"  needs 130 px wide, has 111  at 582,365 111x15
+  text-truncated   TextBlock in DataGridCell "The "SelfClosing" property must be set to True or False."  needs 290 px wide, has 129  at 322,389 129x15
+  text-truncated   TextBlock in DataGridCell "0 superati · 86 non superati"  needs 141 px wide, has 111  at 582,389 111x15
+  text-truncated   TextBlock in DataGridCell "Windows state their frame"  needs 138 px wide, has 115  at 69,413 115x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcWindow"  needs 289 px wide, has 129  at 192,413 129x15
+  text-truncated   TextBlock in DataGridCell "66 superati · 66 non superati"  needs 147 px wide, has 111  at 582,413 111x15
+  cut-by-container TextBlock in DataGridCell ""  shown 36x11 of 36x15  at 19,437 36x15
+  cut-by-container TextBlock in DataGridCell ""  shown 115x11 of 115x15  at 69,437 115x15
+  cut-by-container TextBlock in DataGridCell ""  shown 129x11 of 129x15  at 192,437 129x15
+  cut-by-container TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "M..."  shown 129x11 of 129x15  at 322,437 129x15
+  text-truncated   TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "Meta…"  needs 423 px wide, has 129  at 322,437 129x15
+  cut-by-container TextBlock in DataGridCell "Windows"  shown 111x11 of 111x15  at 457,437 111x15
+  cut-by-container TextBlock in DataGridCell "99 superati · 33 non superati"  shown 111x11 of 111x15  at 582,437 111x15
+  text-truncated   TextBlock in DataGridCell "99 superati · 33 non superati"  needs 147 px wide, has 111  at 582,437 111x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 108x11 of 108x15  at 707,437 108x15
+== ids-checker-details  34 issues  1028x661
+  text-truncated   TextBlock in DataGridCell "Doors have a fire rating"  needs 122 px wide, has 96  at 63,173 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 120  at 167,173 120x15
+  text-truncated   TextBlock in DataGridCell "The "FireRating" property must be one of "EI30" or "EI60"."  needs 302 px wide, has 120  at 287,197 120x15
+  text-truncated   TextBlock in DataGridCell "External walls are at least 250 mm thick"  needs 204 px wide, has 96  at 63,221 96x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 120  at 167,221 120x15
+  text-truncated   TextBlock in DataGridCell "The "Width" property must be at least 0.25."  needs 226 px wide, has 120  at 287,245 120x15
+  text-truncated   TextBlock in DataGridCell "External walls carry a Uniclass code"  needs 183 px wide, has 96  at 63,269 96x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 120  at 167,269 120x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass" with a code tha…"  needs 444 px wide, has 120  at 287,293 120x15
+  text-truncated   TextBlock in DataGridCell "Door finishes for the handover"  needs 160 px wide, has 96  at 63,317 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 120  at 167,317 120x15
+  text-truncated   TextBlock in DataGridCell "The "Internal Face Color" property must match the pattern "R…"  needs 374 px wide, has 120  at 287,341 120x15
+  text-truncated   TextBlock in DataGridCell "The "Exterior Face Color" property must contain a value."  needs 295 px wide, has 120  at 287,365 120x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 104  at 531,365 104x15
+  text-truncated   TextBlock in DataGridCell "The "SelfClosing" property must be set to True or False."  needs 290 px wide, has 120  at 287,389 120x15
+  text-truncated   TextBlock in DataGridCell "Windows state their frame"  needs 138 px wide, has 96  at 63,413 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcWindow"  needs 289 px wide, has 120  at 167,413 120x15
+  text-truncated   TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "Meta…"  needs 423 px wide, has 120  at 287,437 120x15
+  text-truncated   TextBlock in DataGridCell "The "Window Brand" property must contain a value."  needs 275 px wide, has 120  at 287,461 120x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 104  at 531,461 104x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass"."  needs 235 px wide, has 120  at 287,485 120x15
+  text-truncated   TextBlock in DataGridCell "Every space is named"  needs 112 px wide, has 96  at 63,509 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcSpace"  needs 276 px wide, has 120  at 167,509 120x15
+  text-truncated   TextBlock in DataGridCell "The Name attribute must contain a value."  needs 219 px wide, has 120  at 287,533 120x15
+  text-truncated   TextBlock in DataGridCell "The LongName attribute must contain a value."  needs 246 px wide, has 120  at 287,557 120x15
+  cut-by-container TextBlock in DataGridCell "⌄  7"  shown 30x7 of 30x15  at 19,581 30x15
+  cut-by-container TextBlock in DataGridCell "Furniture is on a storey"  shown 96x7 of 96x15  at 63,581 96x15
+  text-truncated   TextBlock in DataGridCell "Furniture is on a storey"  needs 120 px wide, has 96  at 63,581 96x15
+  cut-by-container TextBlock in DataGridCell "Elements where Entity is IfcFurniture"  shown 120x7 of 120x15  at 167,581 120x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcFurniture"  needs 191 px wide, has 120  at 167,581 120x15
+  cut-by-container TextBlock in DataGridCell ""  shown 120x7 of 120x15  at 287,581 120x15
+  cut-by-container TextBlock in DataGridCell "Furniture"  shown 104x7 of 104x15  at 413,581 104x15
+  cut-by-container TextBlock in DataGridCell "310 passed · 0 failed"  shown 104x7 of 104x15  at 531,581 104x15
+  cut-by-container TextBlock in DataGridCell "✓  Passed"  shown 101x7 of 101x15  at 648,581 101x15
+== itmin-ids-checker-details  51 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 558x22 of 719x22  at 13,147 719x22
+  text-truncated   TextBlock in DataGridColumnHeader "Categorie mappate"  needs 100 px wide, has 40  at 413,150 40x15
+  text-truncated   TextBlock in DataGridCell "Doors have a fire rating"  needs 122 px wide, has 96  at 63,173 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 120  at 167,173 120x15
+  text-truncated   TextBlock in DataGridCell "72 superati · 14 non superati"  needs 147 px wide, has 42  at 469,173 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,173 92x15
+  text-truncated   TextBlock in DataGridCell "The "FireRating" property must be one of "EI30" or "EI60"."  needs 302 px wide, has 120  at 287,197 120x15
+  text-truncated   TextBlock in DataGridCell "72 superati · 14 non superati"  needs 147 px wide, has 42  at 469,197 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,197 92x15
+  text-truncated   TextBlock in DataGridCell "External walls are at least 250 mm thick"  needs 204 px wide, has 96  at 63,221 96x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 120  at 167,221 120x15
+  text-truncated   TextBlock in DataGridCell "77 superati · 8 non superati"  needs 141 px wide, has 42  at 469,221 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,221 92x15
+  text-truncated   TextBlock in DataGridCell "The "Width" property must be at least 0.25."  needs 226 px wide, has 120  at 287,245 120x15
+  text-truncated   TextBlock in DataGridCell "77 superati · 8 non superati"  needs 141 px wide, has 42  at 469,245 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,245 92x15
+  text-truncated   TextBlock in DataGridCell "External walls carry a Uniclass code"  needs 183 px wide, has 96  at 63,269 96x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 120  at 167,269 120x15
+  text-truncated   TextBlock in DataGridCell "63 superati · 22 non superati"  needs 147 px wide, has 42  at 469,269 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,269 92x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass" with a code tha…"  needs 444 px wide, has 120  at 287,293 120x15
+  text-truncated   TextBlock in DataGridCell "63 superati · 22 non superati"  needs 147 px wide, has 42  at 469,293 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,293 92x15
+  text-truncated   TextBlock in DataGridCell "Door finishes for the handover"  needs 160 px wide, has 96  at 63,317 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 120  at 167,317 120x15
+  text-truncated   TextBlock in DataGridCell "0 superati · 86 non superati"  needs 141 px wide, has 42  at 469,317 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,317 92x15
+  text-truncated   TextBlock in DataGridCell "The "Internal Face Color" property must match the pattern "R…"  needs 374 px wide, has 120  at 287,341 120x15
+  text-truncated   TextBlock in DataGridCell "69 superati · 17 non superati"  needs 147 px wide, has 42  at 469,341 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,341 92x15
+  text-truncated   TextBlock in DataGridCell "The "Exterior Face Color" property must contain a value."  needs 295 px wide, has 120  at 287,365 120x15
+  text-truncated   TextBlock in DataGridCell "Parametro non mappato"  needs 130 px wide, has 42  at 469,365 42x15
+  cut-by-container TextBlock in DataGridCell "⚠  Non mappato"  shown 45x15 of 97x15  at 526,365 97x15
+  text-truncated   TextBlock in DataGridCell "The "SelfClosing" property must be set to True or False."  needs 290 px wide, has 120  at 287,389 120x15
+  text-truncated   TextBlock in DataGridCell "0 superati · 86 non superati"  needs 141 px wide, has 42  at 469,389 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,389 92x15
+  text-truncated   TextBlock in DataGridCell "Windows state their frame"  needs 138 px wide, has 96  at 63,413 96x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcWindow"  needs 289 px wide, has 120  at 167,413 120x15
+  text-truncated   TextBlock in DataGridCell "Windows"  needs 49 px wide, has 42  at 413,413 42x15
+  text-truncated   TextBlock in DataGridCell "66 superati · 66 non superati"  needs 147 px wide, has 42  at 469,413 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x15 of 92x15  at 526,413 92x15
+  cut-by-container TextBlock in DataGridCell ""  shown 30x11 of 30x15  at 19,437 30x15
+  cut-by-container TextBlock in DataGridCell ""  shown 96x11 of 96x15  at 63,437 96x15
+  cut-by-container TextBlock in DataGridCell ""  shown 120x11 of 120x15  at 167,437 120x15
+  cut-by-container TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "M..."  shown 120x11 of 120x15  at 287,437 120x15
+  text-truncated   TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "Meta…"  needs 423 px wide, has 120  at 287,437 120x15
+  cut-by-container TextBlock in DataGridCell "Windows"  shown 42x11 of 42x15  at 413,437 42x15
+  text-truncated   TextBlock in DataGridCell "Windows"  needs 49 px wide, has 42  at 413,437 42x15
+  cut-by-container TextBlock in DataGridCell "99 superati · 33 non superati"  shown 42x11 of 42x15  at 469,437 42x15
+  text-truncated   TextBlock in DataGridCell "99 superati · 33 non superati"  needs 147 px wide, has 42  at 469,437 42x15
+  cut-by-container TextBlock in DataGridCell "✕  Non conformi"  shown 45x11 of 92x15  at 526,437 92x15
+== ids-checker-open  31 issues  1028x661
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 191  at 254,173 191x15
+  text-truncated   TextBlock in DataGridCell "The "FireRating" property must be one of "EI30" or "EI60"."  needs 302 px wide, has 191  at 444,197 191x15
+  text-truncated   TextBlock in DataGridCell "External walls are at least 250 mm thick"  needs 204 px wide, has 177  at 69,221 177x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 191  at 254,221 191x15
+  text-truncated   TextBlock in DataGridCell "The "Width" property must be at least 0.25."  needs 226 px wide, has 191  at 444,245 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,245 111x15
+  text-truncated   TextBlock in DataGridCell "External walls carry a Uniclass code"  needs 183 px wide, has 177  at 69,269 177x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 191  at 254,269 191x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass" with a code tha…"  needs 444 px wide, has 191  at 444,293 191x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 191  at 254,317 191x15
+  text-truncated   TextBlock in DataGridCell "The "Internal Face Color" property must match the pattern "R…"  needs 374 px wide, has 191  at 444,341 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,341 111x15
+  text-truncated   TextBlock in DataGridCell "The "Exterior Face Color" property must contain a value."  needs 295 px wide, has 191  at 444,365 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,365 111x15
+  text-truncated   TextBlock in DataGridCell "The "SelfClosing" property must be set to True or False."  needs 290 px wide, has 191  at 444,389 191x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcWindow"  needs 289 px wide, has 191  at 254,413 191x15
+  text-truncated   TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "Meta…"  needs 423 px wide, has 191  at 444,437 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,437 111x15
+  text-truncated   TextBlock in DataGridCell "The "Window Brand" property must contain a value."  needs 275 px wide, has 191  at 444,461 191x15
+  text-truncated   TextBlock in DataGridCell "Parameter not mapped"  needs 122 px wide, has 111  at 766,461 111x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass"."  needs 235 px wide, has 191  at 444,485 191x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcSpace"  needs 276 px wide, has 191  at 254,509 191x15
+  text-truncated   TextBlock in DataGridCell "The Name attribute must contain a value."  needs 219 px wide, has 191  at 444,533 191x15
+  text-truncated   TextBlock in DataGridCell "The LongName attribute must contain a value."  needs 246 px wide, has 191  at 444,557 191x15
+  cut-by-container TextBlock in DataGridCell "⌄  7"  shown 36x7 of 36x15  at 19,581 36x15
+  cut-by-container TextBlock in DataGridCell "Furniture is on a storey"  shown 177x7 of 177x15  at 69,581 177x15
+  cut-by-container TextBlock in DataGridCell "Elements where Entity is IfcFurniture"  shown 191x7 of 191x15  at 254,581 191x15
+  cut-by-container TextBlock in DataGridCell ""  shown 191x7 of 191x15  at 444,581 191x15
+  cut-by-container TextBlock in DataGridCell "Furniture"  shown 111x7 of 111x15  at 641,581 111x15
+  cut-by-container TextBlock in DataGridCell ""  shown 111x7 of 111x15  at 766,581 111x15
+  cut-by-container TextBlock in DataGridCell ""  shown 108x7 of 108x15  at 891,581 108x15
+== itmin-ids-checker-open  28 issues  844x521
+  text-truncated   TextBlock in DataGridCell "Doors have a fire rating"  needs 122 px wide, has 115  at 69,173 115x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 129  at 192,173 129x15
+  text-truncated   TextBlock in DataGridCell "The "FireRating" property must be one of "EI30" or "EI60"."  needs 302 px wide, has 129  at 322,197 129x15
+  text-truncated   TextBlock in DataGridCell "External walls are at least 250 mm thick"  needs 204 px wide, has 115  at 69,221 115x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 129  at 192,221 129x15
+  text-truncated   TextBlock in DataGridCell "The "Width" property must be at least 0.25."  needs 226 px wide, has 129  at 322,245 129x15
+  text-truncated   TextBlock in DataGridCell "Parametro non mappato"  needs 130 px wide, has 111  at 582,245 111x15
+  text-truncated   TextBlock in DataGridCell "External walls carry a Uniclass code"  needs 183 px wide, has 115  at 69,269 115x15
+  text-truncated   TextBlock in DataGridCell "Elements where Entity is IfcWall and the "IsExternal" proper…"  needs 488 px wide, has 129  at 192,269 129x15
+  text-truncated   TextBlock in DataGridCell "The element must be classified in "Uniclass" with a code tha…"  needs 444 px wide, has 129  at 322,293 129x15
+  text-truncated   TextBlock in DataGridCell "Door finishes for the handover"  needs 160 px wide, has 115  at 69,317 115x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcDoor"  needs 271 px wide, has 129  at 192,317 129x15
+  text-truncated   TextBlock in DataGridCell "The "Internal Face Color" property must match the pattern "R…"  needs 374 px wide, has 129  at 322,341 129x15
+  text-truncated   TextBlock in DataGridCell "Parametro non mappato"  needs 130 px wide, has 111  at 582,341 111x15
+  text-truncated   TextBlock in DataGridCell "The "Exterior Face Color" property must contain a value."  needs 295 px wide, has 129  at 322,365 129x15
+  text-truncated   TextBlock in DataGridCell "Parametro non mappato"  needs 130 px wide, has 111  at 582,365 111x15
+  text-truncated   TextBlock in DataGridCell "The "SelfClosing" property must be set to True or False."  needs 290 px wide, has 129  at 322,389 129x15
+  text-truncated   TextBlock in DataGridCell "Windows state their frame"  needs 138 px wide, has 115  at 69,413 115x15
+  text-truncated   TextBlock in DataGridCell "At least 1 element must exist where Entity is IfcWindow"  needs 289 px wide, has 129  at 192,413 129x15
+  cut-by-container TextBlock in DataGridCell ""  shown 36x11 of 36x15  at 19,437 36x15
+  cut-by-container TextBlock in DataGridCell ""  shown 115x11 of 115x15  at 69,437 115x15
+  cut-by-container TextBlock in DataGridCell ""  shown 129x11 of 129x15  at 192,437 129x15
+  cut-by-container TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "M..."  shown 129x11 of 129x15  at 322,437 129x15
+  text-truncated   TextBlock in DataGridCell "The "Framing Material" property must be one of "Wood", "Meta…"  needs 423 px wide, has 129  at 322,437 129x15
+  cut-by-container TextBlock in DataGridCell "Windows"  shown 111x11 of 111x15  at 457,437 111x15
+  cut-by-container TextBlock in DataGridCell "Parametro non mappato"  shown 111x11 of 111x15  at 582,437 111x15
+  text-truncated   TextBlock in DataGridCell "Parametro non mappato"  needs 130 px wide, has 111  at 582,437 111x15
+  cut-by-container TextBlock in DataGridCell "⚠  Non mappato"  shown 108x11 of 108x15  at 707,437 108x15
+== ids-checker-map  2 issues  1028x661
+  text-truncated   TextBlock in DataGridCell "CustomPset_WindowGroup"  needs 146 px wide, has 143  at 221,288 143x15
+  text-truncated   TextBlock in DataGridCell "CustomPset_WindowGroup"  needs 146 px wide, has 143  at 221,311 143x15
+== itmin-ids-checker-map  4 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 818x22 of 840x22  at 13,147 840x22
+  text-truncated   TextBlock in DataGridColumnHeader "ID specifica"  needs 62 px wide, has 38  at 19,150 38x15
+  text-truncated   TextBlock in DataGridCell "CustomPset_WindowGroup"  needs 146 px wide, has 116  at 179,288 116x15
+  text-truncated   TextBlock in DataGridCell "CustomPset_WindowGroup"  needs 146 px wide, has 116  at 179,311 116x15
+== ids-checker-create  2 issues  924x405
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 890x23 of 935x23  at 17,49 935x23
+  text-truncated   TextBlock in DataGridColumnHeader "Instance/Type"  needs 76 px wide, has 72  at 596,52 72x16
+== itmin-ids-checker-create  3 issues  924x480
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 890x23 of 932x23  at 17,49 932x23
+  text-truncated   TextBlock in DataGridColumnHeader "Instance/Type"  needs 76 px wide, has 72  at 596,52 72x16
+  text-truncated   TextBlock in DataGridColumnHeader "Tipo di parametro"  needs 98 px wide, has 86  at 683,52 86x16
+== it-data-link  0 issues  1028x681
+== it-bulk-edit-where  3 issues  1028x661
+  cut-by-container CheckBox in DataGridCell ""  shown 16x8 of 16x16  at 27,359 16x16
+  cut-by-container TextBlock in DataGridCell "Grids"  shown 138x7 of 138x15  at 63,360 138x15
+  cut-by-container TextBlock in DataGridCell "14"  shown 58x7 of 58x15  at 215,360 58x15
+== it-sheet-maker-revisions  0 issues  1028x681
+== view-maker-scope  24 issues  1028x681
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 416x22 of 464x22  at 13,200 464x22
+  cut-by-container DataGridColumnHeader "Template"  shown 72x22 of 120x22  at 357,200 120x22
+  cut-by-container TextBlock in DataGridCell "Arch Plan 1:100"  shown 66x15 of 106x15  at 363,226 106x15
+  cut-by-container TextBlock in DataGridCell "Arch RCP 1:100"  shown 66x15 of 106x15  at 363,249 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Furniture 1:50"  shown 66x15 of 106x15  at 363,272 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Plan 1:100"  shown 66x15 of 106x15  at 363,295 106x15
+  cut-by-container TextBlock in DataGridCell "Arch RCP 1:100"  shown 66x15 of 106x15  at 363,318 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Furniture 1:50"  shown 66x15 of 106x15  at 363,341 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Plan 1:100"  shown 66x15 of 106x15  at 363,364 106x15
+  cut-by-container TextBlock in DataGridCell "Arch RCP 1:100"  shown 66x15 of 106x15  at 363,387 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Furniture 1:50"  shown 66x15 of 106x15  at 363,410 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Plan 1:100"  shown 66x15 of 106x15  at 363,433 106x15
+  cut-by-container TextBlock in DataGridCell "Arch RCP 1:100"  shown 66x15 of 106x15  at 363,456 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Furniture 1:50"  shown 66x15 of 106x15  at 363,479 106x15
+  cut-by-container TextBlock in DataGridCell "Arch Plan 1:100"  shown 66x15 of 106x15  at 363,502 106x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x15 of 106x15  at 363,525 106x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x15 of 106x15  at 363,548 106x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x15 of 106x15  at 363,571 106x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x15 of 106x15  at 363,594 106x15
+  cut-by-container CheckBox in DataGridCell ""  shown 16x5 of 16x16  at 27,616 16x16
+  cut-by-container TextBlock in DataGridCell "Section 2"  shown 126x4 of 126x15  at 63,617 126x15
+  cut-by-container TextBlock in DataGridCell "Section"  shown 66x4 of 66x15  at 203,617 66x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x4 of 66x15  at 283,617 66x15
+  cut-by-container TextBlock in DataGridCell ""  shown 66x4 of 106x15  at 363,617 106x15
+== itmin-view-maker-scope  15 issues  944x581
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 332x22 of 464x22  at 13,200 464x22
+  cut-by-container DataGridColumnHeader "Livello"  shown 68x22 of 80x22  at 277,200 80x22
+  cut-by-container TextBlock in DataGridCell "Level 0"  shown 62x15 of 66x15  at 283,226 66x15
+  cut-by-container TextBlock in DataGridCell "Level 0"  shown 62x15 of 66x15  at 283,249 66x15
+  cut-by-container TextBlock in DataGridCell "Level 0"  shown 62x15 of 66x15  at 283,272 66x15
+  cut-by-container TextBlock in DataGridCell "Level 1"  shown 62x15 of 66x15  at 283,295 66x15
+  cut-by-container TextBlock in DataGridCell "Level 1"  shown 62x15 of 66x15  at 283,318 66x15
+  cut-by-container TextBlock in DataGridCell "Level 1"  shown 62x15 of 66x15  at 283,341 66x15
+  cut-by-container TextBlock in DataGridCell "Level 2"  shown 62x15 of 66x15  at 283,364 66x15
+  cut-by-container TextBlock in DataGridCell "Level 2"  shown 62x15 of 66x15  at 283,387 66x15
+  cut-by-container TextBlock in DataGridCell "Level 2"  shown 62x15 of 66x15  at 283,410 66x15
+  cut-by-container TextBlock in DataGridCell "Level 3"  shown 62x15 of 66x15  at 283,433 66x15
+  cut-by-container TextBlock in DataGridCell "Level 3"  shown 62x15 of 66x15  at 283,456 66x15
+  cut-by-container TextBlock in DataGridCell "Level 3"  shown 62x15 of 66x15  at 283,479 66x15
+  cut-by-container TextBlock in DataGridCell "Roof"  shown 62x15 of 66x15  at 283,502 66x15
+== view-maker-rooms  0 issues  1028x681
+== itmin-view-maker-rooms  8 issues  944x581
+  cut-by-container CheckBox in DataGridCell ""  shown 16x8 of 16x16  at 27,489 16x16
+  cut-by-container TextBlock in DataGridCell "Level 1"  shown 109x7 of 109x15  at 63,490 109x15
+  cut-by-container TextBlock in DataGridCell "106"  shown 109x7 of 109x15  at 186,490 109x15
+  cut-by-container TextBlock in DataGridCell "Office"  shown 109x7 of 109x15  at 310,490 109x15
+  cut-by-container TextBlock in DataGridCell "Locali"  shown 109x7 of 109x15  at 433,490 109x15
+  cut-by-container TextBlock in DataGridCell "—"  shown 109x7 of 109x15  at 557,490 109x15
+  cut-by-container TextBlock in DataGridCell "—"  shown 109x7 of 109x15  at 680,490 109x15
+  cut-by-container TextBlock in DataGridCell "—"  shown 109x7 of 109x15  at 804,490 109x15
+== section-box  0 issues  844x521
+== itmin-section-box  0 issues  844x521
+== model-purge  0 issues  984x681
+== itmin-model-purge  0 issues  844x521
+== model-purge-open  0 issues  984x681
+== itmin-model-purge-open  3 issues  844x521
+  cut-by-container CheckBox in ListBoxItem ""  shown 16x4 of 16x16  at 321,462 16x16
+  cut-by-container TextBlock in ListBoxItem "(1/1)"  shown 27x4 of 27x17  at 778,462 27x17
+  cut-by-container TextBlock in ListBoxItem "Detail"  shown 33x4 of 33x17  at 343,462 33x17
+== model-purge-confirm  0 issues  424x244
+== itmin-model-purge-confirm  0 issues  424x480
+== revision-cleanup  0 issues  964x581
+== itmin-revision-cleanup  1 issues  844x521
+  text-truncated   TextBlock in DataGridColumnHeader "Contrassegno"  needs 72 px wide, has 55  at 767,91 55x15
+== cad-layers  0 issues  984x641
+== itmin-cad-layers  2 issues  844x521
+  cut-by-container Button       ""  shown 23x4 of 23x20  at 786,476 23x20
+  cut-by-container TextBlock    "Defpoints"  shown 699x3 of 699x17  at 47,477 699x17
+== cad-tracing  1 issues  984x641
+  text-truncated   TextBlock in DataGridCell "40 line, 18 arc, 6 polyline"  needs 128 px wide, has 116  at 647,279 116x15
+== itmin-cad-tracing  3 issues  844x521
+  text-truncated   TextBlock    "Collegamento CAD"  needs 102 px wide, has 80  at 12,84 80x15
+  text-truncated   TextBlock    "Ordina elenco per"  needs 94 px wide, has 90  at 572,84 90x15
+  text-truncated   TextBlock in DataGridCell "40 line, 18 arc, 6 polyline"  needs 128 px wide, has 116  at 507,279 116x15
+== parameter-join  0 issues  1028x601
+== itmin-parameter-join  2 issues  844x521
+  text-truncated   TextBlock in DataGridColumnHeader "Tipo di parametro"  needs 95 px wide, has 84  at 415,115 84x15
+  text-truncated   TextBlock in DataGridColumnHeader "Parametro di destinazione"  needs 138 px wide, has 128  at 513,115 128x15
+== parameter-join-settings  0 issues  1028x561
+== itmin-parameter-join-settings  3 issues  884x501
+  text-truncated   TextBlock    "Nome collegamento"  needs 108 px wide, has 80  at 16,22 80x16
+  cut-by-container TextBlock in DataGridCell "Manufacturer"  shown 137x8 of 137x16  at 23,368 137x16
+  cut-by-container TextBlock in DataGridCell "Text"  shown 82x8 of 82x16  at 174,368 82x16
+== parameter-fill  0 issues  1028x641
+== itmin-parameter-fill  0 issues  844x521
+== parameter-fill-map  0 issues  1028x641
+== itmin-parameter-fill-map  1 issues  844x521
+  text-truncated   TextBlock    "Arrotondamento"  needs 89 px wide, has 70  at 176,452 70x15
+== gltf-export  0 issues  744x641
+== itmin-gltf-export  0 issues  624x521
+== gltf-config  0 issues  424x323
+== itmin-gltf-config  0 issues  424x480
+== measure  0 issues  624x431
+== itmin-measure  0 issues  504x381
+== measure-survey  0 issues  624x431
+== itmin-measure-survey  0 issues  504x381
+== family-previews  0 issues  964x621
+== itmin-family-previews  0 issues  844x521
+== family-previews-general  0 issues  964x621
+== itmin-family-previews-general  0 issues  844x521
+== family-previews-batch  0 issues  964x621
+== itmin-family-previews-batch  0 issues  844x521
+== style-merge  0 issues  1028x681
+== itmin-style-merge  2 issues  844x521
+  text-truncated   TextBlock in DataGridCell "Overhead 1/16""  needs 82 px wide, has 77  at 267,352 77x15
+  text-truncated   TextBlock in DataGridCell "Overhead 1/16""  needs 82 px wide, has 77  at 267,375 77x15
+== style-merge-text  0 issues  1028x681
+== itmin-style-merge-text  11 issues  844x521
+  cut-by-container DataGridColumnHeader#PART_FillerColumnHeader ""  shown 818x22 of 968x22  at 13,119 968x22
+  text-truncated   TextBlock in DataGridColumnHeader "Width Factor"  needs 69 px wide, has 43  at 392,122 43x15
+  text-truncated   TextBlock in DataGridColumnHeader "Leader Arrowhead"  needs 96 px wide, has 64  at 454,122 64x15
+  text-truncated   TextBlock in DataGridColumnHeader "Instances"  needs 50 px wide, has 30  at 628,122 30x15
+  text-truncated   TextBlock in DataGridCell "Arrow 30 Degree"  needs 87 px wide, has 68  at 454,145 68x15
+  text-truncated   TextBlock in DataGridCell "Arrow 30 Degree"  needs 87 px wide, has 68  at 454,168 68x15
+  text-truncated   TextBlock in DataGridCell "Arrow 30 Degree"  needs 87 px wide, has 68  at 454,191 68x15
+  text-truncated   TextBlock in DataGridCell "Arrow 30 Degree"  needs 87 px wide, has 68  at 454,214 68x15
+  text-truncated   TextBlock in DataGridCell "Arrow 30 Degree"  needs 87 px wide, has 68  at 454,237 68x15
+  text-truncated   TextBlock in DataGridCell "Arial Narrow"  needs 66 px wide, has 48  at 267,260 48x15
+  cut-by-container TextBlock in DataGridCell "RGB (255,0,0)"  shown 64x16 of 69x16  at 558,259 69x16
+== style-merge-families  0 issues  1028x681
+== itmin-style-merge-families  1 issues  844x521
+  text-truncated   TextBlock in DataGridColumnHeader "Posizionamento"  needs 86 px wide, has 78  at 473,122 78x15
+== about  0 issues  480x262
+== itmin-about  0 issues  480x519
+== settings  0 issues  844x521
+== itmin-settings  0 issues  844x521
